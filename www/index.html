@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <title>مُذكّر جلسات المحكمة</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2b548a;
+      --accent: #c59b27;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .bg-watermark {
+      position: fixed;
+      inset: -25%;
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 56px;
+      align-items: center;
+      justify-items: center;
+      transform: rotate(-24deg);
+      opacity: 0.065;
+    }
+    .bg-watermark span {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    header, .container { position: relative; z-index: 1; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.85; }
+
+    .container { max-width: 720px; margin: 16px auto; padding: 0 12px; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 6px 12px; font-size: 0.82rem; }
+    .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); padding: 6px 12px; font-size: 0.82rem; }
+
+    .case-item {
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: rgba(250, 250, 250, 0.96);
+    }
+    .case-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .case-title { font-weight: 700; color: var(--primary); font-size: 1rem; }
+    .badge {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .case-meta { font-size: 0.88rem; line-height: 1.6; color: var(--text); }
+    .case-note {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 0.86rem;
+    }
+    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+    .notif-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(239, 246, 255, 0.96);
+      border: 1px solid #bfdbfe;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      flex-wrap: wrap;
+    }
+    .hidden { display: none; }
+    .empty { text-align: center; color: var(--muted); padding: 20px 0; font-size: 0.9rem; }
+    .backup-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: -6px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="bg-watermark" id="bgWatermark" aria-hidden="true"></div>
+
+  <header>
+    <h1>⚖️ مُذكّر جلسات المحكمة</h1>
+    <p>متابعة القضايا، أرقام الجلسات، وآخر المستجدات</p>
+  </header>
+
+  <div class="container">
+    <div class="notif-bar">
+      <div>
+        <div id="notifStatus">🔔 حالة الإشعارات: جارٍ التحقق...</div>
+        <div id="offlineStatus" class="hint" style="margin:2px 0 0;">📶 وضع الاتصال: جارٍ الفحص...</div>
+      </div>
+      <button class="btn btn-outline" onclick="requestNotifPermission()">تفعيل الإشعارات</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('sessions', this)">📋 الجلسات</button>
+      <button class="tab-btn" onclick="switchTab('notes', this)">📝 الملاحظات والمستجدات</button>
+      <button class="tab-btn" onclick="switchTab('add', this)">➕ إضافة / تعديل</button>
+    </div>
+
+    <!-- تبويب الجلسات -->
+    <div id="tab-sessions">
+      <div class="card">
+        <h2>الجلسات القادمة والمسجلة</h2>
+        <div id="casesList"></div>
+      </div>
+
+      <div class="card">
+        <h2>النسخ الاحتياطي (JSON)</h2>
+        <div class="backup-row">
+          <button class="btn btn-accent" onclick="exportJSON()">تصدير نسخة احتياطية</button>
+          <label class="btn btn-outline" style="margin:0;">
+            استيراد نسخة
+            <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- تبويب الملاحظات -->
+    <div id="tab-notes" class="hidden">
+      <div class="card">
+        <h2>📝 صفحة ملاحظات وآخر مستجدات الدعوى</h2>
+        <p class="hint">عند حفظ المستجدات يُعاد جدولة إشعار الجلسة ليتضمن الموعد، اسم المحكمة، وآخر التحديثات.</p>
+        <label for="noteCaseSelect">اختر القضية / رقم الجلسة</label>
+        <select id="noteCaseSelect" onchange="loadSelectedCaseNote()"></select>
+
+        <label for="noteText">آخر مستجدات الدعوى والملاحظات</label>
+        <textarea id="noteText" placeholder="مثال: تم التأجيل للاطلاع وتقديم المذكرات..."></textarea>
+
+        <button class="btn btn-primary" onclick="saveCaseNote()">حفظ المستجدات وتحديث التذكير</button>
+      </div>
+    </div>
+
+    <!-- تبويب إضافة / تعديل -->
+    <div id="tab-add" class="hidden">
+      <div class="card">
+        <h2 id="formTitle">إضافة قضية / جلسة جديدة</h2>
+        <input type="hidden" id="editId" />
+
+        <div class="row">
+          <div>
+            <label for="sessionNumber">رقم الجلسة *</label>
+            <input type="text" id="sessionNumber" placeholder="مثال: 45 / 2026" />
+          </div>
+          <div>
+            <label for="courtName">اسم المحكمة *</label>
+            <input type="text" id="courtName" placeholder="مثال: محكمة طنطا الابتدائية" />
+          </div>
+        </div>
+
+        <label for="clientName">اسم الموكل</label>
+        <input type="text" id="clientName" placeholder="اسم الموكل" />
+
+        <label for="plaintiffs">المدّعون</label>
+        <input type="text" id="plaintiffs" placeholder="اكتب أسماء المدّعين" />
+
+        <label for="defendants">المدّعى عليهم</label>
+        <input type="text" id="defendants" placeholder="اكتب أسماء المدّعى عليهم" />
+
+        <div class="row">
+          <div>
+            <label for="sessionDate">تاريخ ووقت الجلسة *</label>
+            <input type="datetime-local" id="sessionDate" />
+          </div>
+          <div>
+            <label for="remindBefore">تذكير قبل الجلسة بـ</label>
+            <select id="remindBefore">
+              <option value="0">في وقت الجلسة</option>
+              <option value="15">15 دقيقة</option>
+              <option value="60" selected>ساعة واحدة</option>
+              <option value="1440">يوم كامل (24 ساعة)</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="latestUpdate">آخر مستجدات الجلسة</label>
+        <textarea id="latestUpdate" placeholder="اكتب أي ملاحظات أو قرارات..."></textarea>
+
+        <button class="btn btn-primary" onclick="saveCase()">حفظ القضية وجدولة الإشعار</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WATERMARK_NAME = "عبدالعزيز حسني";
+    const STORAGE_KEY = "court_cases_v3";
+    const NOTIFIED_KEY = "court_cases_notified_v3";
+
+    let cases = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let notified = JSON.parse(localStorage.getItem(NOTIFIED_KEY) || "{}");
+
+    function buildWatermark() {
+      const el = document.getElementById("bgWatermark");
+      if (!el) return;
+      el.innerHTML = Array.from({ length: 60 }, () => `<span>${WATERMARK_NAME}</span>`).join("");
+    }
+
+    function setupOfflineManifestAndSW() {
+      const manifest = {
+        name: "مُذكّر جلسات المحكمة",
+        short_name: "مُذكّر الجلسات",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f4f6f9",
+        theme_color: "#1e3a5f"
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(link);
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        const swCode = `
+          const CACHE = "court-reminder-cache-v1";
+          self.addEventListener("install", e => {
+            e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./"])));
+            self.skipWaiting();
+          });
+          self.addEventListener("fetch", e => {
+            e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match("./"))));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    }
+
+    function updateOnlineStatus() {
+      const el = document.getElementById("offlineStatus");
+      el.textContent = navigator.onLine
+        ? "📶 متصل (يعمل أيضاً بدون إنترنت عبر التخزين المحلي)"
+        : "📴 وضع عدم الاتصال نشط (الإشعارات المحلية في تطبيق APK فقط)";
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cases));
+      localStorage.setItem(NOTIFIED_KEY, JSON.stringify(notified));
+    }
+
+    function switchTab(tabName, btn) {
+      ["sessions", "notes", "add"].forEach(t => document.getElementById("tab-" + t).classList.add("hidden"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (tabName === "notes") populateNotesSelect();
+    }
+
+    function formatDateTime(dtStr) {
+      if (!dtStr) return "غير محدد";
+      return new Date(dtStr).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text || "";
+      return div.innerHTML;
+    }
+
+    function renderCases() {
+      const container = document.getElementById("casesList");
+      if (!cases.length) {
+        container.innerHTML = `<div class="empty">لا توجد قضايا مسجلة حالياً.</div>`;
+        return;
+      }
+      const sorted = [...cases].sort((a, b) => new Date(a.sessionDate) - new Date(b.sessionDate));
+      container.innerHTML = sorted.map(c => `
+        <div class="case-item">
+          <div class="case-header">
+            <div class="case-title">🏛️ ${escapeHtml(c.courtName)}</div>
+            <span class="badge">جلسة رقم: ${escapeHtml(c.sessionNumber)}</span>
+          </div>
+          <div class="case-meta">
+            <div><strong>📅 موعد الجلسة:</strong> ${formatDateTime(c.sessionDate)}</div>
+            ${c.clientName ? `<div><strong>👤 الموكل:</strong> ${escapeHtml(c.clientName)}</div>` : ""}
+            ${c.plaintiffs ? `<div><strong>المدّعون:</strong> ${escapeHtml(c.plaintiffs)}</div>` : ""}
+            ${c.defendants ? `<div><strong>المدّعى عليهم:</strong> ${escapeHtml(c.defendants)}</div>` : ""}
+          </div>
+          <div class="case-note">
+            <strong>📝 آخر المستجدات:</strong> ${c.latestUpdate ? escapeHtml(c.latestUpdate) : "لا توجد مستجدات مسجلة بعد."}
+          </div>
+          <div class="actions">
+            <button class="btn btn-outline" onclick="openNoteForCase('${c.id}')">تحديث المستجدات</button>
+            <button class="btn btn-outline" onclick="editCase('${c.id}')">تعديل</button>
+            <button class="btn btn-outline" onclick="testNotification('${c.id}')">تجربة الإشعار</button>
+            <button class="btn btn-danger" onclick="deleteCase('${c.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // جسر إشعارات أندرويد المحلية (Capacitor LocalNotifications) عند توفره داخل APK
+    async function scheduleNativeAndroidReminder(c) {
+      const capNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (!capNotif) return;
+
+      try {
+        const perm = await capNotif.checkPermissions();
+        if (perm.display !== "granted") {
+          await capNotif.requestPermissions();
+        }
+        const numericId = Math.abs(Number(c.id) % 2147483647) || 1;
+        const notifyAt = new Date(new Date(c.sessionDate).getTime() - (c.remindBefore || 0) * 60 * 1000);
+        if (notifyAt.getTime() <= Date.now()) return;
+
+        await capNotif.cancel({ notifications: [{ id: numericId }] }).catch(() => {});
+        await capNotif.schedule({
+          notifications: [{
+            id: numericId,
+            title: `جلسة رقم ${c.sessionNumber} — ${c.courtName}`,
+            body: `الموعد: ${formatDateTime(c.sessionDate)} | المستجدات: ${c.latestUpdate || "لا توجد ملاحظات"}`,
+            schedule: { at: notifyAt, allowWhileIdle: true }
+          }]
+        });
+      } catch (e) {
+        console.warn("Native notification schedule skipped:", e);
+      }
+    }
+
+    function saveCase() {
+      const sessionNumber = document.getElementById("sessionNumber").value.trim();
+      const courtName = document.getElementById("courtName").value.trim();
+      const clientName = document.getElementById("clientName").value.trim();
+      const plaintiffs = document.getElementById("plaintiffs").value.trim();
+      const defendants = document.getElementById("defendants").value.trim();
+      const sessionDate = document.getElementById("sessionDate").value;
+      const remindBefore = parseInt(document.getElementById("remindBefore").value, 10) || 0;
+      const latestUpdate = document.getElementById("latestUpdate").value.trim();
+      const editId = document.getElementById("editId").value;
+
+      if (!sessionNumber || !courtName || !sessionDate) {
+        alert("يرجى إدخال: رقم الجلسة، واسم المحكمة، وتاريخ ووقت الجلسة.");
+        return;
+      }
+
+      const item = {
+        id: editId || Date.now().toString(),
+        sessionNumber, courtName, clientName, plaintiffs, defendants, sessionDate, remindBefore, latestUpdate
+      };
+
+      if (editId) {
+        const idx = cases.findIndex(c => c.id === editId);
+        if (idx !== -1) cases[idx] = item;
+        delete notified[editId];
+      } else {
+        cases.push(item);
+      }
+
+      persist();
+      scheduleNativeAndroidReminder(item);
+      resetForm();
+      renderCases();
+      switchTab("sessions", document.querySelectorAll(".tab-btn")[0]);
+    }
+
+    function resetForm() {
+      document.getElementById("editId").value = "";
+      document.getElementById("formTitle").textContent = "إضافة قضية / جلسة جديدة";
+      ["sessionNumber", "courtName", "clientName", "plaintiffs", "defendants", "sessionDate", "latestUpdate"]
+        .forEach(id => document.getElementById(id).value = "");
+      document.getElementById("remindBefore").value = "60";
+    }
+
+    function editCase(id) {
+      const c = cases.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("editId").value = c.id;
+      document.getElementById("formTitle").textContent = "تعديل بيانات القضية";
+      document.getElementById("sessionNumber").value = c.sessionNumber;
+      document.getElementById("courtName").value = c.courtName;
+      document.getElementById("clientName").value = c.clientName || "";
+      document.getElementById("plaintiffs").value = c.plaintiffs || "";
+      document.getElementById("defendants").value = c.defendants || "";
+      document.getElementById("sessionDate").value = c.sessionDate;
+      document.getElementById("remindBefore").value = String(c.remindBefore || 0);
+      document.getElementById("latestUpdate").value = c.latestUpdate || "";
+      switchTab("add", document.querySelectorAll(".tab-btn")[2]);
+    }
+
+    function deleteCase(id) {
+      if (!confirm("هل تريد حذف هذه الجلسة نهائياً؟")) return;
+      cases = cases.filter(c => c.id !== id);
+      delete notified[id];
+      persist();
+      renderCases();
+    }
+
+    function populateNotesSelect(selectedId) {
+      const select = document.getElementById("noteCaseSelect");
+      if (!cases.length) {
+        select.innerHTML = `<option value="">لا توجد قضايا مسجلة</option>`;
+        document.getElementById("noteText").value = "";
+        return;
+      }
+      select.innerHTML = cases.map(c =>
+        `<option value="${c.id}" ${c.id === selectedId ? "selected" : ""}>جلسة ${escapeHtml(c.sessionNumber)} — ${escapeHtml(c.courtName)}</option>`
+      ).join("");
+      loadSelectedCaseNote();
+    }
+
+    function loadSelectedCaseNote() {
+      const c = cases.find(x => x.id === document.getElementById("noteCaseSelect").value);
+      document.getElementById("noteText").value = c ? (c.latestUpdate || "") : "";
+    }
+
+    function saveCaseNote() {
+      const c = cases.find(x => x.id === document.getElementById("noteCaseSelect").value);
+      if (!c) return;
+      c.latestUpdate = document.getElementById("noteText").value.trim();
+      delete notified[c.id];
+      persist();
+      scheduleNativeAndroidReminder(c);
+      renderCases();
+      alert("تم حفظ المستجدات وتحديث جدولة الإشعار.");
+    }
+
+    function openNoteForCase(id) {
+      switchTab("notes", document.querySelectorAll(".tab-btn")[1]);
+      populateNotesSelect(id);
+    }
+
+    function updateNotifStatus() {
+      const el = document.getElementById("notifStatus");
+      if (!("Notification" in window)) {
+        el.textContent = "⚠️ المتصفح لا يدعم الإشعارات";
+        return;
+      }
+      if (Notification.permission === "granted") el.textContent = "✅ الإشعارات مفعّلة";
+      else if (Notification.permission === "denied") el.textContent = "❌ الإشعارات محظورة";
+      else el.textContent = "🔔 اضغط لتفعيل الإشعارات";
+    }
+
+    function requestNotifPermission() {
+      if ("Notification" in window) Notification.requestPermission().then(updateNotifStatus);
+    }
+
+    function showCaseNotification(c) {
+      const title = `⚖️ تذكير جلسة رقم ${c.sessionNumber} — ${c.courtName}`;
+      const body = `الموعد: ${formatDateTime(c.sessionDate)}\nآخر المستجدات: ${c.latestUpdate || "لا توجد ملاحظات مسجلة."}`;
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body });
+      } else {
+        alert(title + "\n\n" + body);
+      }
+    }
+
+    function testNotification(id) {
+      const c = cases.find(x => x.id === id);
+      if (c) showCaseNotification(c);
+    }
+
+    function checkReminders() {
+      const now = Date.now();
+      cases.forEach(c => {
+        if (notified[c.id]) return;
+        const sessionTime = new Date(c.sessionDate).getTime();
+        const notifyTime = sessionTime - (c.remindBefore || 0) * 60 * 1000;
+        if (now >= notifyTime && now <= sessionTime + 60 * 60 * 1000) {
+          showCaseNotification(c);
+          notified[c.id] = true;
+          persist();
+        }
+      });
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(cases, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "court-cases-backup.json";
+      a.click();
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            cases = imported;
+            persist();
+            cases.forEach(scheduleNativeAndroidReminder);
+            renderCases();
+            alert("تم استيراد النسخة الاحتياطية بنجاح.");
+          }
+        } catch {
+          alert("ملف JSON غير صالح.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    buildWatermark();
+    setupOfflineManifestAndSW();
+    updateOnlineStatus();
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+    updateNotifStatus();
+    renderCases();
+    cases.forEach(scheduleNativeAndroidReminder);
+    setInterval(checkReminders, 30000);
+    checkReminders();
+  </script>
+</body>
+</html>
