@@ -29,7 +29,8 @@ jobs:
 
       - name: Initialize Android project if missing
         run: |
-          if [ ! -f android/build.gradle ]; then
+          if [ ! -f android/gradlew ] || [ ! -f android/app/build.gradle ]; then
+            rm -rf android
             npx --yes @capacitor/cli@6 add android
           fi
 
@@ -39,7 +40,22 @@ jobs:
           if [ -f "$MANIFEST" ] && ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
             sed -i 's/<manifest[^>]*>/&\n    <uses-permission android:name="android.permission.CAMERA" \/>/' "$MANIFEST"
           fi
-          ls -la android/app/src/main/res/drawable*/ic_stat_gavel.* 2>/dev/null || true
+          DRAWABLE_DIR="android/app/src/main/res/drawable"
+          mkdir -p "$DRAWABLE_DIR"
+          if ! ls android/app/src/main/res/drawable*/ic_stat_gavel.* >/dev/null 2>&1; then
+            cat << 'EOF' > "$DRAWABLE_DIR/ic_stat_gavel.xml"
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,2L14,6H19V8H13V18H19V20H5V18H11V8H5V6H10L12,2ZM7,9L4.5,14H9.5L7,9ZM17,9L14.5,14H19.5L17,9Z" />
+</vector>
+EOF
+          fi
+          ls -la android/app/src/main/res/drawable*/ic_stat_gavel.*
 
       - name: Sync Capacitor Android
         run: npx cap sync android
@@ -47,16 +63,8 @@ jobs:
       - name: Build Debug APK
         working-directory: android
         run: |
-          ls -la
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            ./gradlew assembleDebug
-          elif command -v gradle >/dev/null 2>&1; then
-            gradle assembleDebug
-          else
-            echo "ERROR: gradlew not found and system gradle is unavailable"
-            exit 1
-          fi
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
