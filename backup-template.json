@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "exportedAt": "2027-01-01T19:53:00.000Z",
+  "lawyers": {
+    "principal": { "id": "principal_1", "name": "", "grade": "", "role": "principal" },
+    "staff": []
+  },
+  "cases": []
+}
