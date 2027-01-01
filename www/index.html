@@ -55,6 +55,7 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #fff; border: 1px solid #9ca3af; color: #1f2937; }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .reminder-box { border: 1px dashed #94a3b8; border-radius: 12px; padding: 12px; background: #f8fafc; margin-bottom: 14px; }
     .court-card { border: 1px solid var(--border); border-right: 4px solid var(--teal); border-radius: 12px; padding: 12px; margin-top: 10px; background: #fff; }
     .court-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .court-title { font-weight: 800; color: var(--primary); font-size: 0.98rem; }
@@ -67,6 +68,7 @@
     .badge-session { background: #dbeafe; color: #1e40af; }
     .badge-lawyer { background: #fef3c7; color: #92400e; }
     .badge-doc { background: #e0e7ff; color: #3730a3; }
+    .badge-bell { background: #dcfce7; color: #166534; }
     .note-box { background: #fefce8; border: 1px solid #fde68a; border-radius: 9px; padding: 8px 10px; margin-top: 8px; font-size: 0.88rem; color: #713f12; }
     .case-meta { font-size: 0.9rem; line-height: 1.7; }
     .actions, .backup-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
@@ -204,7 +206,7 @@
 
         <div class="party-header">
           <label style="margin:0;">المدعي (أساسي)</label>
-          <button type="button" class="btn btn-outline btn-sm" onclick="addPartyInput('plaintiffsList', 'اكتب اسم مدّعٍ إضافي')">+ إضافة مدّعٍ آخر</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addPartyInput('plaintiffsList', 'اكتب اسم مدّعٍ آخر')">+ إضافة مدّعٍ آخر</button>
         </div>
         <div id="plaintiffsList" class="party-list">
           <div class="party-row"><input type="text" class="plaintiff-input" placeholder="اكتب اسم المدعي الأساسي" /></div>
@@ -221,18 +223,27 @@
         <label for="sessionDate">تاريخ ووقت الجلسة *</label>
         <input type="datetime-local" id="sessionDate" required />
 
-        <label for="reminderPreset">تذكير قبل الجلسة بـ</label>
-        <select id="reminderPreset" onchange="syncReminderFromPreset()">
-          <option value="1">ساعة واحدة</option>
-          <option value="3" selected>3 ساعات</option>
-          <option value="12">12 ساعة</option>
-          <option value="24">24 ساعة (يوم)</option>
-          <option value="72">3 أيام</option>
-          <option value="168">7 أيام</option>
-          <option value="custom">مخصص (أكثر من توقيت)</option>
-        </select>
-        <div id="customReminderWrap" class="hidden" style="margin-bottom:10px;">
-          <input type="text" id="customReminderHours" placeholder="ساعات التذكير مفصولة بفاصلة، مثال: 24, 3, 1" />
+        <div class="reminder-box">
+          <label for="reminderExactDate">⏰ تذكير وقت الجلسة (تحديد تاريخ ووقت محدد)</label>
+          <div class="party-row" style="margin-bottom:10px;">
+            <input type="datetime-local" id="reminderExactDate" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearExactReminderDate()">مسح</button>
+          </div>
+
+          <label for="reminderPreset">تذكير مسبق قبل الجلسة بـ</label>
+          <select id="reminderPreset" onchange="syncReminderFromPreset()">
+            <option value="none">بدون تذكير مسبق (الاكتفاء بالوقت المحدد)</option>
+            <option value="1">ساعة واحدة</option>
+            <option value="3" selected>3 ساعات</option>
+            <option value="12">12 ساعة</option>
+            <option value="24">24 ساعة (يوم)</option>
+            <option value="72">3 أيام</option>
+            <option value="168">7 أيام</option>
+            <option value="custom">مخصص (أكثر من توقيت)</option>
+          </select>
+          <div id="customReminderWrap" class="hidden" style="margin-bottom:4px;">
+            <input type="text" id="customReminderHours" placeholder="ساعات التذكير مفصولة بفاصلة، مثال: 24, 3, 1" />
+          </div>
         </div>
 
         <label for="latestUpdate">آخر مستجدات الجلسة</label>
@@ -478,6 +489,10 @@
       return `${h} ساعة`;
     }
 
+    function clearExactReminderDate() {
+      document.getElementById("reminderExactDate").value = "";
+    }
+
     function syncReminderFromPreset() {
       const preset = document.getElementById("reminderPreset").value;
       document.getElementById("customReminderWrap").classList.toggle("hidden", preset !== "custom");
@@ -485,21 +500,28 @@
 
     function getReminderHoursFromForm() {
       const preset = document.getElementById("reminderPreset").value;
+      if (preset === "none") return [];
       if (preset === "custom") {
         const raw = (document.getElementById("customReminderHours").value || "").trim();
         const vals = raw.split(/[,،\s]+/).map(x => Number(x.trim())).filter(n => Number.isFinite(n) && n > 0);
-        return vals.length ? [...new Set(vals)].sort((a, b) => b - a) : [...DEFAULT_REMINDER_HOURS];
+        return [...new Set(vals)].sort((a, b) => b - a);
       }
       return [Number(preset) || 3];
     }
 
-    function setReminderFormValues(hoursList) {
-      const hours = Array.isArray(hoursList) && hoursList.length ? hoursList.map(Number) : [...DEFAULT_REMINDER_HOURS];
+    function setReminderFormValues(hoursList, exactDate) {
       const select = document.getElementById("reminderPreset");
       const wrap = document.getElementById("customReminderWrap");
       const customInput = document.getElementById("customReminderHours");
+      document.getElementById("reminderExactDate").value = exactDate || "";
+      const hours = Array.isArray(hoursList) ? hoursList.map(Number).filter(n => n > 0) : [...DEFAULT_REMINDER_HOURS];
       const presetVals = ["1", "3", "12", "24", "72", "168"];
-      if (hours.length === 1 && presetVals.includes(String(hours[0]))) {
+
+      if (!hours.length && exactDate) {
+        select.value = "none";
+        wrap.classList.add("hidden");
+        customInput.value = "";
+      } else if (hours.length === 1 && presetVals.includes(String(hours[0]))) {
         select.value = String(hours[0]);
         wrap.classList.add("hidden");
         customInput.value = "";
@@ -666,14 +688,21 @@
     const getLawyerById = id => getAllLawyers().find(l => l.id === id) || null;
     const persist = () => { localStorage.setItem(STORAGE_KEY, JSON.stringify(cases)); localStorage.setItem(LAWYERS_KEY, JSON.stringify(lawyersData)); localStorage.setItem(NOTIFIED_KEY, JSON.stringify(notifiedMap)); };
 
+    function buildReminderSummary(c) {
+      const parts = [];
+      if (c.reminderExactDate) parts.push(`وقت محدد: ${formatDateTime(c.reminderExactDate)}`);
+      const hours = Array.isArray(c.reminderOffsetsHours) ? c.reminderOffsetsHours : [];
+      if (hours.length) parts.push(`قبل الجلسة بـ ${hours.map(formatReminderOffsetLabel).join("، ")}`);
+      return parts.length ? parts.join(" | ") : "غير محدد";
+    }
+
     function buildCaseSummaryText(c) {
       const l = getLawyerById(c.assignedLawyerId);
-      const reminders = (Array.isArray(c.reminderOffsetsHours) && c.reminderOffsetsHours.length ? c.reminderOffsetsHours : DEFAULT_REMINDER_HOURS).map(formatReminderOffsetLabel).join("، ");
       return [
         `📌 جلسة رقم: ${c.sessionNumber}`,
         `🏛️ المحكمة: ${c.courtName}`,
         `🗓️ موعد الجلسة: ${formatDateTime(c.sessionDate)}`,
-        `⏰ التذكير قبل الجلسة: ${reminders}`,
+        `⏰ التذكير: ${buildReminderSummary(c)}`,
         `👨‍⚖️ المحامي: ${l ? `${l.name} (${l.grade || l.role})` : "غير محدد"}`,
         `👤 الموكل: ${(c.clients || []).join("، ") || c.clientName || "-"}`,
         `المدعون: ${(c.plaintiffsList || []).join("، ") || c.plaintiffs || "-"}`,
@@ -696,6 +725,7 @@
         `Session No: ${c.sessionNumber || "-"}`,
         `Court: ${c.courtName || "-"}`,
         `Date/Time: ${formatDateTime(c.sessionDate)}`,
+        `Reminder: ${c.reminderExactDate ? formatDateTime(c.reminderExactDate) : (c.reminderOffsetsHours || []).map(h => h + "h").join(", ") || "None"}`,
         `Lawyer: ${lawyer ? lawyer.name : "-"}`,
         `Client: ${(c.clients || []).join(", ") || c.clientName || "-"}`,
         `Plaintiffs: ${(c.plaintiffsList || []).join(", ") || c.plaintiffs || "-"}`,
@@ -851,6 +881,7 @@
       const clients = collectPartyInputs("client-input");
       const plaintiffsList = collectPartyInputs("plaintiff-input");
       const defendantsList = collectPartyInputs("defendant-input");
+      const reminderExactDate = document.getElementById("reminderExactDate").value || "";
       const reminderOffsetsHours = getReminderHoursFromForm();
       const obj = {
         id: editId || `case_${Date.now()}`,
@@ -864,6 +895,7 @@
         defendantsList,
         defendants: defendantsList.join("، "),
         sessionDate: sd,
+        reminderExactDate,
         latestUpdate: document.getElementById("latestUpdate").value.trim(),
         reminderOffsetsHours
       };
@@ -885,16 +917,16 @@
       setPartyInputs("defendantsList", "defendant-input", "اكتب اسم المدعى عليه الأساسي", c.defendantsList || (c.defendants ? [c.defendants] : [""]));
       document.getElementById("sessionDate").value = c.sessionDate;
       document.getElementById("latestUpdate").value = c.latestUpdate || "";
-      setReminderFormValues(c.reminderOffsetsHours || DEFAULT_REMINDER_HOURS);
+      setReminderFormValues(c.reminderOffsetsHours, c.reminderExactDate);
     }
 
     function resetForm() {
       document.getElementById("formTitle").textContent = "إضافة قضية / جلسة جديدة";
-      ["editId", "sessionNumber", "courtName", "sessionDate", "latestUpdate", "customReminderHours"].forEach(id => document.getElementById(id).value = "");
+      ["editId", "sessionNumber", "courtName", "sessionDate", "reminderExactDate", "latestUpdate", "customReminderHours"].forEach(id => document.getElementById(id).value = "");
       setPartyInputs("clientsList", "client-input", "اكتب اسم الموكل الأساسي", [""]);
       setPartyInputs("plaintiffsList", "plaintiff-input", "اكتب اسم المدعي الأساسي", [""]);
       setPartyInputs("defendantsList", "defendant-input", "اكتب اسم المدعى عليه الأساسي", [""]);
-      setReminderFormValues(DEFAULT_REMINDER_HOURS);
+      setReminderFormValues(DEFAULT_REMINDER_HOURS, "");
     }
 
     function deleteCase(id) { if (!confirm("حذف هذه الجلسة؟")) return; cases = cases.filter(x => x.id !== id); persist(); renderCases(); }
@@ -915,6 +947,7 @@
         const clientText = (c.clients || []).join("، ") || c.clientName || "-";
         const plaintiffsText = (c.plaintiffsList || []).join("، ") || c.plaintiffs || "-";
         const defendantsText = (c.defendantsList || []).join("، ") || c.defendants || "-";
+        const reminderBadge = c.reminderExactDate ? `⏰ تذكير: ${formatDateTime(c.reminderExactDate)}` : "";
         return `
           <div class="case-item">
             <div class="case-header">
@@ -922,6 +955,7 @@
               <div class="badges">
                 <span class="badge badge-session">جلسة رقم: ${escapeHtml(c.sessionNumber)}</span>
                 ${l ? `<span class="badge badge-lawyer">👨‍⚖️ ${escapeHtml(l.name)}</span>` : ""}
+                ${reminderBadge ? `<span class="badge badge-bell">${escapeHtml(reminderBadge)}</span>` : ""}
               </div>
             </div>
             <div class="case-meta">
@@ -962,17 +996,39 @@
 
     async function scheduleLocalNotification(c) {
       const baseTime = new Date(c.sessionDate).getTime();
-      if (Number.isNaN(baseTime)) return;
-      const hoursList = Array.isArray(c.reminderOffsetsHours) && c.reminderOffsetsHours.length ? c.reminderOffsetsHours : DEFAULT_REMINDER_HOURS;
       const ln = window.Capacitor?.Plugins?.LocalNotifications;
       if (!ln?.schedule) return;
-      const notifications = hoursList.map(h => ({ hours: Number(h), at: new Date(baseTime - Number(h) * 3600000) })).filter(item => item.at.getTime() > Date.now()).map(item => ({
-        id: Math.abs(hashCode(`${c.id}_${item.hours}`)) % 2147483647,
-        title: `تذكير جلسة رقم ${c.sessionNumber} (قبل ${formatReminderOffsetLabel(item.hours)})`,
-        body: `${c.courtName} — ${formatDateTime(c.sessionDate)}`,
-        schedule: { at: item.at },
-        smallIcon: "ic_stat_gavel"
-      }));
+      const notifications = [];
+
+      if (c.reminderExactDate) {
+        const exactAt = new Date(c.reminderExactDate);
+        if (!Number.isNaN(exactAt.getTime()) && exactAt.getTime() > Date.now()) {
+          notifications.push({
+            id: Math.abs(hashCode(`${c.id}_exact_${c.reminderExactDate}`)) % 2147483647,
+            title: `تذكير جلسة رقم ${c.sessionNumber} (وقت محدد)`,
+            body: `${c.courtName} — موعد الجلسة: ${formatDateTime(c.sessionDate)}`,
+            schedule: { at: exactAt },
+            smallIcon: "ic_stat_gavel"
+          });
+        }
+      }
+
+      if (!Number.isNaN(baseTime)) {
+        const hoursList = Array.isArray(c.reminderOffsetsHours) ? c.reminderOffsetsHours : [];
+        hoursList.forEach(h => {
+          const at = new Date(baseTime - Number(h) * 3600000);
+          if (at.getTime() > Date.now()) {
+            notifications.push({
+              id: Math.abs(hashCode(`${c.id}_${h}`)) % 2147483647,
+              title: `تذكير جلسة رقم ${c.sessionNumber} (قبل ${formatReminderOffsetLabel(h)})`,
+              body: `${c.courtName} — ${formatDateTime(c.sessionDate)}`,
+              schedule: { at },
+              smallIcon: "ic_stat_gavel"
+            });
+          }
+        });
+      }
+
       if (notifications.length) { try { await ln.schedule({ notifications }); } catch {} }
     }
 
@@ -993,9 +1049,17 @@
     function checkDueNotifications() {
       const now = Date.now();
       cases.forEach(c => {
+        if (c.reminderExactDate) {
+          const exactAt = new Date(c.reminderExactDate).getTime();
+          const kExact = `${c.id}_exact_${c.reminderExactDate}`;
+          if (!Number.isNaN(exactAt) && now >= exactAt && now - exactAt <= 3600000 && !notifiedMap[kExact]) {
+            notifiedMap[kExact] = 1; persist();
+            if ("Notification" in window && Notification.permission === "granted") new Notification(`تذكير جلسة رقم ${c.sessionNumber}`, { body: `${c.courtName} — ${formatDateTime(c.sessionDate)}` });
+          }
+        }
         const baseTime = new Date(c.sessionDate).getTime();
         if (Number.isNaN(baseTime)) return;
-        const hoursList = Array.isArray(c.reminderOffsetsHours) && c.reminderOffsetsHours.length ? c.reminderOffsetsHours : DEFAULT_REMINDER_HOURS;
+        const hoursList = Array.isArray(c.reminderOffsetsHours) ? c.reminderOffsetsHours : [];
         hoursList.forEach(h => {
           const triggerAt = baseTime - Number(h) * 3600000;
           const k = `${c.id}_${c.sessionDate}_${h}`;
