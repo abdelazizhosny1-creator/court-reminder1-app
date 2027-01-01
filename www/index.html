@@ -48,7 +48,7 @@
     .party-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
     .party-row { display: flex; gap: 8px; align-items: center; }
     .party-row input { margin-bottom: 0; flex: 1; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 13px; border: none; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.86rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 13px; border: none; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.86rem; white-space: nowrap; }
     .btn-primary { background: var(--primary); color: #fff; width: 100%; padding: 12px 16px; font-size: 0.95rem; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-teal { background: var(--teal); color: #fff; }
@@ -56,7 +56,7 @@
     .btn-share { background: #0369a1; color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #fff; border: 1px solid #9ca3af; color: #1f2937; }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-sm { padding: 6px 9px; font-size: 0.79rem; border-radius: 8px; }
     .reminder-box, .docs-box { border: 1px dashed #94a3b8; border-radius: 12px; padding: 12px; background: #f8fafc; margin-bottom: 14px; }
     .court-card { border: 1px solid var(--border); border-right: 4px solid var(--teal); border-radius: 12px; padding: 12px; margin-top: 10px; background: #fff; }
     .court-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -79,7 +79,12 @@
     .pending-chip { display: inline-flex; align-items: center; gap: 6px; background: #e2e8f0; color: #0f172a; padding: 5px 10px; border-radius: 999px; font-size: 0.82rem; margin: 6px 4px 0 0; }
     .pending-chip button { border: none; background: transparent; color: var(--danger); font-weight: 800; cursor: pointer; padding: 0; }
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1000; display: flex; justify-content: flex-start; }
-    .drawer-panel { width: min(350px, 90vw); height: 100%; background: #fff; padding: 18px; overflow: auto; box-shadow: -8px 0 28px rgba(0,0,0,0.2); }
+    .drawer-panel { width: min(360px, 92vw); height: 100%; background: #fff; padding: 18px; overflow: auto; box-shadow: -8px 0 28px rgba(0,0,0,0.2); }
+    .drawer-panel select { font-size: 0.86rem; text-overflow: ellipsis; }
+    .drawer-subbox { border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-top: 10px; background: #f8fafc; }
+    .drawer-subbox h4 { margin: 0 0 8px; font-size: 0.92rem; color: var(--primary); }
+    .staff-locked #caseLawyerFilterWrap { display: none !important; }
+    .staff-locked .staff-only-action { display: none !important; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 14px; }
     .modal-card { background: #fff; border-radius: 14px; width: 100%; max-width: 640px; max-height: 88vh; overflow: auto; padding: 16px; border: 1px solid var(--border); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
@@ -97,86 +102,91 @@
     <div class="header-inner">
       <div class="header-titles">
         <h1>⚖️ مُذكّر جلسات المحكمة</h1>
-        <p id="activeAccountBanner">الحساب النشط: المحامي الأساسي (وضع أوفلاين)</p>
+        <p id="activeAccountBanner">الحساب النشط: المحامي الأساسي (جميع جلسات المكتب)</p>
       </div>
       <button type="button" class="menu-btn" aria-label="القائمة والإعدادات" onclick="openSettingsDrawer()">☰</button>
     </div>
   </header>
 
-  <!-- قائمة 3 أشرطة ← إعدادات البرنامج -->
+  <!-- قائمة 3 أشرطة: الموظفون والمزامنة بالأعلى ← الإعدادات (وبداخلها الإشعارات والنغمات) بالأسفل -->
   <div id="settingsDrawer" class="drawer-backdrop hidden" onclick="handleDrawerBackdrop(event)">
     <div class="drawer-panel">
       <div class="modal-head">
-        <h3 style="margin:0;">☰ إعدادات البرنامج</h3>
+        <h3 style="margin:0;">☰ القائمة</h3>
         <button type="button" class="btn btn-outline btn-sm" onclick="closeSettingsDrawer()">إغلاق</button>
       </div>
 
-      <label for="notifToneSelect">🔊 نغمة الإشعارات النشطة</label>
-      <select id="notifToneSelect" onchange="saveAppSettings()">
-        <option value="default">نغمة النظام الافتراضية</option>
-        <option value="chime">رنين هادئ (Chime)</option>
-        <option value="bell">جرس تنبيه (Bell)</option>
-        <option value="alert">تنبيه عاجل (Alert)</option>
-        <option value="silent">صامت / اهتزاز فقط</option>
-      </select>
-      <div class="actions" style="margin-top:0;margin-bottom:12px;">
-        <button type="button" class="btn btn-teal btn-sm" onclick="previewNotificationTone()">معاينة النغمة</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="openDeviceNotificationSoundSettings()">إعدادات الجهاز</button>
-      </div>
+      <!-- 1. خانة الموظفين والمزامنة (في الأعلى) -->
+      <div class="card" style="padding:12px;margin-top:0;">
+        <h2 style="font-size:0.98rem;">👨‍⚖️ الموظفون والمزامنة</h2>
+        <label for="activeAccountSelect">الحساب المسجل على البرنامج</label>
+        <select id="activeAccountSelect" onchange="switchActiveAccount()"></select>
+        <p class="hint">عند اختيار محامٍ موظف، تظهر له الجلسات المسندة إليه فقط.</p>
 
-      <div class="card" style="padding:12px;margin-top:10px;">
-        <h2 style="font-size:0.95rem;">🎵 النغمات المدمجة وتحميلها</h2>
-        <label for="builtinRingtoneSelect">اختر نغمة</label>
-        <select id="builtinRingtoneSelect" onchange="selectBuiltinRingtone()">
-          <option value="court_chime">رنين المحكمة الهادئ</option>
-          <option value="court_bell">جرس الجلسة</option>
-          <option value="court_urgent">تنبيه عاجل</option>
-        </select>
-        <div class="actions" style="margin-top:0;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="previewBuiltinRingtone()">▶ تشغيل</button>
-          <button type="button" class="btn btn-teal btn-sm" onclick="downloadSelectedRingtone()">⬇️ تحميل النغمة</button>
+        <div class="drawer-subbox">
+          <h4>☁️ مزامنة الموظفين (أونلاين + Office Code)</h4>
+          <label for="syncOfficeCode">رمز المكتب السري (Office Code) *</label>
+          <input type="password" id="syncOfficeCode" placeholder="مثال: HOSNY-2027-SEC" autocomplete="off" />
+          <label for="syncOfficeAccessToken">رمز تحقق إضافي (اختياري)</label>
+          <input type="password" id="syncOfficeAccessToken" placeholder="Bearer / Access Key" autocomplete="off" />
+          <label for="syncEndpointUrl">رابط مزامنة السحابة (Worker / REST)</label>
+          <input type="url" id="syncEndpointUrl" placeholder="https://court-sync.example.workers.dev" />
+          <div class="actions" style="margin-top:0;">
+            <button type="button" class="btn btn-teal btn-sm" onclick="saveSyncSettingsAndPull()">حفظ ومزامنة</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="pushAllCasesToCloud()">رفع الجلسات</button>
+          </div>
+          <div id="syncStatusText" class="hint" style="margin-top:6px;">لم تتم المزامنة بعد.</div>
         </div>
-        <div id="ringtoneDownloadStatus" class="hint" style="margin-top:6px;"></div>
-      </div>
 
-      <div class="card" style="padding:12px;margin-top:10px;">
-        <h2 style="font-size:0.95rem;">📤 رفع نغمة من الهاتف</h2>
-        <label for="customRingtoneFile">اختر ملف صوت من الجهاز</label>
-        <input type="file" id="customRingtoneFile" accept="audio/*" onchange="uploadCustomRingtone(event)" />
-        <div id="activeCustomRingtoneBox" class="hint" style="margin-bottom:8px;">لم يتم تفعيل نغمة مرفوعة بعد.</div>
-        <div class="actions" style="margin-top:0;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="previewActiveCustomRingtone()">▶ تشغيل المرفوعة</button>
-          <button type="button" class="btn btn-teal btn-sm" onclick="shareActiveCustomRingtone()">📤 مشاركة</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="clearCustomRingtone()">إلغاء</button>
+        <div class="drawer-subbox">
+          <h4>📦 مزامنة أوفلاين بين الأجهزة</h4>
+          <label class="btn btn-outline btn-sm" style="width:100%;">
+            📥 دمج حزمة إسناد موظف (JSON)
+            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+          </label>
         </div>
       </div>
 
-      <div class="card" style="padding:12px;margin-top:10px;">
-        <h2 style="font-size:0.95rem;">☁️ مزامنة الموظفين (أونلاين + Office Code)</h2>
-        <label for="syncOfficeCode">رمز المكتب السري (Office Code) *</label>
-        <input type="password" id="syncOfficeCode" placeholder="مثال: HOSNY-2027-SEC" autocomplete="off" />
-        <label for="syncOfficeAccessToken">رمز تحقق إضافي (اختياري)</label>
-        <input type="password" id="syncOfficeAccessToken" placeholder="Bearer / Access Key" autocomplete="off" />
-        <label for="syncEndpointUrl">رابط مزامنة السحابة (REST / Worker)</label>
-        <input type="url" id="syncEndpointUrl" placeholder="https://example.com/api/sync" />
-        <div class="actions" style="margin-top:0;">
-          <button type="button" class="btn btn-teal btn-sm" onclick="saveSyncSettingsAndPull()">حفظ ومزامنة الآن</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="pushAllCasesToCloud()">رفع الجلسات</button>
+      <!-- 2. خانة الإعدادات (في الأسفل) وبداخلها خانة الإشعارات والصوت والنغمات -->
+      <div class="card" style="padding:12px;margin-top:12px;">
+        <h2 style="font-size:0.98rem;">⚙️ الإعدادات</h2>
+
+        <div class="drawer-subbox" style="margin-top:0;">
+          <h4>🔔 الإشعارات والصوت والنغمات</h4>
+          <label for="notifToneSelect">نغمة الإشعارات النشطة</label>
+          <select id="notifToneSelect" onchange="saveAppSettings()">
+            <option value="default">نغمة النظام الافتراضية</option>
+            <option value="chime">رنين هادئ (Chime)</option>
+            <option value="bell">جرس تنبيه (Bell)</option>
+            <option value="alert">تنبيه عاجل (Alert)</option>
+            <option value="silent">صامت / اهتزاز فقط</option>
+          </select>
+          <div class="actions" style="margin-top:0;margin-bottom:10px;">
+            <button type="button" class="btn btn-teal btn-sm" onclick="previewNotificationTone()">معاينة</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openDeviceNotificationSoundSettings()">إعدادات الجهاز</button>
+          </div>
+
+          <label for="builtinRingtoneSelect">النغمات المدمجة وتحميلها</label>
+          <select id="builtinRingtoneSelect" onchange="selectBuiltinRingtone()">
+            <option value="court_chime">رنين المحكمة الهادئ</option>
+            <option value="court_bell">جرس الجلسة</option>
+            <option value="court_urgent">تنبيه عاجل</option>
+          </select>
+          <div class="actions" style="margin-top:0;margin-bottom:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="previewBuiltinRingtone()">▶ تشغيل</button>
+            <button type="button" class="btn btn-teal btn-sm" onclick="downloadSelectedRingtone()">⬇️ تحميل</button>
+          </div>
+          <div id="ringtoneDownloadStatus" class="hint" style="margin-bottom:10px;"></div>
+
+          <label for="customRingtoneFile">رفع نغمة من الهاتف</label>
+          <input type="file" id="customRingtoneFile" accept="audio/*" onchange="uploadCustomRingtone(event)" />
+          <div id="activeCustomRingtoneBox" class="hint" style="margin-bottom:8px;">لم يتم تفعيل نغمة مرفوعة بعد.</div>
+          <div class="actions" style="margin-top:0;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="previewActiveCustomRingtone()">▶ تشغيل</button>
+            <button type="button" class="btn btn-teal btn-sm" onclick="shareActiveCustomRingtone()">📤 مشاركة</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearCustomRingtone()">إلغاء</button>
+          </div>
         </div>
-        <div id="syncStatusText" class="hint" style="margin-top:6px;">لم تتم المزامنة بعد.</div>
-      </div>
-
-      <label for="activeAccountSelect" style="margin-top:12px;">👤 الحساب المسجل على البرنامج</label>
-      <select id="activeAccountSelect" onchange="switchActiveAccount()"></select>
-      <p class="hint">عند اختيار محامٍ موظف مسجل على البرنامج، تظهر له تلقائياً الجلسات المسندة إليه دون إنترنت.</p>
-
-      <div class="card" style="padding:12px;margin-top:10px;">
-        <h2 style="font-size:0.95rem;">مزامنة أوفلاين بين الأجهزة</h2>
-        <p class="hint">لإرسال جلسة محامٍ موظف إلى هاتفه بدون إنترنت، استخدم «حزمة إسناد» من بطاقة الجلسة ثم ادمجها هنا.</p>
-        <label class="btn btn-outline btn-sm" style="width:100%;">
-          📥 دمج حزمة إسناد موظف (JSON)
-          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
-        </label>
       </div>
     </div>
   </div>
@@ -202,8 +212,10 @@
     <div id="tab-sessions">
       <div class="card">
         <h2>الجلسات القادمة والمسجلة</h2>
-        <label for="caseLawyerFilter">تصفية حسب المحامي المسند إليه</label>
-        <select id="caseLawyerFilter" onchange="renderCases()"><option value="">كل المحامين</option></select>
+        <div id="caseLawyerFilterWrap">
+          <label for="caseLawyerFilter">تصفية حسب المحامي المسند إليه</label>
+          <select id="caseLawyerFilter" onchange="renderCases()"><option value="">كل المحامين</option></select>
+        </div>
         <label for="caseSearch">بحث سريع (رقم جلسة / موكل / محكمة)</label>
         <input type="text" id="caseSearch" placeholder="ابحث هنا..." oninput="renderCases()" />
         <div id="casesList"></div>
@@ -510,14 +522,8 @@
     let cases = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let notifiedMap = JSON.parse(localStorage.getItem(NOTIFIED_KEY) || "{}");
     let appSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null") || {
-      notifTone: "default",
-      activeAccountId: "principal_1",
-      builtinRingtone: "court_chime",
-      customRingtoneId: "",
-      customRingtoneName: "",
-      syncOfficeCode: "",
-      syncOfficeAccessToken: "",
-      syncEndpointUrl: ""
+      notifTone: "default", activeAccountId: "principal_1", builtinRingtone: "court_chime",
+      customRingtoneId: "", customRingtoneName: "", syncOfficeCode: "", syncOfficeAccessToken: "", syncEndpointUrl: ""
     };
     let pendingFormDocs = [], docsCountsByCase = {}, activeModalCaseId = null, activeShareCaseId = null, activePreviewUri = null, activeCustomAudioUrl = null;
     let docsDbPromise = null, ringtonesDbPromise = null;
@@ -530,50 +536,50 @@
     function normalizeSessionDateData(val) { if (!val) return ""; const d = new Date(val); return Number.isNaN(d.getTime()) ? String(val).trim() : toLocalInputValue(d); }
     function clearInputValue(btn) { const i = btn?.parentElement?.querySelector("input[type='datetime-local']"); if (i) i.value = ""; }
 
+    function isStaffAccountActive() {
+      const id = appSettings.activeAccountId || "principal_1";
+      return id !== "principal_1" && id.startsWith("staff_");
+    }
+
+    function syncStaffUiLock() {
+      const locked = isStaffAccountActive();
+      document.body.classList.toggle("staff-locked", locked);
+      const filterEl = document.getElementById("caseLawyerFilter");
+      if (filterEl) {
+        filterEl.value = locked ? appSettings.activeAccountId : "";
+        filterEl.disabled = locked;
+      }
+    }
+
     async function sha256Hex(text) {
       const data = new TextEncoder().encode(String(text || ""));
-      if (crypto?.subtle?.digest) {
-        const buf = await crypto.subtle.digest("SHA-256", data);
-        return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-      }
-      let h = 2166136261;
-      for (const byte of data) { h ^= byte; h = Math.imul(h, 16777619); }
-      return (h >>> 0).toString(16);
+      if (crypto?.subtle?.digest) { const buf = await crypto.subtle.digest("SHA-256", data); return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join(""); }
+      let h = 2166136261; for (const byte of data) { h ^= byte; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16);
     }
 
     function getSyncConfig() {
-      const officeCode = (appSettings.syncOfficeCode || "").trim();
-      const endpointUrl = (appSettings.syncEndpointUrl || "").trim().replace(/\/+$/, "");
-      const accessToken = (appSettings.syncOfficeAccessToken || "").trim();
-      return { enabled: Boolean(endpointUrl && officeCode), officeCode, endpointUrl, accessToken };
+      return {
+        enabled: Boolean((appSettings.syncEndpointUrl || "").trim() && (appSettings.syncOfficeCode || "").trim()),
+        officeCode: (appSettings.syncOfficeCode || "").trim(),
+        endpointUrl: (appSettings.syncEndpointUrl || "").trim().replace(/\/+$/, ""),
+        accessToken: (appSettings.syncOfficeAccessToken || "").trim()
+      };
     }
-
-    function setSyncStatus(msg) {
-      const el = document.getElementById("syncStatusText");
-      if (el) el.textContent = msg;
-    }
-
+    function setSyncStatus(msg) { const el = document.getElementById("syncStatusText"); if (el) el.textContent = msg; }
     function loadSyncInputsFromSettings() {
-      const codeEl = document.getElementById("syncOfficeCode");
-      const tokenEl = document.getElementById("syncOfficeAccessToken");
-      const urlEl = document.getElementById("syncEndpointUrl");
-      if (codeEl) codeEl.value = appSettings.syncOfficeCode || "";
-      if (tokenEl) tokenEl.value = appSettings.syncOfficeAccessToken || "";
-      if (urlEl) urlEl.value = appSettings.syncEndpointUrl || "";
+      const c = document.getElementById("syncOfficeCode"), t = document.getElementById("syncOfficeAccessToken"), u = document.getElementById("syncEndpointUrl");
+      if (c) c.value = appSettings.syncOfficeCode || ""; if (t) t.value = appSettings.syncOfficeAccessToken || ""; if (u) u.value = appSettings.syncEndpointUrl || "";
     }
-
     function saveSyncSettingsAndPull() {
       appSettings.syncOfficeCode = (document.getElementById("syncOfficeCode")?.value || "").trim();
       appSettings.syncOfficeAccessToken = (document.getElementById("syncOfficeAccessToken")?.value || "").trim();
       appSettings.syncEndpointUrl = (document.getElementById("syncEndpointUrl")?.value || "").trim();
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
-      if (!appSettings.syncOfficeCode) return setSyncStatus("يرجى إدخال رمز المكتب (Office Code) لحماية المزامنة.");
+      if (!appSettings.syncOfficeCode) return setSyncStatus("يرجى إدخال رمز المكتب (Office Code).");
       syncAssignedCasesOnline();
     }
-
     async function buildOfficeHeaders() {
-      const cfg = getSyncConfig();
-      const headers = { "Content-Type": "application/json" };
+      const cfg = getSyncConfig(), headers = { "Content-Type": "application/json" };
       if (cfg.officeCode) headers["X-Office-Key-Hash"] = await sha256Hex(cfg.officeCode);
       if (cfg.accessToken) headers["Authorization"] = `Bearer ${cfg.accessToken}`;
       return headers;
@@ -581,112 +587,65 @@
 
     function mergeCloudCases(remoteCases, remoteStaff) {
       if (Array.isArray(remoteStaff) && remoteStaff.length) {
-        const staffMap = new Map((lawyersData.staff || []).map(s => [s.id, s]));
-        remoteStaff.forEach(s => { if (s?.id) staffMap.set(s.id, s); });
-        lawyersData.staff = [...staffMap.values()];
+        const sm = new Map((lawyersData.staff || []).map(s => [s.id, s]));
+        remoteStaff.forEach(s => { if (s?.id) sm.set(s.id, s); });
+        lawyersData.staff = [...sm.values()];
       }
-      if (Array.isArray(remoteCases) && remoteCases.length) {
-        const caseMap = new Map(cases.map(c => [c.id, c]));
-        remoteCases.forEach(rc => {
+      const activeId = appSettings.activeAccountId || "principal_1";
+      const staffMode = isStaffAccountActive();
+      if (Array.isArray(remoteCases)) {
+        const incoming = staffMode ? remoteCases.filter(rc => rc?.assignedLawyerId === activeId) : remoteCases;
+        const cm = new Map(cases.map(c => [c.id, c]));
+        incoming.forEach(rc => {
           if (!rc?.id) return;
-          const local = caseMap.get(rc.id);
-          if (!local || Number(rc?.updatedAt || 0) >= Number(local?.updatedAt || 0)) {
-            caseMap.set(rc.id, { ...local, ...rc, synced: true });
-          }
+          const local = cm.get(rc.id);
+          if (!local || Number(rc?.updatedAt || 0) >= Number(local?.updatedAt || 0)) cm.set(rc.id, { ...local, ...rc, synced: true });
         });
-        cases = [...caseMap.values()];
+        cases = [...cm.values()];
       }
-      persist();
-      populateLawyerSelects();
-      populateAccountSelect();
-      updateAccountBanner();
-      renderCases();
+      persist(); populateLawyerSelects(); populateAccountSelect(); updateAccountBanner(); syncStaffUiLock(); renderCases();
     }
 
     async function pushCaseToCloud(caseObj) {
-      const cfg = getSyncConfig();
-      if (!cfg.enabled || !navigator.onLine) return false;
+      const cfg = getSyncConfig(); if (!cfg.enabled || !navigator.onLine) return false;
       try {
-        const officeKeyHash = await sha256Hex(cfg.officeCode);
-        const headers = await buildOfficeHeaders();
+        const officeKeyHash = await sha256Hex(cfg.officeCode), headers = await buildOfficeHeaders();
         const res = await fetch(`${cfg.endpointUrl}/cases/upsert`, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            officeKeyHash,
-            actorId: appSettings.activeAccountId || "principal_1",
-            caseItem: caseObj,
-            staff: lawyersData.staff || []
-          })
+          method: "POST", headers,
+          body: JSON.stringify({ officeKeyHash, actorId: appSettings.activeAccountId || "principal_1", caseItem: caseObj, staff: lawyersData.staff || [] })
         });
-        if (res.status === 401 || res.status === 403) {
-          setSyncStatus("رفض التحقق: تحقق من صحة رمز المكتب (Office Code).");
-          return false;
-        }
+        if (res.status === 401 || res.status === 403) { setSyncStatus("رفض التحقق: رمز المكتب أو الصلاحية غير مطابقة."); return false; }
         if (!res.ok) return false;
-        caseObj.synced = true;
-        persist();
-        setSyncStatus(`تمت المزامنة الآمنة (${new Date().toLocaleTimeString("ar-EG")})`);
-        return true;
-      } catch {
-        setSyncStatus("تعذر الوصول للسحابة — محفوظ محلياً وسيُعاد الرفع تلقائياً.");
-        return false;
-      }
+        caseObj.synced = true; persist(); setSyncStatus(`تمت المزامنة الآمنة (${new Date().toLocaleTimeString("ar-EG")})`); return true;
+      } catch { setSyncStatus("تعذر الوصول للسحابة — محفوظ محلياً."); return false; }
     }
 
     async function pushAllCasesToCloud() {
-      const cfg = getSyncConfig();
-      if (!cfg.enabled) return alert("أدخل رمز المكتب (Office Code) ورابط المزامنة أولاً.");
-      if (!navigator.onLine) return alert("لا يوجد اتصال بالإنترنت حالياً.");
-      for (const c of cases) await pushCaseToCloud(c);
+      const cfg = getSyncConfig(); if (!cfg.enabled) return alert("أدخل رمز المكتب (Office Code) ورابط الخادم أولاً."); if (!navigator.onLine) return alert("لا يوجد اتصال بالإنترنت حالياً.");
+      const listToPush = isStaffAccountActive() ? cases.filter(c => c.assignedLawyerId === appSettings.activeAccountId) : cases;
+      for (const c of listToPush) await pushCaseToCloud(c);
     }
 
     async function syncAssignedCasesOnline() {
-      const cfg = getSyncConfig();
-      if (!cfg.enabled) return;
-      if (!navigator.onLine) {
-        setSyncStatus("أوفلاين — يتم عرض الجلسات المحفوظة محلياً.");
-        return;
-      }
-      const activeAccount = appSettings.activeAccountId || "principal_1";
-      const officeKeyHash = await sha256Hex(cfg.officeCode);
-      const query = new URLSearchParams({ officeKeyHash, lawyerId: activeAccount });
+      const cfg = getSyncConfig(); if (!cfg.enabled) return;
+      if (!navigator.onLine) return setSyncStatus("أوفلاين — عرض البيانات المحلية.");
+      const officeKeyHash = await sha256Hex(cfg.officeCode), query = new URLSearchParams({ officeKeyHash, lawyerId: appSettings.activeAccountId || "principal_1" });
       try {
-        const headers = await buildOfficeHeaders();
-        const res = await fetch(`${cfg.endpointUrl}/cases?${query.toString()}`, { headers });
-        if (res.status === 401 || res.status === 403) {
-          setSyncStatus("رفض التحقق: رمز المكتب غير مطابق.");
-          return;
-        }
+        const headers = await buildOfficeHeaders(), res = await fetch(`${cfg.endpointUrl}/cases?${query.toString()}`, { headers });
+        if (res.status === 401 || res.status === 403) return setSyncStatus("رفض التحقق: رمز المكتب غير مطابق.");
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        mergeCloudCases(data.cases || [], data.staff || []);
-        setSyncStatus(`محدّث أونلاين بأمان (${new Date().toLocaleTimeString("ar-EG")})`);
-      } catch {
-        setSyncStatus("تعذر التحديث الآن — يعمل التطبيق بالبيانات المحلية.");
-      }
+        const data = await res.json(); mergeCloudCases(data.cases || [], data.staff || []); setSyncStatus(`محدّث أونلاين (${new Date().toLocaleTimeString("ar-EG")})`);
+      } catch { setSyncStatus("تعذر التحديث الآن — يعمل بالبيانات المحلية."); }
     }
 
     function ensureCustomToneOptionInSelect() {
-      const sel = document.getElementById("notifToneSelect");
-      if (!sel) return;
+      const sel = document.getElementById("notifToneSelect"); if (!sel) return;
       const existing = [...sel.options].find(o => o.value === "custom_uploaded");
-      if (appSettings.customRingtoneId && appSettings.customRingtoneName) {
-        const label = `نغمة مرفوعة: ${appSettings.customRingtoneName}`;
-        if (existing) existing.textContent = label;
-        else sel.add(new Option(label, "custom_uploaded"));
-      } else if (existing) existing.remove();
+      if (appSettings.customRingtoneId && appSettings.customRingtoneName) { const label = `مرفوعة: ${appSettings.customRingtoneName}`; if (existing) existing.textContent = label; else sel.add(new Option(label, "custom_uploaded")); }
+      else if (existing) existing.remove();
       sel.value = appSettings.notifTone || "default";
     }
-
-    function openSettingsDrawer() {
-      populateAccountSelect();
-      ensureCustomToneOptionInSelect();
-      loadSyncInputsFromSettings();
-      document.getElementById("builtinRingtoneSelect").value = appSettings.builtinRingtone || "court_chime";
-      refreshCustomRingtoneUI();
-      document.getElementById("settingsDrawer").classList.remove("hidden");
-    }
+    function openSettingsDrawer() { populateAccountSelect(); ensureCustomToneOptionInSelect(); loadSyncInputsFromSettings(); document.getElementById("builtinRingtoneSelect").value = appSettings.builtinRingtone || "court_chime"; refreshCustomRingtoneUI(); document.getElementById("settingsDrawer").classList.remove("hidden"); }
     function closeSettingsDrawer() { document.getElementById("settingsDrawer").classList.add("hidden"); }
     function handleDrawerBackdrop(e) { if (e.target.id === "settingsDrawer") closeSettingsDrawer(); }
     function saveAppSettings() { appSettings.notifTone = document.getElementById("notifToneSelect").value || "default"; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); refreshCustomRingtoneUI(); }
@@ -694,70 +653,40 @@
     function buildRingtoneWavBlob(toneKey) {
       const cfg = BUILTIN_RINGTONES[toneKey] || BUILTIN_RINGTONES.court_chime, sampleRate = 22050, totalSec = cfg.notes.length * cfg.stepSec + 0.15, numSamples = Math.floor(sampleRate * totalSec), pcm = new Int16Array(numSamples);
       for (let i = 0; i < numSamples; i++) { const t = i / sampleRate, idx = Math.min(cfg.notes.length - 1, Math.floor(t / cfg.stepSec)), localT = t - idx * cfg.stepSec, env = Math.exp(-localT * 6.5) * Math.min(1, localT * 60); pcm[i] = Math.max(-32768, Math.min(32767, Math.floor(Math.sin(2 * Math.PI * cfg.notes[idx] * t) * env * 0.65 * 32767))); }
-      const dataBytes = pcm.byteLength, buffer = new ArrayBuffer(44 + dataBytes), view = new DataView(buffer);
-      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      const dataBytes = pcm.byteLength, buffer = new ArrayBuffer(44 + dataBytes), view = new DataView(buffer), writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
       writeStr(0, "RIFF"); view.setUint32(4, 36 + dataBytes, true); writeStr(8, "WAVE"); writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); writeStr(36, "data"); view.setUint32(40, dataBytes, true);
-      new Int16Array(buffer, 44).set(pcm);
-      return new Blob([buffer], { type: "audio/wav" });
+      new Int16Array(buffer, 44).set(pcm); return new Blob([buffer], { type: "audio/wav" });
     }
     function selectBuiltinRingtone() { appSettings.builtinRingtone = document.getElementById("builtinRingtoneSelect")?.value || "court_chime"; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); }
-    function previewBuiltinRingtone() { const blob = buildRingtoneWavBlob(document.getElementById("builtinRingtoneSelect")?.value || appSettings.builtinRingtone || "court_chime"); const url = URL.createObjectURL(blob); const audio = new Audio(url); audio.onended = () => URL.revokeObjectURL(url); audio.play().catch(() => {}); }
-
+    function previewBuiltinRingtone() { const blob = buildRingtoneWavBlob(document.getElementById("builtinRingtoneSelect")?.value || appSettings.builtinRingtone || "court_chime"), url = URL.createObjectURL(blob), audio = new Audio(url); audio.onended = () => URL.revokeObjectURL(url); audio.play().catch(() => {}); }
     async function downloadSelectedRingtone() {
-      const key = document.getElementById("builtinRingtoneSelect")?.value || appSettings.builtinRingtone || "court_chime", cfg = BUILTIN_RINGTONES[key] || BUILTIN_RINGTONES.court_chime, blob = buildRingtoneWavBlob(key), statusEl = document.getElementById("ringtoneDownloadStatus");
-      const plugins = window.Capacitor?.Plugins;
-      if (plugins?.Filesystem?.writeFile) {
-        try {
-          const base64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result || "").split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); });
-          const saved = await plugins.Filesystem.writeFile({ path: `Ringtones/${cfg.fileName}`, data: base64, directory: plugins.Filesystem.Directory?.Documents || "DOCUMENTS", recursive: true });
-          appSettings.downloadedRingtoneUri = saved?.uri || cfg.fileName; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
-          if (statusEl) statusEl.textContent = `تم التحميل: ${cfg.fileName}`; return;
-        } catch {}
-      }
-      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = cfg.fileName; a.click(); setTimeout(() => URL.revokeObjectURL(url), 3000);
-      if (statusEl) statusEl.textContent = `تم بدء تحميل ${cfg.fileName}`;
+      const key = document.getElementById("builtinRingtoneSelect")?.value || appSettings.builtinRingtone || "court_chime", cfg = BUILTIN_RINGTONES[key] || BUILTIN_RINGTONES.court_chime, blob = buildRingtoneWavBlob(key), statusEl = document.getElementById("ringtoneDownloadStatus"), plugins = window.Capacitor?.Plugins;
+      if (plugins?.Filesystem?.writeFile) { try { const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result || "").split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); }); const saved = await plugins.Filesystem.writeFile({ path: `Ringtones/${cfg.fileName}`, data: b64, directory: plugins.Filesystem.Directory?.Documents || "DOCUMENTS", recursive: true }); appSettings.downloadedRingtoneUri = saved?.uri || cfg.fileName; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); if (statusEl) statusEl.textContent = `تم التحميل: ${cfg.fileName}`; return; } catch {} }
+      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = cfg.fileName; a.click(); setTimeout(() => URL.revokeObjectURL(url), 3000); if (statusEl) statusEl.textContent = `تم بدء تحميل ${cfg.fileName}`;
     }
 
-    function openRingtonesDb() {
-      if (ringtonesDbPromise) return ringtonesDbPromise;
-      ringtonesDbPromise = new Promise((res, rej) => { const req = indexedDB.open(RINGTONES_DB_NAME, 1); req.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains(RINGTONES_STORE)) e.target.result.createObjectStore(RINGTONES_STORE, { keyPath: "id" }); }; req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
-      return ringtonesDbPromise;
-    }
+    function openRingtonesDb() { if (ringtonesDbPromise) return ringtonesDbPromise; ringtonesDbPromise = new Promise((res, rej) => { const req = indexedDB.open(RINGTONES_DB_NAME, 1); req.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains(RINGTONES_STORE)) e.target.result.createObjectStore(RINGTONES_STORE, { keyPath: "id" }); }; req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); }); return ringtonesDbPromise; }
     const saveCustomRingtoneRecord = async rec => { const db = await openRingtonesDb(); return new Promise((res, rej) => { const tx = db.transaction(RINGTONES_STORE, "readwrite"); tx.objectStore(RINGTONES_STORE).put(rec); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); };
     const getCustomRingtoneRecord = async id => { const db = await openRingtonesDb(); return new Promise((res, rej) => { const tx = db.transaction(RINGTONES_STORE, "readonly"); const req = tx.objectStore(RINGTONES_STORE).get(id); req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error); }); };
 
-    async function uploadCustomRingtone(e) {
-      const file = e.target.files?.[0]; if (!file) return;
-      const id = "active_custom_ringtone";
-      await saveCustomRingtoneRecord({ id, name: file.name, mimeType: file.type || "audio/*", size: file.size, blob: file, updatedAt: Date.now() });
-      appSettings.notifTone = "custom_uploaded"; appSettings.customRingtoneId = id; appSettings.customRingtoneName = file.name;
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); ensureCustomToneOptionInSelect(); e.target.value = ""; refreshCustomRingtoneUI(); alert(`تم رفع وتفعيل النغمة: ${file.name}`);
-    }
-    function refreshCustomRingtoneUI() { const box = document.getElementById("activeCustomRingtoneBox"); if (!box) return; box.textContent = (appSettings.customRingtoneId && appSettings.customRingtoneName) ? (appSettings.notifTone === "custom_uploaded" ? `مفعّلة الآن: ${appSettings.customRingtoneName}` : `محفوظة: ${appSettings.customRingtoneName} (غير مفعّلة)`) : "لم يتم تفعيل نغمة مرفوعة بعد."; }
-    async function playCustomRingtoneIfActive() {
-      if (appSettings.notifTone !== "custom_uploaded" || !appSettings.customRingtoneId) return false;
-      const rec = await getCustomRingtoneRecord(appSettings.customRingtoneId).catch(() => null); if (!rec?.blob) return false;
-      if (activeCustomAudioUrl) URL.revokeObjectURL(activeCustomAudioUrl); activeCustomAudioUrl = URL.createObjectURL(rec.blob);
-      new Audio(activeCustomAudioUrl).play().catch(() => {}); return true;
-    }
-    async function previewActiveCustomRingtone() {
-      const rec = await getCustomRingtoneRecord(appSettings.customRingtoneId || "active_custom_ringtone").catch(() => null); if (!rec?.blob) return alert("لا توجد نغمة مرفوعة للمعاينة.");
-      if (activeCustomAudioUrl) URL.revokeObjectURL(activeCustomAudioUrl); activeCustomAudioUrl = URL.createObjectURL(rec.blob); new Audio(activeCustomAudioUrl).play().catch(() => {});
-    }
+    async function uploadCustomRingtone(e) { const file = e.target.files?.[0]; if (!file) return; const id = "active_custom_ringtone"; await saveCustomRingtoneRecord({ id, name: file.name, mimeType: file.type || "audio/*", size: file.size, blob: file, updatedAt: Date.now() }); appSettings.notifTone = "custom_uploaded"; appSettings.customRingtoneId = id; appSettings.customRingtoneName = file.name; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); ensureCustomToneOptionInSelect(); e.target.value = ""; refreshCustomRingtoneUI(); alert(`تم رفع وتفعيل النغمة: ${file.name}`); }
+    function refreshCustomRingtoneUI() { const box = document.getElementById("activeCustomRingtoneBox"); if (!box) return; box.textContent = (appSettings.customRingtoneId && appSettings.customRingtoneName) ? (appSettings.notifTone === "custom_uploaded" ? `مفعّلة: ${appSettings.customRingtoneName}` : `محفوظة: ${appSettings.customRingtoneName}`) : "لم يتم تفعيل نغمة مرفوعة بعد."; }
+    async function playCustomRingtoneIfActive() { if (appSettings.notifTone !== "custom_uploaded" || !appSettings.customRingtoneId) return false; const rec = await getCustomRingtoneRecord(appSettings.customRingtoneId).catch(() => null); if (!rec?.blob) return false; if (activeCustomAudioUrl) URL.revokeObjectURL(activeCustomAudioUrl); activeCustomAudioUrl = URL.createObjectURL(rec.blob); new Audio(activeCustomAudioUrl).play().catch(() => {}); return true; }
+    async function previewActiveCustomRingtone() { const rec = await getCustomRingtoneRecord(appSettings.customRingtoneId || "active_custom_ringtone").catch(() => null); if (!rec?.blob) return alert("لا توجد نغمة مرفوعة للمعاينة."); if (activeCustomAudioUrl) URL.revokeObjectURL(activeCustomAudioUrl); activeCustomAudioUrl = URL.createObjectURL(rec.blob); new Audio(activeCustomAudioUrl).play().catch(() => {}); }
     async function shareActiveCustomRingtone() { const rec = await getCustomRingtoneRecord(appSettings.customRingtoneId || "active_custom_ringtone").catch(() => null); if (!rec?.blob) return alert("لا توجد نغمة مرفوعة للمشاركة."); await shareFileOrBlob(rec.blob, rec.name || "custom_ringtone.mp3", rec.name || "نغمة إشعار"); }
     function clearCustomRingtone() { appSettings.customRingtoneId = ""; appSettings.customRingtoneName = ""; if (appSettings.notifTone === "custom_uploaded") appSettings.notifTone = "default"; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); ensureCustomToneOptionInSelect(); refreshCustomRingtoneUI(); }
 
     async function previewNotificationTone() {
       if (await playCustomRingtoneIfActive()) return;
       const tone = appSettings.notifTone || "default";
-      if (tone === "silent") return alert("تم ضبط الإشعارات على الوضع الصامت / الاهتزاز.");
+      if (tone === "silent") return alert("الوضع الصامت / الاهتزاز مفعّل.");
       if (BUILTIN_RINGTONES[tone]) { previewBuiltinRingtone(); return; }
       try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), osc = ctx.createOscillator(), gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.type = tone === "alert" ? "sawtooth" : "sine"; osc.frequency.value = { default: 587, chime: 880, bell: 660, alert: 440 }[tone] || 587; gain.gain.setValueAtTime(0.12, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45); osc.start(); osc.stop(ctx.currentTime + 0.46); } catch {}
     }
 
-    function populateAccountSelect() { const sel = document.getElementById("activeAccountSelect"); sel.innerHTML = `<option value="principal_1">المحامي الأساسي${lawyersData.principal?.name ? ` (${escapeHtml(lawyersData.principal.name)})` : ""}</option>` + (lawyersData.staff || []).map(s => `<option value="${escapeHtml(s.id)}">محامٍ موظف: ${escapeHtml(s.name)}</option>`).join(""); sel.value = appSettings.activeAccountId || "principal_1"; }
-    function switchActiveAccount() { appSettings.activeAccountId = document.getElementById("activeAccountSelect").value || "principal_1"; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); updateAccountBanner(); document.getElementById("caseLawyerFilter").value = appSettings.activeAccountId !== "principal_1" ? appSettings.activeAccountId : ""; renderCases(); syncAssignedCasesOnline(); }
-    function updateAccountBanner() { const el = document.getElementById("activeAccountBanner"); if (!el) return; if (appSettings.activeAccountId === "principal_1") el.textContent = "الحساب النشط: المحامي الأساسي (وضع أوفلاين)"; else { const st = (lawyersData.staff || []).find(s => s.id === appSettings.activeAccountId); el.textContent = `الحساب النشط: محامٍ موظف — ${st?.name || "غير محدد"} (جلساته المسندة)`; } }
+    function populateAccountSelect() { const sel = document.getElementById("activeAccountSelect"); sel.innerHTML = `<option value="principal_1">الأساسي${lawyersData.principal?.name ? ` (${escapeHtml(lawyersData.principal.name)})` : ""}</option>` + (lawyersData.staff || []).map(s => `<option value="${escapeHtml(s.id)}">موظف: ${escapeHtml(s.name)}</option>`).join(""); sel.value = appSettings.activeAccountId || "principal_1"; }
+    function switchActiveAccount() { appSettings.activeAccountId = document.getElementById("activeAccountSelect").value || "principal_1"; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); updateAccountBanner(); syncStaffUiLock(); renderCases(); syncAssignedCasesOnline(); }
+    function updateAccountBanner() { const el = document.getElementById("activeAccountBanner"); if (!el) return; if (!isStaffAccountActive()) el.textContent = "الحساب النشط: المحامي الأساسي (جميع جلسات المكتب)"; else { const st = (lawyersData.staff || []).find(s => s.id === appSettings.activeAccountId); el.textContent = `الحساب النشط: محامٍ موظف — ${st?.name || "غير محدد"} (جلساته فقط)`; } }
 
     function openDocsDb() { if (docsDbPromise) return docsDbPromise; docsDbPromise = new Promise((res, rej) => { const req = indexedDB.open(DOCS_DB_NAME, 1); req.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains(DOCS_STORE)) { const st = e.target.result.createObjectStore(DOCS_STORE, { keyPath: "id" }); st.createIndex("caseId", "caseId", { unique: false }); } }; req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); }); return docsDbPromise; }
     const saveDocRecord = async rec => { const db = await openDocsDb(); return new Promise((res, rej) => { const tx = db.transaction(DOCS_STORE, "readwrite"); tx.objectStore(DOCS_STORE).put(rec); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); };
@@ -768,12 +697,7 @@
     function addPreReminderRow(value = "") { const wrap = document.getElementById("preRemindersList"), row = document.createElement("div"); row.className = "party-row"; row.innerHTML = `<input type="datetime-local" class="pre-reminder-input" value="${escapeHtml(normalizeSessionDateData(value))}" /><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">×</button>`; wrap.appendChild(row); }
     function setPreReminderRows(datesList) { const wrap = document.getElementById("preRemindersList"), list = Array.isArray(datesList) && datesList.length ? datesList : [""]; wrap.innerHTML = list.map((val, idx) => `<div class="party-row"><input type="datetime-local" class="pre-reminder-input" value="${escapeHtml(normalizeSessionDateData(val))}" />${idx === 0 ? '<button type="button" class="btn btn-outline btn-sm" onclick="clearInputValue(this)">مسح</button>' : '<button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">×</button>'}</div>`).join(""); }
     function collectPreReminderDates() { return [...new Set(Array.from(document.querySelectorAll(".pre-reminder-input")).map(el => normalizeSessionDateData(el.value)).filter(Boolean))].sort(); }
-    function quickFillPreReminder(hoursBefore) {
-      const sessionVal = normalizeSessionDateData(document.getElementById("sessionDate").value); if (!sessionVal) return alert("يرجى تحديد تاريخ ووقت الجلسة أولاً.");
-      const target = new Date(new Date(sessionVal).getTime() - hoursBefore * 3600000); if (Number.isNaN(target.getTime())) return;
-      const val = normalizeSessionDateData(target), emptyInput = Array.from(document.querySelectorAll(".pre-reminder-input")).find(i => !i.value);
-      if (emptyInput) emptyInput.value = val; else addPreReminderRow(val);
-    }
+    function quickFillPreReminder(hoursBefore) { const sessionVal = normalizeSessionDateData(document.getElementById("sessionDate").value); if (!sessionVal) return alert("يرجى تحديد تاريخ ووقت الجلسة أولاً."); const target = new Date(new Date(sessionVal).getTime() - hoursBefore * 3600000); if (Number.isNaN(target.getTime())) return; const val = normalizeSessionDateData(target), emptyInput = Array.from(document.querySelectorAll(".pre-reminder-input")).find(i => !i.value); if (emptyInput) emptyInput.value = val; else addPreReminderRow(val); }
 
     function addPartyInput(containerId, placeholder) { const wrap = document.getElementById(containerId), row = document.createElement("div"); row.className = "party-row"; const cls = containerId === "clientsList" ? "client-input" : containerId === "plaintiffsList" ? "plaintiff-input" : "defendant-input"; row.innerHTML = `<input type="text" class="${cls}" placeholder="${escapeHtml(placeholder)}" /><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">×</button>`; wrap.appendChild(row); }
     function setPartyInputs(containerId, cls, placeholder, values) { const wrap = document.getElementById(containerId), list = Array.isArray(values) && values.length ? values : [""]; wrap.innerHTML = list.map((v, idx) => `<div class="party-row"><input type="text" class="${cls}" value="${escapeHtml(v)}" placeholder="${escapeHtml(placeholder)}" />${idx > 0 ? '<button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">×</button>' : ""}</div>`).join(""); }
@@ -814,9 +738,7 @@
 
     async function shareFileOrBlob(blob, fileName, title = "مشاركة", text = "") {
       const safe = sanitizeFileName(fileName), plugins = window.Capacitor?.Plugins;
-      if (plugins?.Filesystem && plugins?.Share) {
-        try { const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result || "").split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); }); const saved = await plugins.Filesystem.writeFile({ path: safe, data: b64, directory: plugins.Filesystem.Directory?.Cache || "CACHE" }); if (saved?.uri) { await plugins.Share.share({ title, text, url: saved.uri, dialogTitle: title }); return; } } catch {}
-      }
+      if (plugins?.Filesystem && plugins?.Share) { try { const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result || "").split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); }); const saved = await plugins.Filesystem.writeFile({ path: safe, data: b64, directory: plugins.Filesystem.Directory?.Cache || "CACHE" }); if (saved?.uri) { await plugins.Share.share({ title, text, url: saved.uri, dialogTitle: title }); return; } } catch {} }
       const file = new File([blob], safe, { type: blob.type || "application/octet-stream" });
       if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title, text }); return; }
       const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = safe; a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -835,8 +757,7 @@
     function buildCasePdfBlob(c) {
       const lawyer = getLawyerById(c.assignedLawyerId), lines = ["COURT SESSION REPORT", `Session No: ${c.sessionNumber || "-"}`, `Court: ${c.courtName || "-"}`, `Date/Time: ${formatDateTime(c.sessionDate)}`, `Lawyer: ${lawyer ? lawyer.name : "-"}`, `Client: ${(c.clients || []).join(", ") || c.clientName || "-"}`, `Plaintiffs: ${(c.plaintiffsList || []).join(", ") || c.plaintiffs || "-"}`, `Defendants: ${(c.defendantsList || []).join(", ") || c.defendants || "-"}`, `Latest Update: ${c.latestUpdate || "None"}`, `Prepared by: ${WATERMARK_NAME}`];
       let stream = "BT\n/F1 12 Tf\n48 760 Td\n18 TL\n"; lines.forEach((line, idx) => { if (idx > 0) stream += "T*\n"; stream += `(${escapePdfText(line)}) Tj\n`; }); stream += "ET";
-      const encoder = new TextEncoder(), streamBytes = encoder.encode(stream);
-      const objects = ["1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n", "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n", "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n", "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n", `5 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n${stream}\nendstream\nendobj\n`];
+      const encoder = new TextEncoder(), streamBytes = encoder.encode(stream), objects = ["1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n", "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n", "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n", "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n", `5 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n${stream}\nendstream\nendobj\n`];
       let pdf = "%PDF-1.4\n"; const offsets = [0]; for (const obj of objects) { offsets.push(encoder.encode(pdf).length); pdf += obj; }
       const xrefStart = encoder.encode(pdf).length; pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`; for (let i = 1; i < offsets.length; i++) pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
       pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`; return new Blob([pdf], { type: "application/pdf" });
@@ -872,8 +793,8 @@
     function renderLawyersTab() { document.getElementById("principalLawyerName").value = lawyersData.principal?.name || ""; document.getElementById("principalLawyerGrade").value = lawyersData.principal?.grade || ""; document.getElementById("staffLawyersList").innerHTML = (lawyersData.staff || []).map(s => `<div class="lawyer-item"><strong>${escapeHtml(s.name)}</strong> — ${escapeHtml(s.grade || "محامٍ")} <button type="button" class="btn btn-danger btn-sm" onclick="removeStaffLawyer('${s.id}')">حذف</button></div>`).join("") || '<p class="empty">لا يوجد محامون موظفون.</p>'; }
     function savePrincipalLawyer() { lawyersData.principal = { id: "principal_1", name: document.getElementById("principalLawyerName").value.trim(), grade: document.getElementById("principalLawyerGrade").value.trim() }; persist(); populateLawyerSelects(); populateAccountSelect(); renderCases(); alert("تم حفظ المحامي الأساسي."); }
     function addStaffLawyer() { const name = document.getElementById("staffLawyerName").value.trim(); if (!name) return; lawyersData.staff.push({ id: `staff_${Date.now()}`, name, grade: document.getElementById("staffLawyerGrade").value.trim() }); document.getElementById("staffLawyerName").value = ""; document.getElementById("staffLawyerGrade").value = ""; persist(); renderLawyersTab(); populateLawyerSelects(); populateAccountSelect(); }
-    function removeStaffLawyer(id) { lawyersData.staff = lawyersData.staff.filter(s => s.id !== id); if (appSettings.activeAccountId === id) { appSettings.activeAccountId = "principal_1"; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); } persist(); renderLawyersTab(); populateLawyerSelects(); populateAccountSelect(); updateAccountBanner(); }
-    function populateLawyerSelects() { const all = getAllLawyers(), f = document.getElementById("caseLawyerFilter"), s = document.getElementById("assignedLawyerSelect"), fv = f.value, sv = s.value; f.innerHTML = '<option value="">كل المحامين</option>' + all.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join(""); f.value = fv; s.innerHTML = all.length ? all.map(l => `<option value="${l.id}">${escapeHtml(l.name)} (${escapeHtml(l.role)})</option>`).join("") : '<option value="">لا يوجد محامون مسجلون — أضف من تبويب المحامون</option>'; if (sv) s.value = sv; }
+    function removeStaffLawyer(id) { lawyersData.staff = lawyersData.staff.filter(s => s.id !== id); if (appSettings.activeAccountId === id) { appSettings.activeAccountId = "principal_1"; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); } persist(); renderLawyersTab(); populateLawyerSelects(); populateAccountSelect(); updateAccountBanner(); syncStaffUiLock(); }
+    function populateLawyerSelects() { const all = getAllLawyers(), f = document.getElementById("caseLawyerFilter"), s = document.getElementById("assignedLawyerSelect"), fv = f.value, sv = s.value; f.innerHTML = '<option value="">كل المحامين</option>' + all.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join(""); f.value = isStaffAccountActive() ? appSettings.activeAccountId : fv; s.innerHTML = all.length ? all.map(l => `<option value="${l.id}">${escapeHtml(l.name)} (${escapeHtml(l.role)})</option>`).join("") : '<option value="">لا يوجد محامون مسجلون — أضف من تبويب المحامون</option>'; if (sv) s.value = sv; }
 
     async function saveCase() {
       const sn = document.getElementById("sessionNumber").value.trim(), courtName = document.getElementById("courtName").value.trim(), sd = normalizeSessionDateData(document.getElementById("sessionDate").value);
@@ -896,57 +817,42 @@
     function quickUpdateNote(id) { switchTab("notes", document.querySelectorAll(".tab-btn")[1]); const sel = document.getElementById("noteCaseSelect"); sel.value = id; loadSelectedCaseNote(); document.getElementById("noteText").focus(); }
 
     function renderCases() {
-      const lf = document.getElementById("caseLawyerFilter").value, q = (document.getElementById("caseSearch").value || "").trim().toLowerCase();
-      const list = cases.filter(c => (!lf || c.assignedLawyerId === lf) && (!q || [c.sessionNumber, c.clientName, c.courtName, c.plaintiffs, c.defendants].some(v => String(v || "").toLowerCase().includes(q))));
+      const staffMode = isStaffAccountActive();
+      const activeId = appSettings.activeAccountId || "principal_1";
+      const lf = staffMode ? activeId : document.getElementById("caseLawyerFilter").value;
+      const q = (document.getElementById("caseSearch").value || "").trim().toLowerCase();
+      const list = cases.filter(c => {
+        if (staffMode && c.assignedLawyerId !== activeId) return false;
+        if (!staffMode && lf && c.assignedLawyerId !== lf) return false;
+        return !q || [c.sessionNumber, c.clientName, c.courtName, c.plaintiffs, c.defendants].some(v => String(v || "").toLowerCase().includes(q));
+      });
       document.getElementById("casesList").innerHTML = list.length ? list.map(c => {
         const l = getLawyerById(c.assignedLawyerId), dc = docsCountsByCase[c.id] || 0, preBadge = (c.preReminderDates || []).length ? `⏰ تذكير مسبق: ${formatDateTime(c.preReminderDates[0])}` : "";
-        return `<div class="case-item"><div class="case-header"><span class="case-title">🏛️ ${escapeHtml(c.courtName)}</span><div class="badges"><span class="badge badge-session">جلسة رقم: ${escapeHtml(c.sessionNumber)}</span>${l ? `<span class="badge badge-lawyer">👨‍⚖️ ${escapeHtml(l.name)}</span>` : ""}${preBadge ? `<span class="badge badge-bell">${escapeHtml(preBadge)}</span>` : ""}</div></div><div class="case-meta">🗓️ موعد الجلسة: ${formatDateTime(c.sessionDate)}<br/>👤 الموكل: ${escapeHtml((c.clients || []).join("، ") || c.clientName || "-")}<br/>المدعون: ${escapeHtml((c.plaintiffsList || []).join("، ") || c.plaintiffs || "-")}<br/>المدعى عليهم: ${escapeHtml((c.defendantsList || []).join("، ") || c.defendants || "-")}</div>${c.latestUpdate ? `<div class="note-box">📝 آخر المستجدات: ${escapeHtml(c.latestUpdate)}</div>` : ""}<div class="actions"><button type="button" class="btn btn-dark btn-sm" onclick="openDocsModal('${c.id}')">📎 المستندات (${dc})</button><button type="button" class="btn btn-teal btn-sm" onclick="openCourtMaps('${escapeHtml(c.courtName.replace(/'/g, "\\'"))}')">🗺️ الموقع</button><button type="button" class="btn btn-outline btn-sm" onclick="quickUpdateNote('${c.id}')">تحديث المستجدات</button><button type="button" class="btn btn-share btn-sm" onclick="openShareCaseModal('${c.id}')">📤 مشاركة الجلسة</button><button type="button" class="btn btn-outline btn-sm" onclick="exportCaseAssignmentPackage('${c.id}')">📦 حزمة موظف</button><button type="button" class="btn btn-outline btn-sm" onclick="editCase('${c.id}')">تعديل</button><button type="button" class="btn btn-outline btn-sm" onclick="testNotificationForCase('${c.id}')">تجربة الإشعار</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteCase('${c.id}')">حذف</button></div></div>`;
-      }).join("") : '<p class="empty">لا توجد جلسات مطابقة.</p>';
+        return `<div class="case-item"><div class="case-header"><span class="case-title">🏛️ ${escapeHtml(c.courtName)}</span><div class="badges"><span class="badge badge-session">جلسة رقم: ${escapeHtml(c.sessionNumber)}</span>${l ? `<span class="badge badge-lawyer">👨‍⚖️ ${escapeHtml(l.name)}</span>` : ""}${preBadge ? `<span class="badge badge-bell">${escapeHtml(preBadge)}</span>` : ""}</div></div><div class="case-meta">🗓️ موعد الجلسة: ${formatDateTime(c.sessionDate)}<br/>👤 الموكل: ${escapeHtml((c.clients || []).join("، ") || c.clientName || "-")}<br/>المدعون: ${escapeHtml((c.plaintiffsList || []).join("، ") || c.plaintiffs || "-")}<br/>المدعى عليهم: ${escapeHtml((c.defendantsList || []).join("، ") || c.defendants || "-")}</div>${c.latestUpdate ? `<div class="note-box">📝 آخر المستجدات: ${escapeHtml(c.latestUpdate)}</div>` : ""}<div class="actions"><button type="button" class="btn btn-dark btn-sm" onclick="openDocsModal('${c.id}')">📎 المستندات (${dc})</button><button type="button" class="btn btn-teal btn-sm" onclick="openCourtMaps('${escapeHtml(c.courtName.replace(/'/g, "\\'"))}')">🗺️ الموقع</button><button type="button" class="btn btn-outline btn-sm" onclick="quickUpdateNote('${c.id}')">تحديث المستجدات</button><button type="button" class="btn btn-share btn-sm" onclick="openShareCaseModal('${c.id}')">📤 مشاركة الجلسة</button><button type="button" class="btn btn-outline btn-sm staff-only-action" onclick="exportCaseAssignmentPackage('${c.id}')">📦 حزمة موظف</button><button type="button" class="btn btn-outline btn-sm staff-only-action" onclick="editCase('${c.id}')">تعديل</button><button type="button" class="btn btn-outline btn-sm" onclick="testNotificationForCase('${c.id}')">تجربة الإشعار</button><button type="button" class="btn btn-danger btn-sm staff-only-action" onclick="deleteCase('${c.id}')">حذف</button></div></div>`;
+      }).join("") : '<p class="empty">لا توجد جلسات مسندة لهذا الحساب.</p>';
     }
 
-    function populateNotesSelect() { const s = document.getElementById("noteCaseSelect"); s.innerHTML = cases.map(c => `<option value="${c.id}">جلسة ${escapeHtml(c.sessionNumber)} - ${escapeHtml(c.courtName)}</option>`).join(""); loadSelectedCaseNote(); }
-    function loadSelectedCaseNote() { const c = cases.find(x => x.id === document.getElementById("noteCaseSelect").value); document.getElementById("noteText").value = c ? (c.latestUpdate || "") : ""; }
-    function saveCaseNote() {
-      const id = document.getElementById("noteCaseSelect").value;
-      let updated = null;
-      cases = cases.map(c => {
-        if (c.id !== id) return c;
-        updated = { ...c, latestUpdate: document.getElementById("noteText").value.trim(), updatedAt: Date.now(), synced: false };
-        return updated;
-      });
-      persist(); renderCases(); if (updated) pushCaseToCloud(updated); alert("تم حفظ المستجدات.");
+    function populateNotesSelect() {
+      const staffMode = isStaffAccountActive(), activeId = appSettings.activeAccountId || "principal_1";
+      const visibleCases = staffMode ? cases.filter(c => c.assignedLawyerId === activeId) : cases;
+      const s = document.getElementById("noteCaseSelect");
+      s.innerHTML = visibleCases.map(c => `<option value="${c.id}">جلسة ${escapeHtml(c.sessionNumber)} - ${escapeHtml(c.courtName)}</option>`).join("");
+      loadSelectedCaseNote();
     }
+    function loadSelectedCaseNote() { const c = cases.find(x => x.id === document.getElementById("noteCaseSelect").value); document.getElementById("noteText").value = c ? (c.latestUpdate || "") : ""; }
+    function saveCaseNote() { const id = document.getElementById("noteCaseSelect").value; let updated = null; cases = cases.map(c => { if (c.id !== id) return c; updated = { ...c, latestUpdate: document.getElementById("noteText").value.trim(), updatedAt: Date.now(), synced: false }; return updated; }); persist(); renderCases(); if (updated) pushCaseToCloud(updated); alert("تم حفظ المستجدات."); }
 
     const exportJSON = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ lawyersData, cases }, null, 2)], { type: "application/json" })); a.download = "court_sessions_backup.json"; a.click(); };
     function applyAssignmentPackage(payload) {
       if (!payload || !Array.isArray(payload.cases) || !payload.cases.length) return false;
-      const targetLawyerId = payload.assignedLawyer?.id || payload.cases[0]?.assignedLawyerId || "";
-      const caseMap = new Map(cases.map(c => [c.id, c]));
+      const targetLawyerId = payload.assignedLawyer?.id || payload.cases[0]?.assignedLawyerId || "", caseMap = new Map(cases.map(c => [c.id, c]));
       payload.cases.forEach(item => { const existing = caseMap.get(item.id) || {}; caseMap.set(item.id, { ...existing, ...item, assignedLawyerId: item.assignedLawyerId || targetLawyerId || existing.assignedLawyerId || "" }); });
       cases = [...caseMap.values()];
       if (payload.lawyersData?.staff?.length) { const sm = new Map((lawyersData.staff || []).map(s => [s.id, s])); payload.lawyersData.staff.forEach(s => sm.set(s.id, s)); lawyersData.staff = [...sm.values()]; }
-      if (payload.assignedLawyer?.role === "موظف" && payload.assignedLawyer.id) {
-        const sm = new Map((lawyersData.staff || []).map(s => [s.id, s]));
-        if (!sm.has(payload.assignedLawyer.id)) { sm.set(payload.assignedLawyer.id, { id: payload.assignedLawyer.id, name: payload.assignedLawyer.name || "محامٍ موظف", grade: payload.assignedLawyer.grade || "" }); lawyersData.staff = [...sm.values()]; }
-        appSettings.activeAccountId = payload.assignedLawyer.id; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
-      }
-      persist(); populateLawyerSelects(); populateAccountSelect(); updateAccountBanner();
-      document.getElementById("caseLawyerFilter").value = appSettings.activeAccountId && appSettings.activeAccountId !== "principal_1" ? appSettings.activeAccountId : "";
-      renderCases(); return true;
+      if (payload.assignedLawyer?.role === "موظف" && payload.assignedLawyer.id) { const sm = new Map((lawyersData.staff || []).map(s => [s.id, s])); if (!sm.has(payload.assignedLawyer.id)) { sm.set(payload.assignedLawyer.id, { id: payload.assignedLawyer.id, name: payload.assignedLawyer.name || "محامٍ موظف", grade: payload.assignedLawyer.grade || "" }); lawyersData.staff = [...sm.values()]; } appSettings.activeAccountId = payload.assignedLawyer.id; localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); }
+      persist(); populateLawyerSelects(); populateAccountSelect(); updateAccountBanner(); syncStaffUiLock(); renderCases(); return true;
     }
-    function importJSON(e) {
-      const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-      r.onload = () => {
-        try {
-          const d = JSON.parse(r.result);
-          if (d.syncType === "staff_assignment_offline_v1") { applyAssignmentPackage(d); alert("تم استلام الجلسة المسندة وتفعيل حساب المحامي الموظف."); return; }
-          if (Array.isArray(d.cases)) { const m = new Map(cases.map(x => [x.id, x])); d.cases.forEach(x => m.set(x.id, x)); cases = [...m.values()]; }
-          if (d.lawyersData) { lawyersData.principal = lawyersData.principal?.name ? lawyersData.principal : (d.lawyersData.principal || lawyersData.principal); const sm = new Map((lawyersData.staff || []).map(s => [s.id, s])); (d.lawyersData.staff || []).forEach(s => sm.set(s.id, s)); lawyersData.staff = [...sm.values()]; }
-          persist(); populateLawyerSelects(); populateAccountSelect(); renderCases(); alert("تم الاستيراد والدمج.");
-        } catch { alert("ملف JSON غير صالح."); }
-      };
-      r.readAsText(f);
-    }
+    function importJSON(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.syncType === "staff_assignment_offline_v1") { applyAssignmentPackage(d); alert("تم استلام الجلسة المسندة وتفعيل حساب المحامي الموظف."); return; } if (Array.isArray(d.cases)) { const m = new Map(cases.map(x => [x.id, x])); d.cases.forEach(x => m.set(x.id, x)); cases = [...m.values()]; } if (d.lawyersData) { lawyersData.principal = lawyersData.principal?.name ? lawyersData.principal : (d.lawyersData.principal || lawyersData.principal); const sm = new Map((lawyersData.staff || []).map(s => [s.id, s])); (d.lawyersData.staff || []).forEach(s => sm.set(s.id, s)); lawyersData.staff = [...sm.values()]; } persist(); populateLawyerSelects(); populateAccountSelect(); syncStaffUiLock(); renderCases(); alert("تم الاستيراد والدمج."); } catch { alert("ملف JSON غير صالح."); } }; r.readAsText(f); }
     const exportReadableReportHTML = async () => await shareFileOrBlob(new Blob([`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير الجلسات</title></head><body><h2>تقرير الجلسات — ${escapeHtml(WATERMARK_NAME)}</h2>${cases.map(c => `<pre>${escapeHtml(buildCaseSummaryText(c))}</pre><hr/>`).join("")}</body></html>`], { type: "text/html;charset=utf-8" }), "court_sessions_report.html", "تقرير الجلسات");
 
     async function ensureNotificationChannel() { const ln = window.Capacitor?.Plugins?.LocalNotifications; if (!ln?.createChannel) return; try { await ln.createChannel({ id: COURT_CHANNEL_ID, name: "تذكير جلسات المحكمة", description: "إشعارات مواعيد الجلسات والتذكيرات المسبقة", importance: 5, visibility: 1, vibration: true }); } catch {} }
@@ -960,23 +866,19 @@
       const notifications = (c.preReminderDates || []).map(iso => ({ iso, at: new Date(iso) })).filter(x => !Number.isNaN(x.at.getTime()) && x.at.getTime() > Date.now()).map(x => ({ id: Math.abs(hashCode(`${c.id}_pre_${x.iso}`)) % 2147483647, title: `تذكير مسبق لجلسة رقم ${c.sessionNumber}`, body: `${c.courtName} — موعد الجلسة: ${formatDateTime(c.sessionDate)}`, schedule: { at: x.at }, channelId: COURT_CHANNEL_ID, silent: appSettings.notifTone === "silent", smallIcon: "ic_stat_gavel" }));
       if (notifications.length) { try { await ln.schedule({ notifications }); } catch {} }
     }
-
     async function testNotificationForCase(id) {
-      const c = cases.find(x => x.id === id); if (!c) return;
-      await previewNotificationTone();
+      const c = cases.find(x => x.id === id); if (!c) return; await previewNotificationTone();
       const ln = window.Capacitor?.Plugins?.LocalNotifications;
       if (ln?.schedule) { try { await ln.schedule({ notifications: [{ id: Math.abs(hashCode(`${c.id}_test_${Date.now()}`)) % 2147483647, title: `تجربة تذكير: جلسة ${c.sessionNumber}`, body: `${c.courtName} — ${formatDateTime(c.sessionDate)}`, schedule: { at: new Date(Date.now() + 1500) }, channelId: COURT_CHANNEL_ID, silent: appSettings.notifTone === "silent", smallIcon: "ic_stat_gavel" }] }); return; } catch {} }
       if ("Notification" in window && Notification.permission === "granted") new Notification(`تجربة تذكير: جلسة ${c.sessionNumber}`, { body: c.courtName });
     }
-
     const hashCode = s => { let h = 0; for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i) | 0; return h; };
     function checkDueNotifications() { const now = Date.now(); cases.forEach(c => (c.preReminderDates || []).forEach(iso => { const at = new Date(iso).getTime(), k = `${c.id}_pre_${iso}`; if (!Number.isNaN(at) && now >= at && now - at <= 3600000 && !notifiedMap[k]) { notifiedMap[k] = 1; persist(); playCustomRingtoneIfActive(); if ("Notification" in window && Notification.permission === "granted") new Notification(`تذكير جلسة رقم ${c.sessionNumber}`, { body: `${c.courtName} — ${formatDateTime(c.sessionDate)}` }); } })); }
 
     (async function init() {
       document.getElementById("bgWatermark").innerHTML = Array.from({ length: 48 }, () => `<span>${WATERMARK_NAME}</span>`).join("");
       document.getElementById("offlineStatus").textContent = navigator.onLine ? "💾 متصل (التخزين المحلي يعمل أيضاً بدون إنترنت)" : "📴 وضع عدم الاتصال — يعمل بالكامل أوفلاين";
-      loadSyncInputsFromSettings();
-      ensureCustomToneOptionInSelect(); refreshCustomRingtoneUI(); updateAccountBanner(); populateCourtsDirectory(); populateLawyerSelects(); await refreshDocsCounts(); renderCases(); checkDueNotifications(); setInterval(checkDueNotifications, 60000);
+      loadSyncInputsFromSettings(); ensureCustomToneOptionInSelect(); refreshCustomRingtoneUI(); updateAccountBanner(); syncStaffUiLock(); populateCourtsDirectory(); populateLawyerSelects(); await refreshDocsCounts(); renderCases(); checkDueNotifications(); setInterval(checkDueNotifications, 60000);
       window.addEventListener("online", () => { document.getElementById("offlineStatus").textContent = "💾 متصل (التخزين المحلي يعمل أيضاً بدون إنترنت)"; pushAllCasesToCloud(); syncAssignedCasesOnline(); });
       window.addEventListener("offline", () => { document.getElementById("offlineStatus").textContent = "📴 وضع عدم الاتصال — يعمل بالكامل أوفلاين"; });
       if (window.Capacitor?.Plugins?.LocalNotifications?.checkPermissions) { const p = await window.Capacitor.Plugins.LocalNotifications.checkPermissions(); updateNotifStatus(p?.display === "granted"); await ensureNotificationChannel(); }
