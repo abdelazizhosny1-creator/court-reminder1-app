@@ -65,17 +65,17 @@
 
     .container { max-width: 720px; margin: 16px auto; padding: 0 12px; }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
     .tab-btn {
-      flex: 1;
-      padding: 10px 8px;
+      padding: 10px 4px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.94);
       color: var(--text);
       border-radius: 10px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
+      text-align: center;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
@@ -118,14 +118,16 @@
       font-weight: 600;
       font-size: 0.92rem;
       cursor: pointer;
+      text-decoration: none;
     }
     .btn-primary { background: var(--primary); color: #fff; width: 100%; }
     .btn-primary:hover { background: var(--primary-light); }
     .btn-accent { background: var(--accent); color: #fff; }
+    .btn-map { background: #0f766e; color: #fff; padding: 6px 12px; font-size: 0.82rem; }
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 12px; font-size: 0.82rem; }
     .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); padding: 6px 12px; font-size: 0.82rem; }
 
-    .case-item {
+    .case-item, .court-item {
       border: 1px solid var(--border);
       border-right: 4px solid var(--accent);
       border-radius: 10px;
@@ -133,6 +135,7 @@
       margin-bottom: 12px;
       background: rgba(250, 250, 250, 0.96);
     }
+    .court-item { border-right-color: #0f766e; }
     .case-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
     .case-title { font-weight: 700; color: var(--primary); font-size: 1rem; }
     .badge {
@@ -179,7 +182,7 @@
 
   <header>
     <h1>⚖️ مُذكّر جلسات المحكمة</h1>
-    <p>متابعة القضايا، أرقام الجلسات، وآخر المستجدات</p>
+    <p>متابعة القضايا، أرقام الجلسات، مواقع المحاكم، وآخر المستجدات</p>
   </header>
 
   <div class="container">
@@ -193,8 +196,9 @@
 
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('sessions', this)">📋 الجلسات</button>
-      <button class="tab-btn" onclick="switchTab('notes', this)">📝 الملاحظات والمستجدات</button>
-      <button class="tab-btn" onclick="switchTab('add', this)">➕ إضافة / تعديل</button>
+      <button class="tab-btn" onclick="switchTab('notes', this)">📝 الملاحظات</button>
+      <button class="tab-btn" onclick="switchTab('courts', this)">🗺️ المحاكم</button>
+      <button class="tab-btn" onclick="switchTab('add', this)">➕ إضافة</button>
     </div>
 
     <!-- تبويب الجلسات -->
@@ -209,7 +213,7 @@
         <div class="backup-row">
           <button class="btn btn-accent" onclick="exportJSON()">تصدير نسخة احتياطية</button>
           <label class="btn btn-outline" style="margin:0;">
-            استيراد نسخة
+            استيراد ودمج نسخة
             <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
           </label>
         </div>
@@ -231,6 +235,27 @@
       </div>
     </div>
 
+    <!-- تبويب دليل مواقع المحاكم -->
+    <div id="tab-courts" class="hidden">
+      <div class="card">
+        <h2>🗺️ دليل مواقع المحاكم على مستوى الجمهورية</h2>
+        <p class="hint">ابحث باسم المحكمة أو المحافظة وافتح الموقع مباشرة عبر خرائط Google.</p>
+        <div class="row">
+          <div>
+            <label for="courtSearch">بحث باسم المحكمة</label>
+            <input type="text" id="courtSearch" placeholder="مثال: طنطا، الزقازيق، النقض..." oninput="renderCourtsDirectory()" />
+          </div>
+          <div>
+            <label for="govFilter">تصفية حسب المحافظة</label>
+            <select id="govFilter" onchange="renderCourtsDirectory()">
+              <option value="">كل المحافظات</option>
+            </select>
+          </div>
+        </div>
+        <div id="courtsDirectoryList"></div>
+      </div>
+    </div>
+
     <!-- تبويب إضافة / تعديل -->
     <div id="tab-add" class="hidden">
       <div class="card">
@@ -240,11 +265,12 @@
         <div class="row">
           <div>
             <label for="sessionNumber">رقم الجلسة *</label>
-            <input type="text" id="sessionNumber" placeholder="مثال: 45 / 2026" />
+            <input type="text" id="sessionNumber" placeholder="مثال: 45 / 2027" />
           </div>
           <div>
             <label for="courtName">اسم المحكمة *</label>
-            <input type="text" id="courtName" placeholder="مثال: محكمة طنطا الابتدائية" />
+            <input type="text" id="courtName" list="egyptCourtsDatalist" placeholder="اختر أو اكتب اسم المحكمة" />
+            <datalist id="egyptCourtsDatalist"></datalist>
           </div>
         </div>
 
@@ -286,6 +312,70 @@
     const STORAGE_KEY = "court_cases_v3";
     const NOTIFIED_KEY = "court_cases_notified_v3";
 
+    const EGYPT_COURTS = [
+      { name: "محكمة النقض (دار القضاء العالي)", gov: "القاهرة", type: "محكمة عليا" },
+      { name: "المحكمة الدستورية العليا", gov: "القاهرة", type: "محكمة عليا" },
+      { name: "مجلس الدولة - الدقي", gov: "الجيزة", type: "قضاء إداري" },
+      { name: "المحكمة الإدارية العليا", gov: "الجيزة", type: "قضاء إداري" },
+      { name: "محكمة استئناف القاهرة", gov: "القاهرة", type: "استئناف" },
+      { name: "محكمة شمال القاهرة الابتدائية", gov: "القاهرة", type: "ابتدائية" },
+      { name: "محكمة جنوب القاهرة الابتدائية", gov: "القاهرة", type: "ابتدائية" },
+      { name: "محكمة القاهرة الجديدة", gov: "القاهرة", type: "ابتدائية" },
+      { name: "محكمة القاهرة الاقتصادية", gov: "القاهرة", type: "اقتصادية" },
+      { name: "محكمة شمال الجيزة الابتدائية", gov: "الجيزة", type: "ابتدائية" },
+      { name: "محكمة جنوب الجيزة الابتدائية", gov: "الجيزة", type: "ابتدائية" },
+      { name: "محكمة 6 أكتوبر الابتدائية", gov: "الجيزة", type: "ابتدائية" },
+      { name: "محكمة استئناف الإسكندرية", gov: "الإسكندرية", type: "استئناف" },
+      { name: "محكمة شرق الإسكندرية الابتدائية", gov: "الإسكندرية", type: "ابتدائية" },
+      { name: "محكمة غرب الإسكندرية الابتدائية", gov: "الإسكندرية", type: "ابتدائية" },
+      { name: "محكمة الإسكندرية الاقتصادية", gov: "الإسكندرية", type: "اقتصادية" },
+      { name: "محكمة شمال الزقازيق الابتدائية", gov: "الشرقية", type: "ابتدائية" },
+      { name: "محكمة جنوب الزقازيق الابتدائية", gov: "الشرقية", type: "ابتدائية" },
+      { name: "محكمة الحسينية", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة فاقوس", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة بلبيس", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة استئناف طنطا", gov: "الغربية", type: "استئناف" },
+      { name: "محكمة غرب طنطا الابتدائية", gov: "الغربية", type: "ابتدائية" },
+      { name: "محكمة شرق طنطا الابتدائية", gov: "الغربية", type: "ابتدائية" },
+      { name: "محكمة المحلة الكبرى الابتدائية", gov: "الغربية", type: "ابتدائية" },
+      { name: "محكمة طنطا الاقتصادية", gov: "الغربية", type: "اقتصادية" },
+      { name: "محكمة استئناف المنصورة", gov: "الدقهلية", type: "استئناف" },
+      { name: "محكمة جنوب المنصورة الابتدائية", gov: "الدقهلية", type: "ابتدائية" },
+      { name: "محكمة شمال المنصورة الابتدائية", gov: "الدقهلية", type: "ابتدائية" },
+      { name: "محكمة المنصورة الاقتصادية", gov: "الدقهلية", type: "اقتصادية" },
+      { name: "محكمة شمال بنها الابتدائية", gov: "القليوبية", type: "ابتدائية" },
+      { name: "محكمة جنوب بنها الابتدائية", gov: "القليوبية", type: "ابتدائية" },
+      { name: "محكمة شبرا الخيمة", gov: "القليوبية", type: "جزئية" },
+      { name: "محكمة شبين الكوم الابتدائية", gov: "المنوفية", type: "ابتدائية" },
+      { name: "محكمة منوف", gov: "المنوفية", type: "جزئية" },
+      { name: "محكمة شمال دمنهور الابتدائية", gov: "البحيرة", type: "ابتدائية" },
+      { name: "محكمة جنوب دمنهور الابتدائية", gov: "البحيرة", type: "ابتدائية" },
+      { name: "محكمة كفر الشيخ الابتدائية", gov: "كفر الشيخ", type: "ابتدائية" },
+      { name: "محكمة دمياط الابتدائية", gov: "دمياط", type: "ابتدائية" },
+      { name: "محكمة الإسماعيلية الابتدائية", gov: "الإسماعيلية", type: "ابتدائية" },
+      { name: "محكمة استئناف الإسماعيلية", gov: "الإسماعيلية", type: "استئناف" },
+      { name: "محكمة الإسماعيلية الاقتصادية", gov: "الإسماعيلية", type: "اقتصادية" },
+      { name: "محكمة بورسعيد الابتدائية", gov: "بورسعيد", type: "ابتدائية" },
+      { name: "محكمة السويس الابتدائية", gov: "السويس", type: "ابتدائية" },
+      { name: "محكمة شمال سيناء الابتدائية (العريش)", gov: "شمال سيناء", type: "ابتدائية" },
+      { name: "محكمة جنوب سيناء الابتدائية (طور سيناء)", gov: "جنوب سيناء", type: "ابتدائية" },
+      { name: "محكمة البحر الأحمر الابتدائية (الغردقة)", gov: "البحر الأحمر", type: "ابتدائية" },
+      { name: "محكمة مرسى مطروح الابتدائية", gov: "مطروح", type: "ابتدائية" },
+      { name: "محكمة الوادي الجديد الابتدائية (الخارجة)", gov: "الوادي الجديد", type: "ابتدائية" },
+      { name: "محكمة الفيوم الابتدائية", gov: "الفيوم", type: "ابتدائية" },
+      { name: "محكمة بني سويف الابتدائية", gov: "بني سويف", type: "ابتدائية" },
+      { name: "محكمة استئناف بني سويف", gov: "بني سويف", type: "استئناف" },
+      { name: "محكمة المنيا الابتدائية", gov: "المنيا", type: "ابتدائية" },
+      { name: "محكمة أسيوط الابتدائية", gov: "أسيوط", type: "ابتدائية" },
+      { name: "محكمة استئناف أسيوط", gov: "أسيوط", type: "استئناف" },
+      { name: "محكمة أسيوط الاقتصادية", gov: "أسيوط", type: "اقتصادية" },
+      { name: "محكمة سوهاج الابتدائية", gov: "سوهاج", type: "ابتدائية" },
+      { name: "محكمة قنا الابتدائية", gov: "قنا", type: "ابتدائية" },
+      { name: "محكمة استئناف قنا", gov: "قنا", type: "استئناف" },
+      { name: "محكمة الأقصر الابتدائية", gov: "الأقصر", type: "ابتدائية" },
+      { name: "محكمة أسوان الابتدائية", gov: "أسوان", type: "ابتدائية" }
+    ];
+
     let cases = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let notified = JSON.parse(localStorage.getItem(NOTIFIED_KEY) || "{}");
 
@@ -295,42 +385,67 @@
       el.innerHTML = Array.from({ length: 60 }, () => `<span>${WATERMARK_NAME}</span>`).join("");
     }
 
-    function setupOfflineManifestAndSW() {
-      const manifest = {
-        name: "مُذكّر جلسات المحكمة",
-        short_name: "مُذكّر الجلسات",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#f4f6f9",
-        theme_color: "#1e3a5f"
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-      const link = document.createElement("link");
-      link.rel = "manifest";
-      link.href = URL.createObjectURL(manifestBlob);
-      document.head.appendChild(link);
+    function getMapsUrl(courtName, gov = "") {
+      const query = `${courtName} ${gov} مصر`.trim();
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
 
-      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-        const swCode = `
-          const CACHE = "court-reminder-cache-v1";
-          self.addEventListener("install", e => {
-            e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./"])));
-            self.skipWaiting();
-          });
-          self.addEventListener("fetch", e => {
-            e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match("./"))));
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    function openCourtMap(courtName, gov = "") {
+      window.open(getMapsUrl(courtName, gov), "_blank");
+    }
+
+    function initCourtsData() {
+      const datalist = document.getElementById("egyptCourtsDatalist");
+      datalist.innerHTML = EGYPT_COURTS.map(c => `<option value="${c.name}"></option>`).join("");
+
+      const govs = [...new Set(EGYPT_COURTS.map(c => c.gov))];
+      const govFilter = document.getElementById("govFilter");
+      govFilter.innerHTML = `<option value="">كل المحافظات</option>` +
+        govs.map(g => `<option value="${g}">${g}</option>`).join("");
+
+      renderCourtsDirectory();
+    }
+
+    function renderCourtsDirectory() {
+      const search = (document.getElementById("courtSearch").value || "").trim().toLowerCase();
+      const gov = document.getElementById("govFilter").value;
+      const list = document.getElementById("courtsDirectoryList");
+
+      const filtered = EGYPT_COURTS.filter(c => {
+        const matchGov = !gov || c.gov === gov;
+        const matchText = !search || c.name.toLowerCase().includes(search) || c.gov.toLowerCase().includes(search);
+        return matchGov && matchText;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">لا توجد مطابقة. يمكنك كتابة أي محكمة أخرى في صفحة الإضافة وفتح موقعها على الخريطة.</div>`;
+        return;
       }
+
+      list.innerHTML = filtered.map(c => `
+        <div class="court-item">
+          <div class="case-header">
+            <div class="case-title">🏛️ ${escapeHtml(c.name)}</div>
+            <span class="badge">${escapeHtml(c.gov)} • ${escapeHtml(c.type)}</span>
+          </div>
+          <div class="actions">
+            <button class="btn btn-map" onclick="openCourtMap('${escapeHtml(c.name)}', '${escapeHtml(c.gov)}')">🗺️ فتح على خرائط Google</button>
+            <button class="btn btn-outline" onclick="useCourtInForm('${escapeHtml(c.name)}')">اختيار للجلسة</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function useCourtInForm(name) {
+      document.getElementById("courtName").value = name;
+      switchTab("add", document.querySelectorAll(".tab-btn")[3]);
     }
 
     function updateOnlineStatus() {
       const el = document.getElementById("offlineStatus");
       el.textContent = navigator.onLine
-        ? "📶 متصل (يعمل أيضاً بدون إنترنت عبر التخزين المحلي)"
-        : "📴 وضع عدم الاتصال نشط (الإشعارات المحلية في تطبيق APK فقط)";
+        ? "📶 متصل (التخزين المحلي يعمل أيضاً بدون إنترنت)"
+        : "📴 وضع عدم الاتصال نشط (خرائط Google تحتاج إنترنت عند الفتح)";
     }
 
     function persist() {
@@ -339,11 +454,12 @@
     }
 
     function switchTab(tabName, btn) {
-      ["sessions", "notes", "add"].forEach(t => document.getElementById("tab-" + t).classList.add("hidden"));
+      ["sessions", "notes", "courts", "add"].forEach(t => document.getElementById("tab-" + t).classList.add("hidden"));
       document.getElementById("tab-" + tabName).classList.remove("hidden");
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       if (tabName === "notes") populateNotesSelect();
+      if (tabName === "courts") renderCourtsDirectory();
     }
 
     function formatDateTime(dtStr) {
@@ -364,7 +480,10 @@
         return;
       }
       const sorted = [...cases].sort((a, b) => new Date(a.sessionDate) - new Date(b.sessionDate));
-      container.innerHTML = sorted.map(c => `
+      container.innerHTML = sorted.map(c => {
+        const matched = EGYPT_COURTS.find(x => x.name === c.courtName);
+        const gov = matched ? matched.gov : "";
+        return `
         <div class="case-item">
           <div class="case-header">
             <div class="case-title">🏛️ ${escapeHtml(c.courtName)}</div>
@@ -380,16 +499,16 @@
             <strong>📝 آخر المستجدات:</strong> ${c.latestUpdate ? escapeHtml(c.latestUpdate) : "لا توجد مستجدات مسجلة بعد."}
           </div>
           <div class="actions">
+            <button class="btn btn-map" onclick="openCourtMap('${escapeHtml(c.courtName)}', '${escapeHtml(gov)}')">🗺️ الموقع</button>
             <button class="btn btn-outline" onclick="openNoteForCase('${c.id}')">تحديث المستجدات</button>
             <button class="btn btn-outline" onclick="editCase('${c.id}')">تعديل</button>
             <button class="btn btn-outline" onclick="testNotification('${c.id}')">تجربة الإشعار</button>
             <button class="btn btn-danger" onclick="deleteCase('${c.id}')">حذف</button>
           </div>
         </div>
-      `).join("");
+      `}).join("");
     }
 
-    // جسر إشعارات أندرويد المحلية (Capacitor LocalNotifications) عند توفره داخل APK
     async function scheduleNativeAndroidReminder(c) {
       const capNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
       if (!capNotif) return;
@@ -474,7 +593,7 @@
       document.getElementById("sessionDate").value = c.sessionDate;
       document.getElementById("remindBefore").value = String(c.remindBefore || 0);
       document.getElementById("latestUpdate").value = c.latestUpdate || "";
-      switchTab("add", document.querySelectorAll(".tab-btn")[2]);
+      switchTab("add", document.querySelectorAll(".tab-btn")[3]);
     }
 
     function deleteCase(id) {
@@ -521,6 +640,17 @@
 
     function updateNotifStatus() {
       const el = document.getElementById("notifStatus");
+      const capNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (capNotif) {
+        capNotif.checkPermissions().then(p => {
+          el.textContent = p.display === "granted"
+            ? "✅ إشعارات أندرويد المحلية مفعّلة"
+            : "🔔 اضغط لتفعيل إشعارات أندرويد";
+        }).catch(() => {
+          el.textContent = "✅ إشعارات أندرويد جاهزة";
+        });
+        return;
+      }
       if (!("Notification" in window)) {
         el.textContent = "⚠️ المتصفح لا يدعم الإشعارات";
         return;
@@ -531,6 +661,11 @@
     }
 
     function requestNotifPermission() {
+      const capNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (capNotif) {
+        capNotif.requestPermissions().then(updateNotifStatus);
+        return;
+      }
       if ("Notification" in window) Notification.requestPermission().then(updateNotifStatus);
     }
 
@@ -563,12 +698,58 @@
       });
     }
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(cases, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "court-cases-backup.json";
-      a.click();
+    async function exportJSON() {
+      const fileName = `court-cases-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const jsonText = JSON.stringify(cases, null, 2);
+
+      const plugins = window.Capacitor && window.Capacitor.Plugins;
+      const fs = plugins && plugins.Filesystem;
+      const share = plugins && plugins.Share;
+
+      if (fs) {
+        try {
+          const directory = (fs.Directory && fs.Directory.Cache) || "CACHE";
+          const saved = await fs.writeFile({
+            path: fileName,
+            data: jsonText,
+            directory,
+            encoding: "utf8"
+          });
+
+          if (share && saved && saved.uri) {
+            await share.share({
+              title: "نسخة احتياطية — مُذكّر جلسات المحكمة",
+              url: saved.uri,
+              dialogTitle: "حفظ أو مشاركة النسخة الاحتياطية"
+            });
+            return;
+          }
+
+          alert(`تم حفظ النسخة الاحتياطية في ذاكرة التطبيق المؤقتة: ${fileName}`);
+          return;
+        } catch (err) {
+          console.warn("Capacitor export failed:", err);
+        }
+      }
+
+      try {
+        const blob = new Blob([jsonText], { type: "application/json" });
+        const file = new File([blob], fileName, { type: "application/json" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: fileName });
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (err) {
+        alert("تعذّر تصدير النسخة الاحتياطية على هذا الجهاز.");
+      }
     }
 
     function importJSON(event) {
@@ -578,22 +759,46 @@
       reader.onload = e => {
         try {
           const imported = JSON.parse(e.target.result);
-          if (Array.isArray(imported)) {
-            cases = imported;
-            persist();
-            cases.forEach(scheduleNativeAndroidReminder);
-            renderCases();
-            alert("تم استيراد النسخة الاحتياطية بنجاح.");
+          if (!Array.isArray(imported)) {
+            alert("ملف JSON غير صالح.");
+            return;
           }
+
+          let added = 0;
+          let updated = 0;
+
+          imported.forEach(item => {
+            if (!item || !item.sessionNumber || !item.courtName || !item.sessionDate) return;
+            const idx = cases.findIndex(c =>
+              (item.id && c.id === item.id) ||
+              (c.sessionNumber === item.sessionNumber && c.courtName === item.courtName && c.sessionDate === item.sessionDate)
+            );
+            if (idx !== -1) {
+              cases[idx] = { ...cases[idx], ...item, id: cases[idx].id };
+              delete notified[cases[idx].id];
+              updated++;
+            } else {
+              const newItem = { ...item, id: item.id || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}` };
+              cases.push(newItem);
+              added++;
+            }
+          });
+
+          persist();
+          cases.forEach(scheduleNativeAndroidReminder);
+          renderCases();
+          alert(`تم دمج النسخة الاحتياطية: أُضيف ${added} وحُدّث ${updated}.`);
         } catch {
           alert("ملف JSON غير صالح.");
+        } finally {
+          event.target.value = "";
         }
       };
       reader.readAsText(file);
     }
 
     buildWatermark();
-    setupOfflineManifestAndSW();
+    initCourtsData();
     updateOnlineStatus();
     window.addEventListener("online", updateOnlineStatus);
     window.addEventListener("offline", updateOnlineStatus);
