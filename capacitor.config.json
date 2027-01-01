@@ -1,5 +1,14 @@
 {
-  "appId": "com.abdelaziz.courtminder",
-  "appName": "مُذكّر الجلسات",
-  "webDir": "www"
+  "appId": "com.abdelazizhosny.courtremin",
+  "appName": "مُذكّر جلسات المحكمة",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_gavel",
+      "iconColor": "#1e3a5f"
+    }
+  }
 }
