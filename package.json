@@ -1,43 +1,16 @@
 {
-  "version": 2,
-  "exportedAt": "2027-01-01T19:49:00.000Z",
-  "lawyers": {
-    "principal": {
-      "id": "principal_1",
-      "name": "",
-      "grade": "",
-      "role": "principal"
-    },
-    "staff": [
-      {
-        "id": "staff_example_1",
-        "name": "اسم محامٍ موظف",
-        "grade": "ابتدائي / استئناف",
-        "role": "staff"
-      }
-    ]
+  "name": "court-reminder1-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "cap:sync": "npx cap sync android"
   },
-  "cases": [
-    {
-      "id": "1735760940000",
-      "assignedLawyerId": "principal_1",
-      "sessionNumber": "45 / 2027",
-      "courtName": "محكمة الزقازيق الابتدائية",
-      "clientName": "اسم الموكل الأساسي",
-      "clientsList": [
-        "اسم الموكل الأساسي"
-      ],
-      "plaintiffs": "اسم المدّعي الأساسي",
-      "plaintiffsList": [
-        "اسم المدّعي الأساسي"
-      ],
-      "defendants": "اسم المدّعى عليه الأساسي",
-      "defendantsList": [
-        "اسم المدّعى عليه الأساسي"
-      ],
-      "sessionDate": "2027-02-10T10:00",
-      "remindBefore": 60,
-      "latestUpdate": "تم التأجيل للاطلاع وتقديم المذكرات."
-    }
-  ]
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/camera": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/filesystem": "^6.0.0",
+    "@capacitor/local-notifications": "^6.0.0",
+    "@capacitor/share": "^6.0.0"
+  }
 }
