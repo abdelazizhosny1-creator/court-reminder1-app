@@ -1,0 +1,7 @@
+name = "court-reminder-sync"
+main = "src/index.js"
+compatibility_date = "2027-01-01"
+
+[[kv_namespaces]]
+binding = "COURT_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
