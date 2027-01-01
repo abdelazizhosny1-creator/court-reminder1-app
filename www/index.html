@@ -325,7 +325,7 @@
 
       <div class="card">
         <h2>التصدير والمشاركة والنسخ الاحتياطي</h2>
-        <p class="hint">«تصدير ملف للمشاركة (HTML)» يفتح في المتصفح وتطبيقات العرض العادية دون اشتراط البرنامج. و«نسخة JSON» للدمج والاستيراد داخل البرنامج.</p>
+        <p class="hint">«تصدير تقرير الجلسات (HTML)» يفتح في المتصفح وتطبيقات العرض العادية دون اشتراط البرنامج. و«نسخة JSON» للدمج والاستيراد داخل البرنامج.</p>
         <div class="backup-row">
           <button class="btn btn-map" onclick="exportReadableReportHTML()">📤 تصدير تقرير الجلسات (HTML)</button>
           <button class="btn btn-accent" onclick="exportJSON()">تصدير نسخة احتياطية (JSON)</button>
@@ -800,11 +800,14 @@
       const capCam = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Camera;
       if (capCam && typeof capCam.getPhoto === "function") {
         try {
-          if (typeof capCam.requestPermissions === "function") {
-            const perm = await capCam.requestPermissions({ permissions: ["camera"] });
-            if (perm && perm.camera && perm.camera !== "granted" && perm.camera !== "limited") {
-              alert("يرجى السماح بالوصول إلى الكاميرا من إعدادات الهاتف لتصوير المستندات.");
-              return;
+          if (typeof capCam.checkPermissions === "function") {
+            const current = await capCam.checkPermissions();
+            if (current && current.camera !== "granted" && current.camera !== "limited" && typeof capCam.requestPermissions === "function") {
+              const req = await capCam.requestPermissions({ permissions: ["camera"] });
+              if (req && req.camera !== "granted" && req.camera !== "limited") {
+                alert("يرجى السماح بالوصول إلى الكاميرا من إعدادات الهاتف لتصوير المستندات.");
+                return;
+              }
             }
           }
           const photo = await capCam.getPhoto({
