@@ -140,6 +140,7 @@
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-map { background: #0f766e; color: #fff; padding: 6px 12px; font-size: 0.82rem; }
     .btn-doc { background: #334155; color: #fff; padding: 6px 12px; font-size: 0.82rem; }
+    .btn-share { background: #15803d; color: #fff; padding: 6px 12px; font-size: 0.82rem; }
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 12px; font-size: 0.82rem; }
     .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); padding: 6px 12px; font-size: 0.82rem; }
 
@@ -263,6 +264,19 @@
     }
     .preview-box img { max-width: 100%; border-radius: 8px; display: block; margin: 0 auto; }
     .preview-box iframe { width: 100%; height: 360px; border: none; border-radius: 8px; }
+    .choice-btn {
+      width: 100%;
+      text-align: right;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      display: block;
+    }
+    .choice-btn strong { display: block; color: var(--primary); font-size: 0.95rem; margin-bottom: 2px; }
+    .choice-btn span { color: var(--muted); font-size: 0.82rem; }
   </style>
 </head>
 <body>
@@ -313,7 +327,7 @@
         <h2>التصدير والمشاركة والنسخ الاحتياطي</h2>
         <p class="hint">«تصدير ملف للمشاركة (HTML)» يفتح في المتصفح وتطبيقات العرض العادية دون اشتراط البرنامج. و«نسخة JSON» للدمج والاستيراد داخل البرنامج.</p>
         <div class="backup-row">
-          <button class="btn btn-map" onclick="exportReadableReportHTML()">📤 تصدير ملف للمشاركة (HTML)</button>
+          <button class="btn btn-map" onclick="exportReadableReportHTML()">📤 تصدير تقرير الجلسات (HTML)</button>
           <button class="btn btn-accent" onclick="exportJSON()">تصدير نسخة احتياطية (JSON)</button>
           <label class="btn btn-outline" style="margin:0;">
             استيراد ودمج JSON
@@ -491,8 +505,8 @@
     </div>
   </div>
 
-  <!-- نافذة معاينة وإدارة مستندات الجلسة (تفتح عند الطلب فقط) -->
-  <div id="docsModal" class="modal-backdrop hidden" onclick="handleModalBackdropClick(event)">
+  <!-- نافذة معاينة وإدارة مستندات الجلسة -->
+  <div id="docsModal" class="modal-backdrop hidden" onclick="handleModalBackdropClick(event, 'docsModal')">
     <div class="modal-card">
       <div class="modal-head">
         <h3 id="docsModalTitle">📎 مستندات الجلسة</h3>
@@ -524,6 +538,38 @@
 
       <div id="modalDocsList"></div>
       <div id="docPreviewArea" class="preview-box hidden"></div>
+    </div>
+  </div>
+
+  <!-- نافذة اختيار نوع مشاركة/تصدير الجلسة -->
+  <div id="shareCaseModal" class="modal-backdrop hidden" onclick="handleModalBackdropClick(event, 'shareCaseModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="shareCaseModalTitle">📤 مشاركة أو تصدير الجلسة</h3>
+        <button type="button" class="btn btn-outline" onclick="closeShareCaseModal()">إغلاق</button>
+      </div>
+
+      <button type="button" class="choice-btn" onclick="shareSelectedCaseDataOnly()">
+        <strong>1. بيانات الجلسة فقط (بدون مستنداتها)</strong>
+        <span>مشاركة نص منسق مباشرة إلى واتساب أو غيره</span>
+      </button>
+
+      <button type="button" class="choice-btn" onclick="exportSelectedCaseReportHTML()">
+        <strong>2. ملف بيانات الجلسة فقط بصيغة HTML (بدون مستندات)</strong>
+        <span>يفتح في المتصفح وتطبيقات العرض العادية دون اشتراط البرنامج</span>
+      </button>
+
+      <button type="button" class="choice-btn" onclick="shareSelectedCaseDocsOnly()">
+        <strong>3. المستندات المرفوعة فقط (PDF / صور / صيغها الأصلية)</strong>
+        <span>مشاركة كل الملفات المرفقة لهذه الجلسة بصيغها العادية</span>
+      </button>
+
+      <button type="button" class="choice-btn" onclick="shareSelectedCaseBundle()">
+        <strong>4. بيانات الجلسة + المستندات المرفوعة معاً</strong>
+        <span>إرسال ملف التقرير متبوعاً بالمستندات المرفقة</span>
+      </button>
+
+      <div id="shareIndividualDocsList" style="margin-top:10px;"></div>
     </div>
   </div>
 
@@ -647,6 +693,7 @@
     let pendingFormDocs = [];
     let docsCountsByCase = {};
     let activeModalCaseId = null;
+    let activeShareCaseId = null;
     let activePreviewUrl = null;
     let docsDbPromise = null;
 
@@ -744,10 +791,22 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
+    function sanitizeFileName(name, fallbackExt = "jpg") {
+      const clean = String(name || `file.${fallbackExt}`).replace(/[\\/:*?"<>|]+/g, "_").trim();
+      return clean || `file.${fallbackExt}`;
+    }
+
     async function captureCameraDoc(target) {
       const capCam = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Camera;
       if (capCam && typeof capCam.getPhoto === "function") {
         try {
+          if (typeof capCam.requestPermissions === "function") {
+            const perm = await capCam.requestPermissions({ permissions: ["camera"] });
+            if (perm && perm.camera && perm.camera !== "granted" && perm.camera !== "limited") {
+              alert("يرجى السماح بالوصول إلى الكاميرا من إعدادات الهاتف لتصوير المستندات.");
+              return;
+            }
+          }
           const photo = await capCam.getPhoto({
             quality: 85,
             resultType: "uri",
@@ -789,6 +848,8 @@
             return;
           }
         } catch (err) {
+          const msg = String((err && err.message) || err || "");
+          if (msg.toLowerCase().includes("cancel")) return;
           console.warn("Native camera fallback to file capture:", err);
         }
       }
@@ -851,8 +912,43 @@
       if (modal) modal.classList.add("hidden");
     }
 
-    function handleModalBackdropClick(e) {
-      if (e.target && e.target.id === "docsModal") closeDocsModal();
+    async function openShareCaseModal(caseId) {
+      const c = cases.find(x => x.id === caseId);
+      if (!c) return;
+      activeShareCaseId = caseId;
+      document.getElementById("shareCaseModalTitle").textContent = `📤 مشاركة جلسة ${c.sessionNumber} — ${c.courtName}`;
+
+      const docs = await getDocsByCaseId(caseId).catch(() => []);
+      const listEl = document.getElementById("shareIndividualDocsList");
+      if (!docs.length) {
+        listEl.innerHTML = `<div class="hint" style="margin:0;">لا توجد مستندات مرفقة لهذه الجلسة.</div>`;
+      } else {
+        listEl.innerHTML = `<div style="font-weight:700;margin-bottom:6px;color:var(--primary);">مشاركة مستند بعينه:</div>` +
+          docs.map(d => `
+            <div class="doc-item" style="margin-bottom:8px;">
+              <div class="case-header" style="margin-bottom:4px;">
+                <div class="case-title" style="font-size:0.9rem;">📄 ${escapeHtml(d.name)}</div>
+                <span class="badge badge-doc">${escapeHtml(d.category)}</span>
+              </div>
+              <button type="button" class="btn btn-share" onclick="shareSingleCaseDoc('${d.id}')">📤 مشاركة الملف</button>
+            </div>
+          `).join("");
+      }
+
+      document.getElementById("shareCaseModal").classList.remove("hidden");
+    }
+
+    function closeShareCaseModal() {
+      activeShareCaseId = null;
+      const modal = document.getElementById("shareCaseModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function handleModalBackdropClick(e, modalId) {
+      if (e.target && e.target.id === modalId) {
+        if (modalId === "docsModal") closeDocsModal();
+        if (modalId === "shareCaseModal") closeShareCaseModal();
+      }
     }
 
     function clearDocPreview() {
@@ -902,7 +998,7 @@
             </div>
             <div class="actions">
               <button type="button" class="btn btn-outline" onclick="previewDoc('${d.id}')">👁️ معاينة</button>
-              <button type="button" class="btn btn-map" onclick="shareOrDownloadDoc('${d.id}')">📤 مشاركة / حفظ</button>
+              <button type="button" class="btn btn-share" onclick="shareOrDownloadDoc('${d.id}')">📤 مشاركة / حفظ</button>
               <button type="button" class="btn btn-danger" onclick="deleteModalDoc('${d.id}')">حذف</button>
             </div>
           </div>
@@ -929,7 +1025,8 @@
       }
     }
 
-    async function shareFileOrBlob(blob, fileName, title = "مشاركة ملف") {
+    async function shareFileOrBlob(blob, fileName, title = "مشاركة ملف", text = "") {
+      const safeName = sanitizeFileName(fileName);
       const plugins = window.Capacitor && window.Capacitor.Plugins;
       const fs = plugins && plugins.Filesystem;
       const share = plugins && plugins.Share;
@@ -943,9 +1040,9 @@
             reader.readAsDataURL(blob);
           });
           const directory = (fs.Directory && fs.Directory.Cache) || "CACHE";
-          const saved = await fs.writeFile({ path: fileName, data: base64Data, directory });
+          const saved = await fs.writeFile({ path: safeName, data: base64Data, directory });
           if (saved && saved.uri) {
-            await share.share({ title, url: saved.uri, dialogTitle: title });
+            await share.share({ title, text, url: saved.uri, dialogTitle: title });
             return true;
           }
         } catch (err) {
@@ -954,9 +1051,9 @@
       }
 
       try {
-        const file = new File([blob], fileName, { type: blob.type || "application/octet-stream" });
+        const file = new File([blob], safeName, { type: blob.type || "application/octet-stream" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title });
+          await navigator.share({ files: [file], title, text });
           return true;
         }
       } catch (err) {
@@ -966,7 +1063,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = fileName;
+      a.download = safeName;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -979,6 +1076,119 @@
       const d = docs.find(x => x.id === docId);
       if (!d || !d.blob) return;
       await shareFileOrBlob(d.blob, d.name, `مستند: ${d.name}`);
+    }
+
+    async function shareSingleCaseDoc(docId) {
+      if (!activeShareCaseId) return;
+      const docs = await getDocsByCaseId(activeShareCaseId);
+      const d = docs.find(x => x.id === docId);
+      if (!d || !d.blob) return;
+      await shareFileOrBlob(d.blob, d.name, `مستند: ${d.name}`);
+    }
+
+    function buildCaseSummaryText(c) {
+      const lawyer = getLawyerById(c.assignedLawyerId);
+      const clientText = formatPartiesText(c.clientsList || c.clientName);
+      const plaintiffsText = formatPartiesText(c.plaintiffsList || c.plaintiffs);
+      const defendantsText = formatPartiesText(c.defendantsList || c.defendants);
+      return [
+        `⚖️ جلسة رقم: ${c.sessionNumber}`,
+        `🏛️ المحكمة: ${c.courtName}`,
+        `📅 الموعد: ${formatDateTime(c.sessionDate)}`,
+        lawyer ? `👨‍⚖️ المحامي: ${lawyer.name}` : "",
+        clientText ? `👤 الموكل: ${clientText}` : "",
+        plaintiffsText ? `المدّعون: ${plaintiffsText}` : "",
+        defendantsText ? `المدّعى عليهم: ${defendantsText}` : "",
+        `📝 آخر المستجدات: ${c.latestUpdate || "لا توجد مستجدات مسجلة."}`
+      ].filter(Boolean).join("\n");
+    }
+
+    function buildCaseReportHtmlBlob(c) {
+      const lawyer = getLawyerById(c.assignedLawyerId);
+      const clientText = formatPartiesText(c.clientsList || c.clientName);
+      const plaintiffsText = formatPartiesText(c.plaintiffsList || c.plaintiffs);
+      const defendantsText = formatPartiesText(c.defendantsList || c.defendants);
+      const htmlDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"/><title>جلسة ${escapeHtml(c.sessionNumber)}</title></head><body style="font-family:Tahoma,Arial,sans-serif;padding:20px;max-width:740px;margin:auto;">
+        <h2 style="color:#1e3a5f;">بيانات جلسة رقم: ${escapeHtml(c.sessionNumber)}</h2>
+        <p><strong>المحكمة:</strong> ${escapeHtml(c.courtName)}</p>
+        <p><strong>الموعد:</strong> ${formatDateTime(c.sessionDate)}</p>
+        ${lawyer ? `<p><strong>المحامي المسند إليه:</strong> ${escapeHtml(lawyer.name)}</p>` : ""}
+        ${clientText ? `<p><strong>الموكل:</strong> ${escapeHtml(clientText)}</p>` : ""}
+        ${plaintiffsText ? `<p><strong>المدّعون:</strong> ${escapeHtml(plaintiffsText)}</p>` : ""}
+        ${defendantsText ? `<p><strong>المدّعى عليهم:</strong> ${escapeHtml(defendantsText)}</p>` : ""}
+        <div style="background:#fffbeb;border:1px solid #fde68a;padding:12px;border-radius:8px;"><strong>آخر المستجدات:</strong> ${escapeHtml(c.latestUpdate || "لا توجد مستجدات.")}</div>
+      </body></html>`;
+      return new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
+    }
+
+    async function shareSelectedCaseDataOnly() {
+      const c = cases.find(x => x.id === activeShareCaseId);
+      if (!c) return;
+      const text = buildCaseSummaryText(c);
+      const share = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+      try {
+        if (share) {
+          await share.share({ title: `جلسة ${c.sessionNumber}`, text, dialogTitle: "مشاركة بيانات الجلسة" });
+          return;
+        }
+        if (navigator.share) {
+          await navigator.share({ title: `جلسة ${c.sessionNumber}`, text });
+          return;
+        }
+      } catch (e) {
+        console.warn("Text share fallback:", e);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text).catch(() => {});
+      }
+      alert(text);
+    }
+
+    async function exportSelectedCaseReportHTML() {
+      const c = cases.find(x => x.id === activeShareCaseId);
+      if (!c) return;
+      const fileName = `session-${sanitizeFileName(c.sessionNumber, "html")}.html`;
+      await shareFileOrBlob(buildCaseReportHtmlBlob(c), fileName, `تقرير جلسة ${c.sessionNumber}`);
+    }
+
+    async function shareSelectedCaseDocsOnly() {
+      const c = cases.find(x => x.id === activeShareCaseId);
+      if (!c) return;
+      const docs = await getDocsByCaseId(c.id);
+      if (!docs.length) {
+        alert("لا توجد مستندات مرفقة بهذه الجلسة.");
+        return;
+      }
+
+      const plugins = window.Capacitor && window.Capacitor.Plugins;
+      const share = plugins && plugins.Share;
+      if (docs.length > 1 && navigator.canShare) {
+        const files = docs.map(d => new File([d.blob], sanitizeFileName(d.name), { type: d.blob.type || "application/octet-stream" }));
+        if (navigator.canShare({ files })) {
+          try {
+            await navigator.share({ files, title: `مستندات جلسة ${c.sessionNumber}` });
+            return;
+          } catch (e) {
+            console.warn("Multi-file share fallback:", e);
+          }
+        }
+      }
+
+      for (const d of docs) {
+        await shareFileOrBlob(d.blob, d.name, `مستند: ${d.name}`);
+        if (share) break;
+      }
+    }
+
+    async function shareSelectedCaseBundle() {
+      const c = cases.find(x => x.id === activeShareCaseId);
+      if (!c) return;
+      const reportName = `session-${sanitizeFileName(c.sessionNumber, "html")}.html`;
+      await shareFileOrBlob(buildCaseReportHtmlBlob(c), reportName, `بيانات جلسة ${c.sessionNumber}`, buildCaseSummaryText(c));
+      const docs = await getDocsByCaseId(c.id);
+      if (docs.length) {
+        await shareSelectedCaseDocsOnly();
+      }
     }
 
     async function deleteModalDoc(docId) {
@@ -1317,6 +1527,7 @@
             <strong>📝 آخر المستجدات:</strong> ${c.latestUpdate ? escapeHtml(c.latestUpdate) : "لا توجد مستجدات مسجلة بعد."}
           </div>
           <div class="actions">
+            <button class="btn btn-share" onclick="openShareCaseModal('${c.id}')">📤 مشاركة الجلسة</button>
             <button class="btn btn-doc" onclick="openDocsModal('${c.id}')">📎 المستندات (${docsCount})</button>
             <button class="btn btn-map" onclick="openCourtMap('${escapeHtml(c.courtName)}', '${escapeHtml(gov)}')">🗺️ الموقع</button>
             <button class="btn btn-outline" onclick="openNoteForCase('${c.id}')">تحديث المستجدات</button>
@@ -1672,6 +1883,7 @@
     }
 
     closeDocsModal();
+    closeShareCaseModal();
     buildWatermark();
     initCourtsData();
     populateLawyerSelects();
