@@ -33,26 +33,13 @@ jobs:
             npx cap add android
           fi
 
-      - name: Inject Camera permission and notification icon
+      - name: Ensure Camera permission and notification icon
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if [ -f "$MANIFEST" ] && ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
             sed -i 's/<manifest[^>]*>/&\n    <uses-permission android:name="android.permission.CAMERA" \/>/' "$MANIFEST"
           fi
-          mkdir -p android/app/src/main/res/drawable
-          if [ ! -f android/app/src/main/res/drawable/ic_stat_gavel.xml ]; then
-            cat << 'EOF' > android/app/src/main/res/drawable/ic_stat_gavel.xml
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M12,2L14,6H19V8H13V18H19V20H5V18H11V8H5V6H10L12,2ZM7,9L4.5,14H9.5L7,9ZM17,9L14.5,14H19.5L17,9Z" />
-</vector>
-EOF
-          fi
+          ls android/app/src/main/res/drawable*/ic_stat_gavel.* 2>/dev/null
 
       - name: Sync Capacitor Android
         run: npx cap sync android
