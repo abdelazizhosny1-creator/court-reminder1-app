@@ -192,7 +192,6 @@
       font-size: 0.86rem;
       flex-wrap: wrap;
     }
-    .hidden { display: none; }
     .empty { text-align: center; color: var(--muted); padding: 20px 0; font-size: 0.9rem; }
     .backup-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: -6px; margin-bottom: 12px; }
@@ -227,13 +226,14 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      z-index: 50;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 999;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 12px;
     }
+    .hidden { display: none !important; }
     .modal-card {
       background: #fff;
       border-radius: 14px;
@@ -251,6 +251,7 @@
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
       margin-bottom: 12px;
+      gap: 8px;
     }
     .modal-head h3 { margin: 0; font-size: 1.02rem; color: var(--primary); }
     .preview-box {
@@ -309,12 +310,13 @@
       </div>
 
       <div class="card">
-        <h2>النسخ الاحتياطي (JSON)</h2>
-        <p class="hint">يُحفظ في JSON بيانات القضايا وفريق المحامين، بينما تُحفظ ملفات المستندات محلياً على الجهاز في قاعدة البيانات.</p>
+        <h2>التصدير والمشاركة والنسخ الاحتياطي</h2>
+        <p class="hint">«تصدير ملف للمشاركة (HTML)» يفتح في المتصفح وتطبيقات العرض العادية دون اشتراط البرنامج. و«نسخة JSON» للدمج والاستيراد داخل البرنامج.</p>
         <div class="backup-row">
-          <button class="btn btn-accent" onclick="exportJSON()">تصدير نسخة احتياطية</button>
+          <button class="btn btn-map" onclick="exportReadableReportHTML()">📤 تصدير ملف للمشاركة (HTML)</button>
+          <button class="btn btn-accent" onclick="exportJSON()">تصدير نسخة احتياطية (JSON)</button>
           <label class="btn btn-outline" style="margin:0;">
-            استيراد ودمج نسخة
+            استيراد ودمج JSON
             <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
           </label>
         </div>
@@ -343,7 +345,7 @@
         <div class="row">
           <div>
             <label for="principalLawyerName">اسم المحامي الأساسي *</label>
-            <input type="text" id="principalLawyerName" placeholder="مثال: عبدالعزيز حسني" />
+            <input type="text" id="principalLawyerName" placeholder="اكتب اسم المحامي الأساسي" />
           </div>
           <div>
             <label for="principalLawyerGrade">الدرجة / القيد (اختياري)</label>
@@ -459,7 +461,7 @@
         <textarea id="latestUpdate" placeholder="اكتب أي ملاحظات أو قرارات..."></textarea>
 
         <div class="docs-box">
-          <label style="margin-bottom:6px;">📎 مستندات القضية (التوكيل، محضر القضية، الحكم، مذكرة...)</label>
+          <label style="margin-bottom:6px;">📎 مستندات القضية (اختياري — التوكيل، محضر القضية، الحكم...)</label>
           <div class="row">
             <div>
               <label for="docCategoryForm">نوع المستند</label>
@@ -473,10 +475,14 @@
               </select>
             </div>
             <div>
-              <label for="docFilesInput">اختيار ملف أو أكثر (PDF / صور / مستندات)</label>
+              <label for="docFilesInput">إضافة ملفات من الهاتف (PDF / صور)</label>
               <input type="file" id="docFilesInput" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" style="margin-bottom:8px;" onchange="stageFormDocs(event)" />
             </div>
           </div>
+          <div class="actions" style="margin-top:0; margin-bottom:8px;">
+            <button type="button" class="btn btn-doc" onclick="captureCameraDoc('form')">📷 تصوير بالكاميرا</button>
+          </div>
+          <input type="file" id="cameraInputForm" accept="image/*" capture="environment" class="hidden" onchange="stageFormDocs(event)" />
           <div id="pendingDocsList"></div>
         </div>
 
@@ -485,7 +491,7 @@
     </div>
   </div>
 
-  <!-- نافذة معاينة وإدارة مستندات الجلسة -->
+  <!-- نافذة معاينة وإدارة مستندات الجلسة (تفتح عند الطلب فقط) -->
   <div id="docsModal" class="modal-backdrop hidden" onclick="handleModalBackdropClick(event)">
     <div class="modal-card">
       <div class="modal-head">
@@ -506,10 +512,15 @@
           </select>
         </div>
         <div>
-          <label for="modalDocInput">رفع مستند جديد</label>
+          <label for="modalDocInput">إضافة ملف من الهاتف (PDF / صور)</label>
           <input type="file" id="modalDocInput" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" style="margin-bottom:8px;" onchange="uploadDocsToModalCase(event)" />
         </div>
       </div>
+
+      <div class="actions" style="margin-top:0; margin-bottom:10px;">
+        <button type="button" class="btn btn-doc" onclick="captureCameraDoc('modal')">📷 تصوير بالكاميرا</button>
+      </div>
+      <input type="file" id="cameraInputModal" accept="image/*" capture="environment" class="hidden" onchange="uploadDocsToModalCase(event)" />
 
       <div id="modalDocsList"></div>
       <div id="docPreviewArea" class="preview-box hidden"></div>
@@ -613,9 +624,19 @@
 
     function loadInitialLawyers() {
       const saved = JSON.parse(localStorage.getItem(LAWYERS_KEY) || "null");
-      if (saved && saved.principal) return saved;
+      if (saved && typeof saved === "object") {
+        return {
+          principal: {
+            id: (saved.principal && saved.principal.id) || "principal_1",
+            name: (saved.principal && saved.principal.name) || "",
+            grade: (saved.principal && saved.principal.grade) || "",
+            role: "principal"
+          },
+          staff: Array.isArray(saved.staff) ? saved.staff : []
+        };
+      }
       return {
-        principal: { id: "principal_1", name: WATERMARK_NAME, grade: "محامٍ أساسي", role: "principal" },
+        principal: { id: "principal_1", name: "", grade: "", role: "principal" },
         staff: []
       };
     }
@@ -682,11 +703,13 @@
     }
 
     async function deleteDocsByCaseId(caseId) {
-      const docs = await getDocsByCaseId(caseId);
-      for (const d of docs) {
-        await deleteDocRecord(d.id);
+      try {
+        const docs = await getDocsByCaseId(caseId);
+        for (const d of docs) await deleteDocRecord(d.id);
+        await refreshDocsCounts();
+      } catch (e) {
+        console.warn("Delete docs skipped:", e);
       }
-      await refreshDocsCounts();
     }
 
     async function refreshDocsCounts() {
@@ -721,6 +744,60 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
+    async function captureCameraDoc(target) {
+      const capCam = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Camera;
+      if (capCam && typeof capCam.getPhoto === "function") {
+        try {
+          const photo = await capCam.getPhoto({
+            quality: 85,
+            resultType: "uri",
+            source: "CAMERA",
+            saveToGallery: false
+          });
+          if (photo && (photo.webPath || photo.base64String)) {
+            const resp = await fetch(photo.webPath || `data:image/jpeg;base64,${photo.base64String}`);
+            const blob = await resp.blob();
+            const fileName = `camera_${Date.now()}.jpg`;
+            const category = target === "modal"
+              ? (document.getElementById("modalDocCategory").value || "مستند آخر")
+              : (document.getElementById("docCategoryForm").value || "مستند آخر");
+
+            if (target === "modal" && activeModalCaseId) {
+              await saveDocRecord({
+                id: "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                caseId: activeModalCaseId,
+                category,
+                name: fileName,
+                mimeType: blob.type || "image/jpeg",
+                size: blob.size,
+                createdAt: new Date().toISOString(),
+                blob
+              });
+              await renderModalDocsList();
+              await refreshDocsCounts();
+            } else {
+              pendingFormDocs.push({
+                tempId: "tmp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                category,
+                name: fileName,
+                mimeType: blob.type || "image/jpeg",
+                size: blob.size,
+                blob
+              });
+              renderPendingDocs();
+            }
+            return;
+          }
+        } catch (err) {
+          console.warn("Native camera fallback to file capture:", err);
+        }
+      }
+
+      const inputId = target === "modal" ? "cameraInputModal" : "cameraInputForm";
+      const inp = document.getElementById(inputId);
+      if (inp) inp.click();
+    }
+
     function stageFormDocs(event) {
       const files = Array.from(event.target.files || []);
       const category = document.getElementById("docCategoryForm").value || "مستند آخر";
@@ -746,7 +823,7 @@
     function renderPendingDocs() {
       const el = document.getElementById("pendingDocsList");
       if (!pendingFormDocs.length) {
-        el.innerHTML = `<div class="hint" style="margin:0;">لا توجد ملفات مختارة بعد.</div>`;
+        el.innerHTML = `<div class="hint" style="margin:0;">لا توجد ملفات مرفقة بعد (اختياري).</div>`;
         return;
       }
       el.innerHTML = pendingFormDocs.map(d => `
@@ -770,11 +847,12 @@
     function closeDocsModal() {
       activeModalCaseId = null;
       clearDocPreview();
-      document.getElementById("docsModal").classList.add("hidden");
+      const modal = document.getElementById("docsModal");
+      if (modal) modal.classList.add("hidden");
     }
 
     function handleModalBackdropClick(e) {
-      if (e.target.id === "docsModal") closeDocsModal();
+      if (e.target && e.target.id === "docsModal") closeDocsModal();
     }
 
     function clearDocPreview() {
@@ -810,24 +888,28 @@
 
     async function renderModalDocsList() {
       const listEl = document.getElementById("modalDocsList");
-      const docs = await getDocsByCaseId(activeModalCaseId);
-      if (!docs.length) {
-        listEl.innerHTML = `<div class="empty">لا توجد مستندات مرفقة لهذه الجلسة بعد.</div>`;
-        return;
+      try {
+        const docs = await getDocsByCaseId(activeModalCaseId);
+        if (!docs.length) {
+          listEl.innerHTML = `<div class="empty">لا توجد مستندات مرفقة لهذه الجلسة بعد.</div>`;
+          return;
+        }
+        listEl.innerHTML = docs.map(d => `
+          <div class="doc-item">
+            <div class="case-header">
+              <div class="case-title">📄 ${escapeHtml(d.name)}</div>
+              <span class="badge badge-doc">${escapeHtml(d.category)} • ${formatFileSize(d.size)}</span>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn btn-outline" onclick="previewDoc('${d.id}')">👁️ معاينة</button>
+              <button type="button" class="btn btn-map" onclick="shareOrDownloadDoc('${d.id}')">📤 مشاركة / حفظ</button>
+              <button type="button" class="btn btn-danger" onclick="deleteModalDoc('${d.id}')">حذف</button>
+            </div>
+          </div>
+        `).join("");
+      } catch (e) {
+        listEl.innerHTML = `<div class="empty">تعذّر قراءة قاعدة المستندات المحلية.</div>`;
       }
-      listEl.innerHTML = docs.map(d => `
-        <div class="doc-item">
-          <div class="case-header">
-            <div class="case-title">📄 ${escapeHtml(d.name)}</div>
-            <span class="badge badge-doc">${escapeHtml(d.category)} • ${formatFileSize(d.size)}</span>
-          </div>
-          <div class="actions">
-            <button type="button" class="btn btn-outline" onclick="previewDoc('${d.id}')">👁️ معاينة</button>
-            <button type="button" class="btn btn-map" onclick="downloadDoc('${d.id}')">⬇️ تنزيل</button>
-            <button type="button" class="btn btn-danger" onclick="deleteModalDoc('${d.id}')">حذف</button>
-          </div>
-        </div>
-      `).join("");
     }
 
     async function previewDoc(docId) {
@@ -843,22 +925,60 @@
       } else if ((d.mimeType || "").includes("pdf") || d.name.toLowerCase().endsWith(".pdf")) {
         area.innerHTML = `<iframe src="${activePreviewUrl}"></iframe>`;
       } else {
-        area.innerHTML = `<div class="hint" style="margin:0;">المعاينة المباشرة متاحة للصور وملفات PDF. استخدم زر «تنزيل» لفتح ${escapeHtml(d.name)}.</div>`;
+        area.innerHTML = `<div class="hint" style="margin:0;">المعاينة المباشرة متاحة للصور وملفات PDF. استخدم زر «مشاركة / حفظ» لفتح ${escapeHtml(d.name)}.</div>`;
       }
     }
 
-    async function downloadDoc(docId) {
-      const docs = await getDocsByCaseId(activeModalCaseId);
-      const d = docs.find(x => x.id === docId);
-      if (!d || !d.blob) return;
-      const url = URL.createObjectURL(d.blob);
+    async function shareFileOrBlob(blob, fileName, title = "مشاركة ملف") {
+      const plugins = window.Capacitor && window.Capacitor.Plugins;
+      const fs = plugins && plugins.Filesystem;
+      const share = plugins && plugins.Share;
+
+      if (fs && share) {
+        try {
+          const base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+          const directory = (fs.Directory && fs.Directory.Cache) || "CACHE";
+          const saved = await fs.writeFile({ path: fileName, data: base64Data, directory });
+          if (saved && saved.uri) {
+            await share.share({ title, url: saved.uri, dialogTitle: title });
+            return true;
+          }
+        } catch (err) {
+          console.warn("Capacitor file share fallback:", err);
+        }
+      }
+
+      try {
+        const file = new File([blob], fileName, { type: blob.type || "application/octet-stream" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title });
+          return true;
+        }
+      } catch (err) {
+        console.warn("Web share fallback:", err);
+      }
+
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = d.name;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
+      return false;
+    }
+
+    async function shareOrDownloadDoc(docId) {
+      const docs = await getDocsByCaseId(activeModalCaseId);
+      const d = docs.find(x => x.id === docId);
+      if (!d || !d.blob) return;
+      await shareFileOrBlob(d.blob, d.name, `مستند: ${d.name}`);
     }
 
     async function deleteModalDoc(docId) {
@@ -871,17 +991,17 @@
 
     function getAllLawyers() {
       const list = [];
-      if (lawyersData.principal && lawyersData.principal.name) {
-        list.push({ ...lawyersData.principal, role: "principal" });
+      if (lawyersData.principal && lawyersData.principal.name && lawyersData.principal.name.trim()) {
+        list.push({ ...lawyersData.principal, name: lawyersData.principal.name.trim(), role: "principal" });
       }
       (lawyersData.staff || []).forEach(s => {
-        if (s && s.name) list.push({ ...s, role: "staff" });
+        if (s && s.name && s.name.trim()) list.push({ ...s, name: s.name.trim(), role: "staff" });
       });
       return list;
     }
 
     function getLawyerById(id) {
-      return getAllLawyers().find(l => l.id === id) || lawyersData.principal || { id: "principal_1", name: WATERMARK_NAME, role: "principal" };
+      return getAllLawyers().find(l => l.id === id) || null;
     }
 
     function persistLawyers() {
@@ -914,7 +1034,7 @@
 
     function savePrincipalLawyer() {
       const name = document.getElementById("principalLawyerName").value.trim();
-      const grade = document.getElementById("principalLawyerGrade").value.trim() || "محامٍ أساسي";
+      const grade = document.getElementById("principalLawyerGrade").value.trim();
       if (!name) {
         alert("يرجى إدخال اسم المحامي الأساسي.");
         return;
@@ -926,7 +1046,7 @@
         role: "principal"
       };
       persistLawyers();
-      populateLawyerSelects();
+      populateLawyerSelects(lawyersData.principal.id);
       renderCases();
       alert("تم حفظ بيانات المحامي الأساسي.");
     }
@@ -963,14 +1083,18 @@
     function populateLawyerSelects(selectedAssignedId) {
       const all = getAllLawyers();
       const assignSelect = document.getElementById("assignedLawyerId");
-      const currentVal = selectedAssignedId || assignSelect.value || (lawyersData.principal && lawyersData.principal.id) || "";
-
-      assignSelect.innerHTML = all.map(l => {
-        const tag = l.role === "principal" ? " (أساسي)" : " (موظف)";
-        return `<option value="${l.id}" ${l.id === currentVal ? "selected" : ""}>${escapeHtml(l.name)}${tag}</option>`;
-      }).join("");
-
       const filterSelect = document.getElementById("caseLawyerFilter");
+
+      if (!all.length) {
+        assignSelect.innerHTML = `<option value="">لا يوجد محامون مسجلون — أضف من تبويب المحامون</option>`;
+      } else {
+        const currentVal = selectedAssignedId || assignSelect.value || all[0].id;
+        assignSelect.innerHTML = all.map(l => {
+          const tag = l.role === "principal" ? " (أساسي)" : " (موظف)";
+          return `<option value="${l.id}" ${l.id === currentVal ? "selected" : ""}>${escapeHtml(l.name)}${tag}</option>`;
+        }).join("");
+      }
+
       const prevFilter = filterSelect.value;
       filterSelect.innerHTML = `<option value="">كل المحامين</option>` + all.map(l => {
         const tag = l.role === "principal" ? " (أساسي)" : " (موظف)";
@@ -1180,7 +1304,7 @@
             <div class="case-title">🏛️ ${escapeHtml(c.courtName)}</div>
             <div class="badges">
               <span class="badge">جلسة رقم: ${escapeHtml(c.sessionNumber)}</span>
-              <span class="badge badge-lawyer">👨‍⚖️ ${escapeHtml(lawyer.name)}</span>
+              ${lawyer ? `<span class="badge badge-lawyer">👨‍⚖️ ${escapeHtml(lawyer.name)}</span>` : ""}
             </div>
           </div>
           <div class="case-meta">
@@ -1244,7 +1368,12 @@
     async function saveCase() {
       const sessionNumber = document.getElementById("sessionNumber").value.trim();
       const courtName = document.getElementById("courtName").value.trim();
-      const assignedLawyerId = document.getElementById("assignedLawyerId").value || (lawyersData.principal && lawyersData.principal.id) || "principal_1";
+      const assignedLawyerId = document.getElementById("assignedLawyerId").value;
+      if (!assignedLawyerId) {
+        alert("يرجى تسجيل المحامي الأساسي أو محامٍ موظف أولاً من تبويب المحامون.");
+        return;
+      }
+
       const clientsList = collectParties("primaryClient", "extraClientsContainer");
       const plaintiffsList = collectParties("primaryPlaintiff", "extraPlaintiffsContainer");
       const defendantsList = collectParties("primaryDefendant", "extraDefendantsContainer");
@@ -1314,7 +1443,8 @@
       ["sessionNumber", "courtName", "sessionDate", "latestUpdate"]
         .forEach(id => document.getElementById(id).value = "");
       document.getElementById("remindBefore").value = "60";
-      populateLawyerSelects((lawyersData.principal && lawyersData.principal.id) || "principal_1");
+      const firstLawyer = getAllLawyers()[0];
+      populateLawyerSelects(firstLawyer ? firstLawyer.id : "");
       setPartiesInputs([], [], []);
       pendingFormDocs = [];
       renderPendingDocs();
@@ -1446,59 +1576,34 @@
       });
     }
 
+    async function exportReadableReportHTML() {
+      const fileName = `court-sessions-report-${new Date().toISOString().slice(0, 10)}.html`;
+      const rowsHtml = cases.map(c => {
+        const lawyer = getLawyerById(c.assignedLawyerId);
+        return `
+          <div style="border:1px solid #cbd5e1;border-right:4px solid #1e3a5f;border-radius:8px;padding:12px;margin-bottom:12px;">
+            <strong>جلسة رقم: ${escapeHtml(c.sessionNumber)}</strong> — ${escapeHtml(c.courtName)}<br/>
+            الموعد: ${formatDateTime(c.sessionDate)}<br/>
+            ${lawyer ? `المحامي: ${escapeHtml(lawyer.name)}<br/>` : ""}
+            ${c.clientName ? `الموكل: ${escapeHtml(c.clientName)}<br/>` : ""}
+            ${c.plaintiffs ? `المدّعون: ${escapeHtml(c.plaintiffs)}<br/>` : ""}
+            ${c.defendants ? `المدّعى عليهم: ${escapeHtml(c.defendants)}<br/>` : ""}
+            <div>المستجدات: ${escapeHtml(c.latestUpdate || "لا توجد مستجدات")}</div>
+          </div>
+        `;
+      }).join("");
+
+      const htmlDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"/><title>تقرير جلسات المحكمة</title></head><body style="font-family:Tahoma,Arial,sans-serif;padding:20px;max-width:780px;margin:auto;"><h2>تقرير جلسات المحكمة</h2>${rowsHtml || "<p>لا توجد جلسات مسجلة.</p>"}</body></html>`;
+      const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
+      await shareFileOrBlob(blob, fileName, "تقرير جلسات المحكمة");
+    }
+
     async function exportJSON() {
       const fileName = `court-cases-backup-${new Date().toISOString().slice(0, 10)}.json`;
       const payload = { version: 2, lawyers: lawyersData, cases };
       const jsonText = JSON.stringify(payload, null, 2);
-
-      const plugins = window.Capacitor && window.Capacitor.Plugins;
-      const fs = plugins && plugins.Filesystem;
-      const share = plugins && plugins.Share;
-
-      if (fs) {
-        try {
-          const directory = (fs.Directory && fs.Directory.Cache) || "CACHE";
-          const saved = await fs.writeFile({
-            path: fileName,
-            data: jsonText,
-            directory,
-            encoding: "utf8"
-          });
-
-          if (share && saved && saved.uri) {
-            await share.share({
-              title: "نسخة احتياطية — مُذكّر جلسات المحكمة",
-              url: saved.uri,
-              dialogTitle: "حفظ أو مشاركة النسخة الاحتياطية"
-            });
-            return;
-          }
-
-          alert(`تم حفظ النسخة الاحتياطية في ذاكرة التطبيق المؤقتة: ${fileName}`);
-          return;
-        } catch (err) {
-          console.warn("Capacitor export failed:", err);
-        }
-      }
-
-      try {
-        const blob = new Blob([jsonText], { type: "application/json" });
-        const file = new File([blob], fileName, { type: "application/json" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: fileName });
-          return;
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      } catch (err) {
-        alert("تعذّر تصدير النسخة الاحتياطية على هذا الجهاز.");
-      }
+      const blob = new Blob([jsonText], { type: "application/json" });
+      await shareFileOrBlob(blob, fileName, "نسخة احتياطية — مُذكّر جلسات المحكمة");
     }
 
     function importJSON(event) {
@@ -1540,10 +1645,11 @@
               delete notified[cases[idx].id];
               updated++;
             } else {
+              const firstLawyer = getAllLawyers()[0];
               const newItem = {
                 ...item,
                 id: item.id || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                assignedLawyerId: item.assignedLawyerId || (lawyersData.principal && lawyersData.principal.id) || "principal_1"
+                assignedLawyerId: item.assignedLawyerId || (firstLawyer ? firstLawyer.id : "")
               };
               cases.push(newItem);
               added++;
@@ -1565,6 +1671,7 @@
       reader.readAsText(file);
     }
 
+    closeDocsModal();
     buildWatermark();
     initCourtsData();
     populateLawyerSelects();
