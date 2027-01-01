@@ -29,7 +29,7 @@ jobs:
 
       - name: Initialize Android project if missing
         run: |
-          if [ ! -d android ]; then
+          if [ ! -f android/build.gradle ]; then
             npx --yes @capacitor/cli@6 add android
           fi
 
@@ -39,14 +39,24 @@ jobs:
           if [ -f "$MANIFEST" ] && ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
             sed -i 's/<manifest[^>]*>/&\n    <uses-permission android:name="android.permission.CAMERA" \/>/' "$MANIFEST"
           fi
-          ls android/app/src/main/res/drawable*/ic_stat_gavel.* 2>/dev/null
+          ls -la android/app/src/main/res/drawable*/ic_stat_gavel.* 2>/dev/null || true
 
       - name: Sync Capacitor Android
         run: npx cap sync android
 
       - name: Build Debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: |
+          ls -la
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug
+          elif command -v gradle >/dev/null 2>&1; then
+            gradle assembleDebug
+          else
+            echo "ERROR: gradlew not found and system gradle is unavailable"
+            exit 1
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
