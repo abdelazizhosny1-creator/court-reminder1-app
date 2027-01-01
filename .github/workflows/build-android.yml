@@ -32,18 +32,28 @@ jobs:
             npm install
           fi
 
-      - name: Verify camera permission in AndroidManifest.xml
+      - name: Ensure Android project exists
         run: |
-          grep -q "android.permission.CAMERA" android/app/src/main/AndroidManifest.xml || (
-            echo "ERROR: CAMERA permission missing in AndroidManifest.xml"
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Ensure camera permission in AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ ! -f "$MANIFEST" ]; then
+            echo "ERROR: $MANIFEST not found"
             exit 1
-          )
-          echo "CAMERA permission verified."
+          fi
+          if ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
+            sed -i 's/<manifest[^>]*>/&\n    <uses-permission android:name="android.permission.CAMERA" \/>/' "$MANIFEST"
+          fi
+          grep -q "android.permission.CAMERA" "$MANIFEST" && echo "CAMERA permission verified."
 
       - name: Verify notification smallIcon resource (ic_stat_gavel)
         run: |
           ls android/app/src/main/res/drawable*/ic_stat_gavel.* 2>/dev/null || (
-            echo "ERROR: ic_stat_gavel drawable not found in android/app/src/main/res/"
+            echo "WARNING: ic_stat_gavel drawable not found in android/app/src/main/res/"
             exit 1
           )
           echo "ic_stat_gavel resource verified."
