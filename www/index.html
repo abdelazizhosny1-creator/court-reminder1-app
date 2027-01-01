@@ -10,6 +10,7 @@
       --primary: #1e3a5f;
       --primary-light: #2b547e;
       --accent: #c59b27;
+      --teal: #0f766e;
       --bg: #f4f6f9;
       --card: #ffffff;
       --text: #1f2937;
@@ -30,47 +31,50 @@
     header h1 { margin: 0; font-size: 1.35rem; }
     header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.92; }
     .container { max-width: 760px; margin: 0 auto; padding: 0 12px; }
-    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
-    @media (max-width: 560px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
-    .tab-btn { padding: 10px 4px; border: 1px solid var(--border); background: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.82rem; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .tab-btn { padding: 11px 6px; border: 1px solid var(--border); background: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.86rem; color: var(--text); }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .card { background: var(--card); border-radius: 12px; padding: 16px; margin-top: 14px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
-    .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.9rem; }
-    input, textarea, select { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; }
-    textarea { min-height: 75px; resize: vertical; }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-top: 14px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); }
+    .card h2 { margin: 0 0 12px; font-size: 1.08rem; color: var(--primary); border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+    label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.9rem; color: #111827; }
+    input, textarea, select { width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: #fff; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(197, 155, 39, 0.18); }
+    textarea { min-height: 78px; resize: vertical; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 620px) { .row, .row-3 { grid-template-columns: 1fr; } }
-    .party-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .party-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .party-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
     .party-row { display: flex; gap: 8px; align-items: center; }
     .party-row input { margin-bottom: 0; flex: 1; }
-    .btn { display: inline-block; padding: 10px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 13px; border: none; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.86rem; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; padding: 12px 16px; font-size: 0.95rem; }
     .btn-accent { background: var(--accent); color: #fff; }
-    .btn-cap { background: #0f766e; color: #fff; padding: 8px 12px; font-size: 0.82rem; }
-    .btn-doc { background: #4338ca; color: #fff; padding: 8px 12px; font-size: 0.82rem; }
-    .btn-share { background: #0369a1; color: #fff; padding: 8px 12px; font-size: 0.82rem; }
-    .btn-danger { background: var(--danger); color: #fff; padding: 8px 12px; font-size: 0.82rem; }
-    .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); padding: 8px 12px; font-size: 0.82rem; }
-    .case-item, .doc-item, .lawyer-item { border: 1px solid var(--border); border-right: 4px solid var(--primary); border-radius: 10px; padding: 12px; margin-top: 10px; background: #fafbfd; }
-    .case-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-dark { background: #1e293b; color: #fff; }
+    .btn-share { background: #0369a1; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid #9ca3af; color: #1f2937; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .court-card { border: 1px solid var(--border); border-right: 4px solid var(--teal); border-radius: 12px; padding: 12px; margin-top: 10px; background: #fff; }
+    .court-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .court-title { font-weight: 800; color: var(--primary); font-size: 0.98rem; }
+    .court-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .case-item, .doc-item, .lawyer-item { border: 1px solid var(--border); border-right: 4px solid var(--accent); border-radius: 12px; padding: 13px; margin-top: 12px; background: #fff; }
+    .case-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .case-title { font-weight: 800; color: var(--primary); }
     .badges { display: flex; gap: 6px; flex-wrap: wrap; }
-    .badge { background: #e5e7eb; color: #111827; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .badge { background: #e5e7eb; color: #111827; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge-session { background: #dbeafe; color: #1e40af; }
     .badge-lawyer { background: #fef3c7; color: #92400e; }
     .badge-doc { background: #e0e7ff; color: #3730a3; }
-    .badge-bell { background: #dcfce7; color: #166534; }
-    .case-meta { font-size: 0.88rem; line-height: 1.65; }
+    .note-box { background: #fefce8; border: 1px solid #fde68a; border-radius: 9px; padding: 8px 10px; margin-top: 8px; font-size: 0.88rem; color: #713f12; }
+    .case-meta { font-size: 0.9rem; line-height: 1.7; }
     .actions, .backup-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .notif-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 10px 12px; margin-top: 12px; flex-wrap: wrap; }
-    .empty, .hint { color: var(--muted); font-size: 0.88rem; }
-    .docs-box, .reminder-box { border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px; background: #f8fafc; margin-bottom: 12px; }
-    .reminder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; margin-top: 8px; }
-    .reminder-chip { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-bottom: 0; }
-    .reminder-chip input { width: auto; margin: 0; }
-    .pending-chip { display: inline-flex; align-items: center; gap: 6px; background: #e0e7ff; color: #1e3a8a; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; margin: 4px 4px 0 0; }
-    .pending-chip button { border: none; background: transparent; color: var(--danger); font-weight: 700; cursor: pointer; padding: 0; }
+    .notif-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 11px 12px; margin-top: 12px; flex-wrap: wrap; }
+    .empty, .hint { color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
+    .docs-box { border: 1px dashed #94a3b8; border-radius: 12px; padding: 12px; background: #f8fafc; margin-bottom: 14px; }
+    .pending-chip { display: inline-flex; align-items: center; gap: 6px; background: #e2e8f0; color: #0f172a; padding: 5px 10px; border-radius: 999px; font-size: 0.82rem; margin: 6px 4px 0 0; }
+    .pending-chip button { border: none; background: transparent; color: var(--danger); font-weight: 800; cursor: pointer; padding: 0; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 14px; }
     .modal-card { background: #fff; border-radius: 14px; width: 100%; max-width: 640px; max-height: 88vh; overflow: auto; padding: 16px; border: 1px solid var(--border); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
@@ -86,14 +90,14 @@
   <div class="bg-watermark" id="bgWatermark" aria-hidden="true"></div>
   <header>
     <h1>⚖️ مُذكّر جلسات المحكمة</h1>
-    <p>عبدالعزيز حسني — دليل محاكم مصر، مواقيت التذكير، المستندات، والمشاركة</p>
+    <p>متابعة القضايا، أرقام الجلسات، مواقع المحاكم، وفريق المحامين</p>
   </header>
 
   <div class="container">
     <div class="notif-bar">
       <div>
-        <div id="notifStatus">🔔 حالة الإشعارات: جارٍ الفحص...</div>
-        <div id="offlineStatus" class="hint" style="margin-top:2px;">💾 وضع العمل: جارٍ الفحص...</div>
+        <div id="notifStatus">🔔 اضغط لتفعيل إشعارات أندرويد</div>
+        <div id="offlineStatus" class="hint" style="margin-top:2px;">💾 متصل (التخزين المحلي يعمل أيضاً بدون إنترنت)</div>
       </div>
       <button type="button" class="btn btn-outline" onclick="requestNotificationPermission()">تفعيل الإشعارات</button>
     </div>
@@ -106,49 +110,47 @@
       <button type="button" class="tab-btn" onclick="switchTab('add', this)">➕ إضافة</button>
     </div>
 
+    <!-- تبويب الجلسات -->
     <div id="tab-sessions">
       <div class="card">
         <h2>الجلسات القادمة والمسجلة</h2>
-        <div class="row">
-          <div>
-            <label for="caseLawyerFilter">تصفية حسب المحامي</label>
-            <select id="caseLawyerFilter" onchange="renderCases()"><option value="">كل المحامين</option></select>
-          </div>
-          <div>
-            <label for="caseSearch">بحث سريع</label>
-            <input type="text" id="caseSearch" placeholder="رقم جلسة / موكل / محكمة" oninput="renderCases()" />
-          </div>
-        </div>
+        <label for="caseLawyerFilter">تصفية حسب المحامي المسند إليه</label>
+        <select id="caseLawyerFilter" onchange="renderCases()"><option value="">كل المحامين</option></select>
+        <label for="caseSearch">بحث سريع (رقم جلسة / موكل / محكمة)</label>
+        <input type="text" id="caseSearch" placeholder="ابحث هنا..." oninput="renderCases()" />
         <div id="casesList"></div>
       </div>
 
       <div class="card">
         <h2>التصدير والمشاركة والنسخ الاحتياطي</h2>
+        <p class="hint">«تصدير ملف للمشاركة (HTML)» يفتح في المتصفح وتطبيقات العرض العادية دون اشتراط البرنامج. و«نسخة JSON» للدمج والاستيراد داخل البرنامج.</p>
         <div class="backup-row">
-          <button type="button" class="btn btn-cap" onclick="exportReadableReportHTML()">📄 تقرير HTML</button>
-          <button type="button" class="btn btn-accent" onclick="exportJSON()">⬇️ تصدير JSON</button>
+          <button type="button" class="btn btn-teal" onclick="exportReadableReportHTML()">📄 تصدير ملف للمشاركة (HTML)</button>
+          <button type="button" class="btn btn-accent" onclick="exportJSON()">⬇️ تصدير نسخة احتياطية (JSON)</button>
           <label class="btn btn-outline" style="margin:0;">⬆️ استيراد ودمج JSON <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" /></label>
         </div>
       </div>
     </div>
 
+    <!-- تبويب الملاحظات -->
     <div id="tab-notes" class="hidden">
       <div class="card">
         <h2>ملاحظات وآخر مستجدات الدعوى</h2>
         <label for="noteCaseSelect">اختر القضية</label>
         <select id="noteCaseSelect" onchange="loadSelectedCaseNote()"></select>
         <label for="noteText">آخر المستجدات</label>
-        <textarea id="noteText"></textarea>
+        <textarea id="noteText" placeholder="اكتب قرار الجلسة أو الملاحظات الجديدة..."></textarea>
         <button type="button" class="btn btn-primary" onclick="saveCaseNote()">حفظ المستجدات وتحديث التذكير</button>
       </div>
     </div>
 
+    <!-- تبويب المحامون -->
     <div id="tab-lawyers" class="hidden">
       <div class="card">
         <h2>تسجيل المحامي الأساسي</h2>
         <div class="row">
-          <div><label for="principalLawyerName">الاسم</label><input type="text" id="principalLawyerName" /></div>
-          <div><label for="principalLawyerGrade">الدرجة</label><input type="text" id="principalLawyerGrade" /></div>
+          <div><label for="principalLawyerName">الاسم</label><input type="text" id="principalLawyerName" placeholder="مثال: عبدالعزيز حسني" /></div>
+          <div><label for="principalLawyerGrade">الدرجة</label><input type="text" id="principalLawyerGrade" placeholder="محامٍ بالنقض / استئناف" /></div>
         </div>
         <button type="button" class="btn btn-primary" onclick="savePrincipalLawyer()">حفظ المحامي الأساسي</button>
       </div>
@@ -163,80 +165,98 @@
       </div>
     </div>
 
+    <!-- تبويب المحاكم -->
     <div id="tab-courts" class="hidden">
       <div class="card">
-        <h2>دليل مواقع المحاكم المصرية</h2>
-        <div class="row-3">
-          <div><label for="courtSearch">بحث</label><input type="text" id="courtSearch" placeholder="اسم المحكمة أو المدينة" oninput="renderCourtsDirectory()" /></div>
-          <div><label for="govFilter">المحافظة</label><select id="govFilter" onchange="renderCourtsDirectory()"><option value="">الكل</option></select></div>
-          <div><label for="courtTypeFilter">النوع</label><select id="courtTypeFilter" onchange="renderCourtsDirectory()"><option value="">الكل</option></select></div>
-        </div>
-        <div id="courtsCountHint" class="hint"></div>
+        <h2>🗺️ دليل مواقع المحاكم على مستوى الجمهورية</h2>
+        <p class="hint">ابحث باسم المحكمة أو المحافظة وافتح الموقع مباشرة عبر خرائط Google.</p>
+        <label for="courtSearch">بحث باسم المحكمة</label>
+        <input type="text" id="courtSearch" placeholder="مثال: ههيا، أولاد صقر، السنبلاوين..." oninput="renderCourtsDirectory()" />
+        <label for="govFilter">تصفية حسب المحافظة</label>
+        <select id="govFilter" onchange="renderCourtsDirectory()"><option value="">كل المحافظات</option></select>
         <div id="courtsDirectoryList"></div>
       </div>
     </div>
 
+    <!-- تبويب الإضافة -->
     <div id="tab-add" class="hidden">
       <div class="card">
-        <h2 id="formTitle">إضافة جلسة جديدة</h2>
+        <h2 id="formTitle">إضافة قضية / جلسة جديدة</h2>
         <input type="hidden" id="editId" />
-        <div class="row">
-          <div><label for="sessionNumber">رقم الجلسة / الدعوى</label><input type="text" id="sessionNumber" required /></div>
-          <div><label for="sessionDate">تاريخ وموعد الجلسة</label><input type="datetime-local" id="sessionDate" required /></div>
-        </div>
-        <div class="row-3">
-          <div><label for="courtGov">المحافظة</label><select id="courtGov" onchange="populateCourtsDropdown()"></select></div>
-          <div><label for="courtTypeSelect">نوع المحكمة</label><select id="courtTypeSelect" onchange="populateCourtsDropdown()"><option value="">كل الأنواع</option></select></div>
-          <div><label for="courtName">المحكمة</label><select id="courtName"></select></div>
-        </div>
-        <div class="row">
-          <div><label for="assignedLawyerSelect">المحامي المسؤول</label><select id="assignedLawyerSelect"></select></div>
-          <div><label for="clientName">اسم الموكل</label><input type="text" id="clientName" /></div>
-        </div>
-        <div class="row">
-          <div>
-            <div class="party-header"><label for="plaintiffs" style="margin:0;">المدعون</label></div>
-            <div class="party-row"><input type="text" id="plaintiffs" /></div>
-          </div>
-          <div>
-            <div class="party-header"><label for="defendants" style="margin:0;">المدعى عليهم</label></div>
-            <div class="party-row"><input type="text" id="defendants" /></div>
-          </div>
-        </div>
-        <label for="latestUpdate">آخر المستجدات</label>
-        <textarea id="latestUpdate"></textarea>
 
-        <div class="reminder-box">
-          <label style="margin-bottom:4px;">⏰ اختيارات ومواقيت التذكير قبل الجلسة</label>
-          <div class="hint">يمكن اختيار أكثر من توقيت أو إدخال ساعات مخصصة مفصولة بفاصلة (مثال: 48, 6).</div>
-          <div class="reminder-grid" id="reminderPresets">
-            <label class="reminder-chip"><input type="checkbox" value="168" /> قبل 7 أيام</label>
-            <label class="reminder-chip"><input type="checkbox" value="72" /> قبل 3 أيام</label>
-            <label class="reminder-chip"><input type="checkbox" value="48" /> قبل 48 ساعة</label>
-            <label class="reminder-chip"><input type="checkbox" value="24" checked /> قبل 24 ساعة</label>
-            <label class="reminder-chip"><input type="checkbox" value="12" /> قبل 12 ساعة</label>
-            <label class="reminder-chip"><input type="checkbox" value="3" checked /> قبل 3 ساعات</label>
-            <label class="reminder-chip"><input type="checkbox" value="1" /> قبل ساعة واحدة</label>
-          </div>
-          <div style="margin-top:10px;">
-            <label for="customReminderHours">مواقيت مخصصة بالساعات (اختياري)</label>
-            <input type="text" id="customReminderHours" placeholder="مثال: 96, 6" style="margin-bottom:0;" />
-          </div>
+        <label for="sessionNumber">رقم الجلسة *</label>
+        <input type="text" id="sessionNumber" placeholder="مثال: 45 / 2027" required />
+
+        <label for="courtName">اسم المحكمة *</label>
+        <input type="text" id="courtName" list="courtsDatalist" placeholder="اختر أو اكتب اسم المحكمة" required />
+        <datalist id="courtsDatalist"></datalist>
+
+        <label for="assignedLawyerSelect">إسناد الجلسة إلى محامٍ *</label>
+        <select id="assignedLawyerSelect"><option value="">لا يوجد محامون مسجلون — أضف من تبويب المحامون</option></select>
+
+        <div class="party-header">
+          <label style="margin:0;">الموكل (أساسي)</label>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addPartyInput('clientsList', 'اكتب اسم موكل إضافي')">+ إضافة موكل آخر</button>
         </div>
+        <div id="clientsList" class="party-list">
+          <div class="party-row"><input type="text" class="client-input" placeholder="اكتب اسم الموكل الأساسي" /></div>
+        </div>
+
+        <div class="party-header">
+          <label style="margin:0;">المدعي (أساسي)</label>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addPartyInput('plaintiffsList', 'اكتب اسم مدّعٍ إضافي')">+ إضافة مدّعٍ آخر</button>
+        </div>
+        <div id="plaintiffsList" class="party-list">
+          <div class="party-row"><input type="text" class="plaintiff-input" placeholder="اكتب اسم المدعي الأساسي" /></div>
+        </div>
+
+        <div class="party-header">
+          <label style="margin:0;">المدعى عليه (أساسي)</label>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addPartyInput('defendantsList', 'اكتب اسم مدّعى عليه إضافي')">+ إضافة مدّعى عليه آخر</button>
+        </div>
+        <div id="defendantsList" class="party-list">
+          <div class="party-row"><input type="text" class="defendant-input" placeholder="اكتب اسم المدعى عليه الأساسي" /></div>
+        </div>
+
+        <label for="sessionDate">تاريخ ووقت الجلسة *</label>
+        <input type="datetime-local" id="sessionDate" required />
+
+        <label for="reminderPreset">تذكير قبل الجلسة بـ</label>
+        <select id="reminderPreset" onchange="syncReminderFromPreset()">
+          <option value="1">ساعة واحدة</option>
+          <option value="3" selected>3 ساعات</option>
+          <option value="12">12 ساعة</option>
+          <option value="24">24 ساعة (يوم)</option>
+          <option value="72">3 أيام</option>
+          <option value="168">7 أيام</option>
+          <option value="custom">مخصص (أكثر من توقيت)</option>
+        </select>
+        <div id="customReminderWrap" class="hidden" style="margin-bottom:10px;">
+          <input type="text" id="customReminderHours" placeholder="ساعات التذكير مفصولة بفاصلة، مثال: 24, 3, 1" />
+        </div>
+
+        <label for="latestUpdate">آخر مستجدات الجلسة</label>
+        <textarea id="latestUpdate" placeholder="اكتب أي ملاحظات أو قرارات..."></textarea>
 
         <div class="docs-box">
-          <label for="docCategory">مستندات الجلسة (PDF أو صور)</label>
-          <div class="row">
-            <div><select id="docCategory"><option value="صحيفة دعوى">صحيفة دعوى</option><option value="مذكرة دفاع">مذكرة دفاع</option><option value="حكم / قرار">حكم / قرار</option><option value="توكيل">توكيل</option><option value="مستند عام">مستند عام</option></select></div>
+          <label for="docCategory">مرفقات القضية (PDF أو صور — تخزين محلي)</label>
+          <select id="docCategory">
+            <option value="توكيل">توكيل</option>
+            <option value="محضر القضية">محضر القضية</option>
+            <option value="الحكم">الحكم</option>
+            <option value="مذكرة دفاع">مذكرة دفاع</option>
+            <option value="إعلان">إعلان</option>
+            <option value="مستند آخر">مستند آخر</option>
+          </select>
+          <div class="row" style="align-items:center;">
             <div><input type="file" id="docFilesInput" accept="application/pdf,image/*" multiple onchange="stageFormDocs(event)" /></div>
+            <div style="text-align:left;"><button type="button" class="btn btn-dark" onclick="captureCameraDoc('form')">📷 تصوير بالكاميرا</button></div>
           </div>
-          <div class="actions">
-            <button type="button" class="btn btn-cap" onclick="captureCameraDoc('form')">📷 تصوير مستند بالكاميرا</button>
-          </div>
+          <input type="file" id="cameraInputForm" accept="image/*" capture="environment" class="hidden" onchange="stageFormDocs(event)" />
           <div id="pendingDocsList"></div>
         </div>
 
-        <button type="button" class="btn btn-primary" onclick="saveCase()">حفظ الجلسة وجدولة التذكيرات</button>
+        <button type="button" class="btn btn-primary" onclick="saveCase()">حفظ القضية وجدولة الإشعار</button>
       </div>
     </div>
   </div>
@@ -249,12 +269,22 @@
         <button type="button" class="btn btn-outline" onclick="closeDocsModal()">إغلاق</button>
       </div>
       <div class="row">
-        <div><select id="modalDocCategory"><option value="صحيفة دعوى">صحيفة دعوى</option><option value="مذكرة دفاع">مذكرة دفاع</option><option value="حكم / قرار">حكم / قرار</option><option value="توكيل">توكيل</option><option value="مستند عام">مستند عام</option></select></div>
+        <div>
+          <select id="modalDocCategory">
+            <option value="توكيل">توكيل</option>
+            <option value="محضر القضية">محضر القضية</option>
+            <option value="الحكم">الحكم</option>
+            <option value="مذكرة دفاع">مذكرة دفاع</option>
+            <option value="إعلان">إعلان</option>
+            <option value="مستند آخر">مستند آخر</option>
+          </select>
+        </div>
         <div><input type="file" accept="application/pdf,image/*" multiple onchange="uploadDocsToModalCase(event)" /></div>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-cap" onclick="captureCameraDoc('modal')">📷 تصوير مستند جديد</button>
+        <button type="button" class="btn btn-dark" onclick="captureCameraDoc('modal')">📷 تصوير مستند جديد</button>
       </div>
+      <input type="file" id="cameraInputModal" accept="image/*" capture="environment" class="hidden" onchange="uploadDocsToModalCase(event)" />
       <div id="modalDocsList" style="margin-top:10px;"></div>
       <div id="docPreviewArea" class="preview-box hidden" style="margin-top:12px;"></div>
     </div>
@@ -267,27 +297,22 @@
         <h3 id="shareCaseModalTitle">📤 مشاركة الجلسة</h3>
         <button type="button" class="btn btn-outline" onclick="closeShareCaseModal()">إغلاق</button>
       </div>
-
       <button type="button" class="choice-btn" onclick="shareSelectedCaseDataOnly()">
         <strong>1. مشاركة بيانات الجلسة</strong>
         <span>نص منسق لواتساب أو البريد أو التطبيقات الأخرى</span>
       </button>
-
       <button type="button" class="choice-btn" onclick="shareSelectedCaseWithPdfAttachments()">
         <strong>2. مشاركة بيانات الجلسة + الملفات المرفقة بصيغة PDF</strong>
         <span>تقرير الجلسة بصيغة PDF مرفقاً بملفات PDF المحفوظة للجلسة</span>
       </button>
-
       <button type="button" class="choice-btn" onclick="exportSelectedCaseReportHTML()">
         <strong>3. ملف بيانات الجلسة بصيغة HTML</strong>
         <span>يفتح في المتصفح دون اشتراط البرنامج</span>
       </button>
-
       <button type="button" class="choice-btn" onclick="shareSelectedCaseDocsOnly()">
         <strong>4. المستندات المرفوعة فقط (PDF / صور)</strong>
         <span>مشاركة الملفات بصيغها الأصلية</span>
       </button>
-
       <div id="shareIndividualDocsList"></div>
     </div>
   </div>
@@ -299,7 +324,7 @@
     const NOTIFIED_KEY = "court_notified_v1";
     const DOCS_DB_NAME = "court_sessions_docs_db";
     const DOCS_STORE = "documents";
-    const DEFAULT_REMINDER_HOURS = [24, 3];
+    const DEFAULT_REMINDER_HOURS = [3];
 
     const EGYPT_COURTS = [
       // محاكم عليا
@@ -444,37 +469,111 @@
 
     function formatReminderOffsetLabel(hours) {
       const h = Number(hours);
-      if (h === 168) return "قبل 7 أيام";
-      if (h === 72) return "قبل 3 أيام";
-      if (h === 48) return "قبل 48 ساعة";
-      if (h === 24) return "قبل 24 ساعة";
-      if (h === 12) return "قبل 12 ساعة";
-      if (h === 3) return "قبل 3 ساعات";
-      if (h === 1) return "قبل ساعة واحدة";
-      return `قبل ${h} ساعة`;
+      if (h === 168) return "7 أيام";
+      if (h === 72) return "3 أيام";
+      if (h === 24) return "24 ساعة";
+      if (h === 12) return "12 ساعة";
+      if (h === 3) return "3 ساعات";
+      if (h === 1) return "ساعة واحدة";
+      return `${h} ساعة`;
     }
 
-    function getSelectedReminderHoursFromForm() {
-      const checked = Array.from(document.querySelectorAll("#reminderPresets input[type='checkbox']:checked"))
-        .map(el => Number(el.value))
-        .filter(n => Number.isFinite(n) && n > 0);
-      const customRaw = (document.getElementById("customReminderHours")?.value || "").trim();
-      const custom = customRaw
-        ? customRaw.split(/[,،\s]+/).map(x => Number(x.trim())).filter(n => Number.isFinite(n) && n > 0)
-        : [];
-      const merged = [...new Set([...checked, ...custom])].sort((a, b) => b - a);
-      return merged.length ? merged : [...DEFAULT_REMINDER_HOURS];
+    function syncReminderFromPreset() {
+      const preset = document.getElementById("reminderPreset").value;
+      document.getElementById("customReminderWrap").classList.toggle("hidden", preset !== "custom");
+    }
+
+    function getReminderHoursFromForm() {
+      const preset = document.getElementById("reminderPreset").value;
+      if (preset === "custom") {
+        const raw = (document.getElementById("customReminderHours").value || "").trim();
+        const vals = raw.split(/[,،\s]+/).map(x => Number(x.trim())).filter(n => Number.isFinite(n) && n > 0);
+        return vals.length ? [...new Set(vals)].sort((a, b) => b - a) : [...DEFAULT_REMINDER_HOURS];
+      }
+      return [Number(preset) || 3];
     }
 
     function setReminderFormValues(hoursList) {
       const hours = Array.isArray(hoursList) && hoursList.length ? hoursList.map(Number) : [...DEFAULT_REMINDER_HOURS];
-      const presetVals = Array.from(document.querySelectorAll("#reminderPresets input[type='checkbox']")).map(el => Number(el.value));
-      document.querySelectorAll("#reminderPresets input[type='checkbox']").forEach(el => {
-        el.checked = hours.includes(Number(el.value));
-      });
-      const customVals = hours.filter(h => !presetVals.includes(h));
+      const select = document.getElementById("reminderPreset");
+      const wrap = document.getElementById("customReminderWrap");
       const customInput = document.getElementById("customReminderHours");
-      if (customInput) customInput.value = customVals.join(", ");
+      const presetVals = ["1", "3", "12", "24", "72", "168"];
+      if (hours.length === 1 && presetVals.includes(String(hours[0]))) {
+        select.value = String(hours[0]);
+        wrap.classList.add("hidden");
+        customInput.value = "";
+      } else {
+        select.value = "custom";
+        wrap.classList.remove("hidden");
+        customInput.value = hours.join(", ");
+      }
+    }
+
+    function addPartyInput(containerId, placeholder) {
+      const wrap = document.getElementById(containerId);
+      const row = document.createElement("div");
+      row.className = "party-row";
+      const cls = containerId === "clientsList" ? "client-input" : containerId === "plaintiffsList" ? "plaintiff-input" : "defendant-input";
+      row.innerHTML = `<input type="text" class="${cls}" placeholder="${escapeHtml(placeholder)}" /><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">×</button>`;
+      wrap.appendChild(row);
+    }
+
+    function setPartyInputs(containerId, cls, placeholder, values) {
+      const wrap = document.getElementById(containerId);
+      const list = Array.isArray(values) && values.length ? values : [""];
+      wrap.innerHTML = list.map((v, idx) => `
+        <div class="party-row">
+          <input type="text" class="${cls}" value="${escapeHtml(v)}" placeholder="${escapeHtml(placeholder)}" />
+          ${idx > 0 ? '<button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">×</button>' : ""}
+        </div>
+      `).join("");
+    }
+
+    function collectPartyInputs(cls) {
+      return Array.from(document.querySelectorAll("." + cls)).map(i => i.value.trim()).filter(Boolean);
+    }
+
+    function openCourtMaps(courtName) {
+      const q = encodeURIComponent(`${courtName} مصر`);
+      window.open(`https://www.google.com/maps/search/?api=1&query=${q}`, "_blank", "noopener");
+    }
+
+    function selectCourtForCase(courtName) {
+      switchTab("add", document.querySelectorAll(".tab-btn")[4]);
+      const input = document.getElementById("courtName");
+      input.value = courtName;
+      input.focus();
+    }
+
+    function populateCourtsDirectory() {
+      const govs = [...new Set(EGYPT_COURTS.map(c => c.gov))];
+      const govFilter = document.getElementById("govFilter");
+      const curGov = govFilter.value;
+      govFilter.innerHTML = '<option value="">كل المحافظات</option>' + govs.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+      if (curGov && govs.includes(curGov)) govFilter.value = curGov;
+
+      const dl = document.getElementById("courtsDatalist");
+      dl.innerHTML = EGYPT_COURTS.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.gov)} - ${escapeHtml(c.type)}</option>`).join("");
+      renderCourtsDirectory();
+    }
+
+    function renderCourtsDirectory() {
+      const q = (document.getElementById("courtSearch").value || "").trim().toLowerCase();
+      const g = document.getElementById("govFilter").value;
+      const list = EGYPT_COURTS.filter(c => (!g || c.gov === g) && (!q || c.name.toLowerCase().includes(q) || c.gov.toLowerCase().includes(q) || c.type.toLowerCase().includes(q)));
+      document.getElementById("courtsDirectoryList").innerHTML = list.length ? list.map(c => `
+        <div class="court-card">
+          <div class="court-head">
+            <span class="court-title">🏛️ ${escapeHtml(c.name)}</span>
+            <span class="badge">${escapeHtml(c.gov)} • ${escapeHtml(c.type)}</span>
+          </div>
+          <div class="court-actions">
+            <button type="button" class="btn btn-teal btn-sm" onclick="openCourtMaps('${escapeHtml(c.name.replace(/'/g, "\\'"))}')">🗺️ فتح على خرائط Google</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="selectCourtForCase('${escapeHtml(c.name.replace(/'/g, "\\'"))}')">اختيار للجلسة</button>
+          </div>
+        </div>
+      `).join("") : '<p class="empty">لا توجد محاكم مطابقة للبحث.</p>';
     }
 
     async function captureCameraDoc(target) {
@@ -491,10 +590,10 @@
           const photo = await capCam.getPhoto({ quality: 85, resultType: "uri", source: "CAMERA", saveToGallery: false });
           if (photo?.webPath || photo?.base64String) {
             const blob = await (await fetch(photo.webPath || `data:image/jpeg;base64,${photo.base64String}`)).blob();
-            const cat = (target === "modal" ? document.getElementById("modalDocCategory")?.value : document.getElementById("docCategory")?.value) || "مستند عام";
+            const cat = (target === "modal" ? document.getElementById("modalDocCategory")?.value : document.getElementById("docCategory")?.value) || "مستند آخر";
             if (target === "modal" && activeModalCaseId) {
               await saveDocRecord({ id: `doc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, caseId: activeModalCaseId, category: cat, name: `camera_${Date.now()}.jpg`, mimeType: blob.type || "image/jpeg", size: blob.size, blob, createdAt: Date.now() });
-              await renderModalDocsList(); await refreshDocsCounts();
+              await renderModalDocsList(); await refreshDocsCounts(); renderCases();
             } else {
               pendingFormDocs.push({ tempId: `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, category: cat, name: `camera_${Date.now()}.jpg`, mimeType: blob.type || "image/jpeg", size: blob.size, blob });
               renderPendingDocs();
@@ -507,13 +606,13 @@
     }
 
     function stageFormDocs(e) {
-      const cat = document.getElementById("docCategory")?.value || "مستند عام";
+      const cat = document.getElementById("docCategory")?.value || "مستند آخر";
       Array.from(e.target.files || []).forEach(f => pendingFormDocs.push({ tempId: `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, category: cat, name: f.name, mimeType: f.type || "application/octet-stream", size: f.size, blob: f }));
       e.target.value = "";
       renderPendingDocs();
     }
     const removePendingDoc = id => { pendingFormDocs = pendingFormDocs.filter(x => x.tempId !== id); renderPendingDocs(); };
-    const renderPendingDocs = () => { const el = document.getElementById("pendingDocsList"); if (el) el.innerHTML = pendingFormDocs.map(d => `<span class="pending-chip">${escapeHtml(d.name)} (${formatFileSize(d.size)}) <button type="button" onclick="removePendingDoc('${d.tempId}')">×</button></span>`).join(""); };
+    const renderPendingDocs = () => { const el = document.getElementById("pendingDocsList"); if (el) el.innerHTML = pendingFormDocs.map(d => `<span class="pending-chip">[${escapeHtml(d.category)}] ${escapeHtml(d.name)} (${formatFileSize(d.size)}) <button type="button" onclick="removePendingDoc('${d.tempId}')">×</button></span>`).join(""); };
 
     async function openDocsModal(cid) {
       const c = cases.find(x => x.id === cid); if (!c) return;
@@ -527,16 +626,16 @@
 
     async function uploadDocsToModalCase(e) {
       if (!activeModalCaseId) return;
-      const cat = document.getElementById("modalDocCategory")?.value || "مستند عام";
+      const cat = document.getElementById("modalDocCategory")?.value || "مستند آخر";
       for (const f of Array.from(e.target.files || [])) {
         await saveDocRecord({ id: `doc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, caseId: activeModalCaseId, category: cat, name: f.name, mimeType: f.type || "application/octet-stream", size: f.size, blob: f, createdAt: Date.now() });
       }
-      e.target.value = ""; await renderModalDocsList(); await refreshDocsCounts();
+      e.target.value = ""; await renderModalDocsList(); await refreshDocsCounts(); renderCases();
     }
 
     async function renderModalDocsList() {
       const docs = await getDocsByCaseId(activeModalCaseId).catch(() => []);
-      document.getElementById("modalDocsList").innerHTML = docs.length ? docs.map(d => `<div class="doc-item"><div><strong>${escapeHtml(d.name)}</strong> <span class="badge badge-doc">${escapeHtml(d.category)}</span></div><div class="hint">${formatFileSize(d.size)}</div><div class="actions"><button type="button" class="btn btn-outline" onclick="previewDoc('${d.id}')">معاينة</button><button type="button" class="btn btn-share" onclick="shareSingleCaseDoc('${d.id}')">مشاركة</button><button type="button" class="btn btn-danger" onclick="deleteModalDoc('${d.id}')">حذف</button></div></div>`).join("") : '<p class="empty">لا توجد مستندات مرفقة بهذه الجلسة.</p>';
+      document.getElementById("modalDocsList").innerHTML = docs.length ? docs.map(d => `<div class="doc-item"><div><strong>${escapeHtml(d.name)}</strong> <span class="badge badge-doc">${escapeHtml(d.category)}</span></div><div class="hint">${formatFileSize(d.size)}</div><div class="actions"><button type="button" class="btn btn-outline btn-sm" onclick="previewDoc('${d.id}')">معاينة</button><button type="button" class="btn btn-share btn-sm" onclick="shareSingleCaseDoc('${d.id}')">مشاركة</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteModalDoc('${d.id}')">حذف</button></div></div>`).join("") : '<p class="empty">لا توجد مستندات مرفقة بهذه الجلسة.</p>';
     }
 
     async function previewDoc(did) {
@@ -569,18 +668,17 @@
 
     function buildCaseSummaryText(c) {
       const l = getLawyerById(c.assignedLawyerId);
-      const reminders = (Array.isArray(c.reminderOffsetsHours) && c.reminderOffsetsHours.length ? c.reminderOffsetsHours : DEFAULT_REMINDER_HOURS)
-        .map(formatReminderOffsetLabel).join("، ");
+      const reminders = (Array.isArray(c.reminderOffsetsHours) && c.reminderOffsetsHours.length ? c.reminderOffsetsHours : DEFAULT_REMINDER_HOURS).map(formatReminderOffsetLabel).join("، ");
       return [
-        `📌 جلسة رقم ${c.sessionNumber}`,
+        `📌 جلسة رقم: ${c.sessionNumber}`,
         `🏛️ المحكمة: ${c.courtName}`,
-        `🗓️ الموعد: ${formatDateTime(c.sessionDate)}`,
-        `⏰ التذكيرات: ${reminders}`,
+        `🗓️ موعد الجلسة: ${formatDateTime(c.sessionDate)}`,
+        `⏰ التذكير قبل الجلسة: ${reminders}`,
         `👨‍⚖️ المحامي: ${l ? `${l.name} (${l.grade || l.role})` : "غير محدد"}`,
-        `👤 الموكل: ${c.clientName || "-"}`,
-        `المدعون: ${c.plaintiffs || "-"}`,
-        `المدعى عليهم: ${c.defendants || "-"}`,
-        `📝 المستجدات: ${c.latestUpdate || "لا يوجد"}`,
+        `👤 الموكل: ${(c.clients || []).join("، ") || c.clientName || "-"}`,
+        `المدعون: ${(c.plaintiffsList || []).join("، ") || c.plaintiffs || "-"}`,
+        `المدعى عليهم: ${(c.defendantsList || []).join("، ") || c.defendants || "-"}`,
+        `📝 آخر المستجدات: ${c.latestUpdate || "لا يوجد"}`,
         `إعداد: ${WATERMARK_NAME}`
       ].join("\n");
     }
@@ -588,41 +686,28 @@
     const buildCaseReportHtmlBlob = c => new Blob([`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>جلسة ${escapeHtml(c.sessionNumber)}</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:24px;line-height:1.8}</style></head><body><h2>تقرير جلسة رقم ${escapeHtml(c.sessionNumber)}</h2><pre style="white-space:pre-wrap;font-family:inherit;">${escapeHtml(buildCaseSummaryText(c))}</pre></body></html>`], { type: "text/html;charset=utf-8" });
 
     function escapePdfText(text) {
-      return String(text || "")
-        .replace(/[^\x20-\x7E]/g, "?")
-        .replace(/\\/g, "\\\\")
-        .replace(/\(/g, "\\(")
-        .replace(/\)/g, "\\)");
+      return String(text || "").replace(/[^\x20-\x7E]/g, "?").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
     }
 
     function buildCasePdfBlob(c) {
       const lawyer = getLawyerById(c.assignedLawyerId);
-      const reminders = (Array.isArray(c.reminderOffsetsHours) && c.reminderOffsetsHours.length ? c.reminderOffsetsHours : DEFAULT_REMINDER_HOURS)
-        .map(h => `${h}h`).join(", ");
       const lines = [
         "COURT SESSION REPORT",
         `Session No: ${c.sessionNumber || "-"}`,
         `Court: ${c.courtName || "-"}`,
         `Date/Time: ${formatDateTime(c.sessionDate)}`,
-        `Reminders: ${reminders}`,
         `Lawyer: ${lawyer ? lawyer.name : "-"}`,
-        `Client: ${c.clientName || "-"}`,
-        `Plaintiffs: ${c.plaintiffs || "-"}`,
-        `Defendants: ${c.defendants || "-"}`,
+        `Client: ${(c.clients || []).join(", ") || c.clientName || "-"}`,
+        `Plaintiffs: ${(c.plaintiffsList || []).join(", ") || c.plaintiffs || "-"}`,
+        `Defendants: ${(c.defendantsList || []).join(", ") || c.defendants || "-"}`,
         `Latest Update: ${c.latestUpdate || "None"}`,
         `Prepared by: ${WATERMARK_NAME}`
       ];
-
       let stream = "BT\n/F1 12 Tf\n48 760 Td\n18 TL\n";
-      lines.forEach((line, idx) => {
-        if (idx > 0) stream += "T*\n";
-        stream += `(${escapePdfText(line)}) Tj\n`;
-      });
+      lines.forEach((line, idx) => { if (idx > 0) stream += "T*\n"; stream += `(${escapePdfText(line)}) Tj\n`; });
       stream += "ET";
-
       const encoder = new TextEncoder();
       const streamBytes = encoder.encode(stream);
-
       const objects = [
         "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
         "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
@@ -630,21 +715,13 @@
         "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
         `5 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n${stream}\nendstream\nendobj\n`
       ];
-
       let pdf = "%PDF-1.4\n";
       const offsets = [0];
-      for (const obj of objects) {
-        offsets.push(encoder.encode(pdf).length);
-        pdf += obj;
-      }
-
+      for (const obj of objects) { offsets.push(encoder.encode(pdf).length); pdf += obj; }
       const xrefStart = encoder.encode(pdf).length;
       pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-      for (let i = 1; i < offsets.length; i++) {
-        pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
-      }
+      for (let i = 1; i < offsets.length; i++) pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
       pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
-
       return new Blob([pdf], { type: "application/pdf" });
     }
 
@@ -664,48 +741,28 @@
         reader.onerror = reject;
         reader.readAsDataURL(blob);
       });
-      const saved = await plugins.Filesystem.writeFile({
-        path: safe,
-        data: base64,
-        directory: plugins.Filesystem.Directory?.Cache || "CACHE"
-      });
+      const saved = await plugins.Filesystem.writeFile({ path: safe, data: base64, directory: plugins.Filesystem.Directory?.Cache || "CACHE" });
       return saved?.uri || null;
     }
 
     async function openShareCaseModal(cid) {
-      const c = cases.find(x => x.id === cid);
-      if (!c) return;
+      const c = cases.find(x => x.id === cid); if (!c) return;
       activeShareCaseId = cid;
-
-      const titleEl = document.getElementById("shareCaseModalTitle");
-      if (titleEl) titleEl.textContent = `📤 مشاركة الجلسة رقم ${c.sessionNumber || ""}`.trim();
-
+      document.getElementById("shareCaseModalTitle").textContent = `📤 مشاركة الجلسة رقم ${c.sessionNumber || ""}`.trim();
       const docs = await getDocsByCaseId(cid).catch(() => []);
       const pdfDocs = docs.filter(isPdfDocument);
       const listEl = document.getElementById("shareIndividualDocsList");
-
       if (listEl) {
-        if (!docs.length) {
-          listEl.innerHTML = `<p class="hint" style="margin-top:10px;">لا توجد مستندات مرفقة بهذه الجلسة.</p>`;
-        } else {
-          const rows = docs.map((d, idx) => {
-            const safeName = escapeHtml(d.name || `مستند_${idx + 1}`);
-            const badge = isPdfDocument(d) ? "PDF" : "مرفق";
-            return `<div class="case-item" style="margin-top:8px;"><div><strong>${safeName}</strong> <span class="badge">${badge}</span></div><button type="button" class="btn btn-outline" onclick="shareSingleCaseDoc('${escapeHtml(d.id)}')">مشاركة</button></div>`;
-          }).join("");
+        if (!docs.length) listEl.innerHTML = `<p class="hint" style="margin-top:10px;">لا توجد مستندات مرفقة بهذه الجلسة.</p>`;
+        else {
+          const rows = docs.map((d, idx) => `<div class="case-item" style="margin-top:8px;"><div><strong>${escapeHtml(d.name || `مستند_${idx + 1}`)}</strong> <span class="badge">${isPdfDocument(d) ? "PDF" : "مرفق"}</span></div><button type="button" class="btn btn-outline btn-sm" onclick="shareSingleCaseDoc('${escapeHtml(d.id)}')">مشاركة</button></div>`).join("");
           listEl.innerHTML = `<div style="margin-top:12px;"><div class="hint">ملفات PDF المرفقة الجاهزة للدمج: ${pdfDocs.length}</div>${rows}</div>`;
         }
       }
-
-      const modal = document.getElementById("shareCaseModal");
-      if (modal) modal.classList.remove("hidden");
+      document.getElementById("shareCaseModal").classList.remove("hidden");
     }
 
-    function closeShareCaseModal() {
-      activeShareCaseId = null;
-      const modal = document.getElementById("shareCaseModal");
-      if (modal) modal.classList.add("hidden");
-    }
+    function closeShareCaseModal() { activeShareCaseId = null; document.getElementById("shareCaseModal").classList.add("hidden"); }
 
     async function shareSelectedCaseDataOnly() {
       const c = cases.find(x => x.id === activeShareCaseId); if (!c) return;
@@ -716,38 +773,27 @@
     }
 
     async function shareSelectedCaseWithPdfAttachments() {
-      const c = cases.find(x => x.id === activeShareCaseId);
-      if (!c) return;
+      const c = cases.find(x => x.id === activeShareCaseId); if (!c) return;
       const summaryText = buildCaseSummaryText(c);
       const reportPdfBlob = buildCasePdfBlob(c);
       const reportPdfName = `session-${sanitizeFileName(c.sessionNumber, "pdf")}-report.pdf`;
       const allDocs = await getDocsByCaseId(c.id).catch(() => []);
       const pdfDocs = allDocs.filter(isPdfDocument);
       const filesToShare = [{ blob: reportPdfBlob, name: reportPdfName }];
-
       pdfDocs.forEach((doc, idx) => {
         if (doc?.blob) {
           const baseName = sanitizeFileName(doc.name || `attachment-${idx + 1}.pdf`, "pdf");
-          const finalName = baseName.toLowerCase().endsWith(".pdf") ? baseName : `${baseName}.pdf`;
-          filesToShare.push({ blob: doc.blob, name: finalName });
+          filesToShare.push({ blob: doc.blob, name: baseName.toLowerCase().endsWith(".pdf") ? baseName : `${baseName}.pdf` });
         }
       });
-
       const plugins = window.Capacitor?.Plugins;
       if (plugins?.Share?.share && plugins?.Filesystem?.writeFile) {
         try {
           const uris = [];
-          for (const item of filesToShare) {
-            const uri = await writeBlobToCapCache(item.blob, item.name);
-            if (uri) uris.push(uri);
-          }
-          if (uris.length) {
-            await plugins.Share.share({ title: `بيانات جلسة ${c.sessionNumber} (PDF)`, text: summaryText, files: uris, dialogTitle: "مشاركة بيانات الجلسة وملفات PDF" });
-            return;
-          }
+          for (const item of filesToShare) { const uri = await writeBlobToCapCache(item.blob, item.name); if (uri) uris.push(uri); }
+          if (uris.length) { await plugins.Share.share({ title: `بيانات جلسة ${c.sessionNumber} (PDF)`, text: summaryText, files: uris, dialogTitle: "مشاركة بيانات الجلسة وملفات PDF" }); return; }
         } catch {}
       }
-
       const webFiles = filesToShare.map(item => new File([item.blob], item.name, { type: "application/pdf" }));
       if (navigator.canShare?.({ files: webFiles }) && navigator.share) { await navigator.share({ title: `بيانات جلسة ${c.sessionNumber} (PDF)`, text: summaryText, files: webFiles }); return; }
       for (const item of filesToShare) await shareFileOrBlob(item.blob, item.name, item.name, summaryText);
@@ -763,7 +809,7 @@
       for (const d of docs) await shareFileOrBlob(d.blob, d.name, d.name);
     }
 
-    async function deleteModalDoc(did) { await deleteDocRecord(did); await renderModalDocsList(); await refreshDocsCounts(); }
+    async function deleteModalDoc(did) { await deleteDocRecord(did); await renderModalDocsList(); await refreshDocsCounts(); renderCases(); }
 
     function switchTab(t, btn) {
       ["sessions", "notes", "lawyers", "courts", "add"].forEach(x => document.getElementById("tab-" + x).classList.add("hidden"));
@@ -772,78 +818,52 @@
       if (btn) btn.classList.add("active");
       if (t === "notes") populateNotesSelect();
       if (t === "lawyers") renderLawyersTab();
-      if (t === "courts") renderCourtsDirectory();
+      if (t === "courts") populateCourtsDirectory();
       if (t === "add") populateLawyerSelects();
     }
 
     function renderLawyersTab() {
       document.getElementById("principalLawyerName").value = lawyersData.principal?.name || "";
       document.getElementById("principalLawyerGrade").value = lawyersData.principal?.grade || "";
-      document.getElementById("staffLawyersList").innerHTML = (lawyersData.staff || []).map(s => `<div class="lawyer-item"><strong>${escapeHtml(s.name)}</strong> — ${escapeHtml(s.grade || "محامٍ")} <button type="button" class="btn btn-danger" onclick="removeStaffLawyer('${s.id}')">حذف</button></div>`).join("") || '<p class="empty">لا يوجد محامون موظفون.</p>';
+      document.getElementById("staffLawyersList").innerHTML = (lawyersData.staff || []).map(s => `<div class="lawyer-item"><strong>${escapeHtml(s.name)}</strong> — ${escapeHtml(s.grade || "محامٍ")} <button type="button" class="btn btn-danger btn-sm" onclick="removeStaffLawyer('${s.id}')">حذف</button></div>`).join("") || '<p class="empty">لا يوجد محامون موظفون.</p>';
     }
     function savePrincipalLawyer() { lawyersData.principal = { id: "principal_1", name: document.getElementById("principalLawyerName").value.trim(), grade: document.getElementById("principalLawyerGrade").value.trim() }; persist(); populateLawyerSelects(); renderCases(); alert("تم حفظ المحامي الأساسي."); }
     function addStaffLawyer() { const name = document.getElementById("staffLawyerName").value.trim(); if (!name) return; lawyersData.staff.push({ id: `staff_${Date.now()}`, name, grade: document.getElementById("staffLawyerGrade").value.trim() }); document.getElementById("staffLawyerName").value = ""; document.getElementById("staffLawyerGrade").value = ""; persist(); renderLawyersTab(); populateLawyerSelects(); }
     function removeStaffLawyer(id) { lawyersData.staff = lawyersData.staff.filter(s => s.id !== id); persist(); renderLawyersTab(); populateLawyerSelects(); }
 
     function populateLawyerSelects() {
-      const all = getAllLawyers(), opts = '<option value="">غير محدد</option>' + all.map(l => `<option value="${l.id}">${escapeHtml(l.name)} (${escapeHtml(l.role)})</option>`).join("");
-      const f = document.getElementById("caseLawyerFilter"), s = document.getElementById("assignedLawyerSelect"), fv = f.value;
-      f.innerHTML = '<option value="">كل المحامين</option>' + all.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join(""); f.value = fv; s.innerHTML = opts;
-    }
-
-    function populateGovsAndCourts() {
-      const govs = [...new Set(EGYPT_COURTS.map(c => c.gov))];
-      const types = [...new Set(EGYPT_COURTS.map(c => c.type))];
-      const govSelect = document.getElementById("courtGov");
-      const currentGov = govSelect.value;
-      govSelect.innerHTML = govs.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
-      if (currentGov && govs.includes(currentGov)) govSelect.value = currentGov;
-      else if (govs.includes("الشرقية")) govSelect.value = "الشرقية";
-
-      document.getElementById("govFilter").innerHTML = '<option value="">الكل</option>' + govs.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
-      document.getElementById("courtTypeFilter").innerHTML = '<option value="">الكل</option>' + types.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
-      document.getElementById("courtTypeSelect").innerHTML = '<option value="">كل الأنواع</option>' + types.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
-      populateCourtsDropdown();
-    }
-
-    function populateCourtsDropdown() {
-      const g = document.getElementById("courtGov").value;
-      const t = document.getElementById("courtTypeSelect").value;
-      const filtered = EGYPT_COURTS.filter(c => (!g || c.gov === g) && (!t || c.type === t));
-      const list = filtered.length ? filtered : EGYPT_COURTS.filter(c => c.gov === g);
-      document.getElementById("courtName").innerHTML = list.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${escapeHtml(c.type)})</option>`).join("");
-    }
-
-    function renderCourtsDirectory() {
-      const q = (document.getElementById("courtSearch").value || "").trim().toLowerCase();
-      const g = document.getElementById("govFilter").value;
-      const t = document.getElementById("courtTypeFilter").value;
-      const list = EGYPT_COURTS.filter(c =>
-        (!g || c.gov === g) &&
-        (!t || c.type === t) &&
-        (!q || c.name.toLowerCase().includes(q) || c.gov.toLowerCase().includes(q) || c.type.toLowerCase().includes(q))
-      );
-      document.getElementById("courtsCountHint").textContent = `عدد المحاكم المطابقة: ${list.length} من أصل ${EGYPT_COURTS.length}`;
-      document.getElementById("courtsDirectoryList").innerHTML = list.map(c =>
-        `<div class="case-item"><strong>${escapeHtml(c.name)}</strong> <span class="badge">${escapeHtml(c.gov)}</span> <span class="badge badge-doc">${escapeHtml(c.type)}</span></div>`
-      ).join("") || '<p class="empty">لا توجد نتائج مطابقة.</p>';
+      const all = getAllLawyers();
+      const f = document.getElementById("caseLawyerFilter"), s = document.getElementById("assignedLawyerSelect"), fv = f.value, sv = s.value;
+      f.innerHTML = '<option value="">كل المحامين</option>' + all.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join("");
+      f.value = fv;
+      s.innerHTML = all.length
+        ? all.map(l => `<option value="${l.id}">${escapeHtml(l.name)} (${escapeHtml(l.role)})</option>`).join("")
+        : '<option value="">لا يوجد محامون مسجلون — أضف من تبويب المحامون</option>';
+      if (sv) s.value = sv;
     }
 
     async function saveCase() {
-      const sn = document.getElementById("sessionNumber").value.trim(), sd = document.getElementById("sessionDate").value;
-      if (!sn || !sd) return alert("يرجى إدخال رقم الجلسة والموعد.");
+      const sn = document.getElementById("sessionNumber").value.trim();
+      const courtName = document.getElementById("courtName").value.trim();
+      const sd = document.getElementById("sessionDate").value;
+      if (!sn || !courtName || !sd) return alert("يرجى إدخال رقم الجلسة واسم المحكمة وتاريخ ووقت الجلسة.");
       const editId = document.getElementById("editId").value;
-      const reminderOffsetsHours = getSelectedReminderHoursFromForm();
+      const clients = collectPartyInputs("client-input");
+      const plaintiffsList = collectPartyInputs("plaintiff-input");
+      const defendantsList = collectPartyInputs("defendant-input");
+      const reminderOffsetsHours = getReminderHoursFromForm();
       const obj = {
         id: editId || `case_${Date.now()}`,
         sessionNumber: sn,
-        sessionDate: sd,
-        courtGov: document.getElementById("courtGov").value,
-        courtName: document.getElementById("courtName").value,
+        courtName,
         assignedLawyerId: document.getElementById("assignedLawyerSelect").value,
-        clientName: document.getElementById("clientName").value.trim(),
-        plaintiffs: document.getElementById("plaintiffs").value.trim(),
-        defendants: document.getElementById("defendants").value.trim(),
+        clients,
+        clientName: clients[0] || "",
+        plaintiffsList,
+        plaintiffs: plaintiffsList.join("، "),
+        defendantsList,
+        defendants: defendantsList.join("، "),
+        sessionDate: sd,
         latestUpdate: document.getElementById("latestUpdate").value.trim(),
         reminderOffsetsHours
       };
@@ -858,36 +878,70 @@
       document.getElementById("formTitle").textContent = "تعديل بيانات الجلسة";
       document.getElementById("editId").value = c.id;
       document.getElementById("sessionNumber").value = c.sessionNumber;
-      document.getElementById("sessionDate").value = c.sessionDate;
-      document.getElementById("courtGov").value = c.courtGov || "الشرقية";
-      document.getElementById("courtTypeSelect").value = "";
-      populateCourtsDropdown();
       document.getElementById("courtName").value = c.courtName;
       document.getElementById("assignedLawyerSelect").value = c.assignedLawyerId || "";
-      document.getElementById("clientName").value = c.clientName || "";
-      document.getElementById("plaintiffs").value = c.plaintiffs || "";
-      document.getElementById("defendants").value = c.defendants || "";
+      setPartyInputs("clientsList", "client-input", "اكتب اسم الموكل الأساسي", c.clients || (c.clientName ? [c.clientName] : [""]));
+      setPartyInputs("plaintiffsList", "plaintiff-input", "اكتب اسم المدعي الأساسي", c.plaintiffsList || (c.plaintiffs ? [c.plaintiffs] : [""]));
+      setPartyInputs("defendantsList", "defendant-input", "اكتب اسم المدعى عليه الأساسي", c.defendantsList || (c.defendants ? [c.defendants] : [""]));
+      document.getElementById("sessionDate").value = c.sessionDate;
       document.getElementById("latestUpdate").value = c.latestUpdate || "";
       setReminderFormValues(c.reminderOffsetsHours || DEFAULT_REMINDER_HOURS);
     }
 
     function resetForm() {
-      document.getElementById("formTitle").textContent = "إضافة جلسة جديدة";
-      ["editId", "sessionNumber", "sessionDate", "clientName", "plaintiffs", "defendants", "latestUpdate", "customReminderHours"].forEach(id => document.getElementById(id).value = "");
-      document.getElementById("courtTypeSelect").value = "";
+      document.getElementById("formTitle").textContent = "إضافة قضية / جلسة جديدة";
+      ["editId", "sessionNumber", "courtName", "sessionDate", "latestUpdate", "customReminderHours"].forEach(id => document.getElementById(id).value = "");
+      setPartyInputs("clientsList", "client-input", "اكتب اسم الموكل الأساسي", [""]);
+      setPartyInputs("plaintiffsList", "plaintiff-input", "اكتب اسم المدعي الأساسي", [""]);
+      setPartyInputs("defendantsList", "defendant-input", "اكتب اسم المدعى عليه الأساسي", [""]);
       setReminderFormValues(DEFAULT_REMINDER_HOURS);
     }
 
     function deleteCase(id) { if (!confirm("حذف هذه الجلسة؟")) return; cases = cases.filter(x => x.id !== id); persist(); renderCases(); }
+
+    function quickUpdateNote(id) {
+      switchTab("notes", document.querySelectorAll(".tab-btn")[1]);
+      const sel = document.getElementById("noteCaseSelect");
+      sel.value = id;
+      loadSelectedCaseNote();
+      document.getElementById("noteText").focus();
+    }
 
     function renderCases() {
       const lf = document.getElementById("caseLawyerFilter").value, q = (document.getElementById("caseSearch").value || "").trim().toLowerCase();
       const list = cases.filter(c => (!lf || c.assignedLawyerId === lf) && (!q || [c.sessionNumber, c.clientName, c.courtName, c.plaintiffs, c.defendants].some(v => String(v || "").toLowerCase().includes(q))));
       document.getElementById("casesList").innerHTML = list.length ? list.map(c => {
         const l = getLawyerById(c.assignedLawyerId), dc = docsCountsByCase[c.id] || 0;
-        const reminders = (Array.isArray(c.reminderOffsetsHours) && c.reminderOffsetsHours.length ? c.reminderOffsetsHours : DEFAULT_REMINDER_HOURS)
-          .map(formatReminderOffsetLabel).join(" • ");
-        return `<div class="case-item"><div class="case-header"><span class="case-title">جلسة رقم ${escapeHtml(c.sessionNumber)}</span><div class="badges"><span class="badge">${escapeHtml(c.courtName)}</span>${l ? `<span class="badge badge-lawyer">${escapeHtml(l.name)}</span>` : ""}<span class="badge badge-bell">⏰ ${escapeHtml(reminders)}</span><span class="badge badge-doc">📎 ${dc}</span></div></div><div class="case-meta">🗓️ ${formatDateTime(c.sessionDate)}<br/>👤 الموكل: ${escapeHtml(c.clientName || "-")}<br/>المدعون: ${escapeHtml(c.plaintiffs || "-")} | المدعى عليهم: ${escapeHtml(c.defendants || "-")}${c.latestUpdate ? `<br/>📝 ${escapeHtml(c.latestUpdate)}` : ""}</div><div class="actions"><button type="button" class="btn btn-share" onclick="openShareCaseModal('${c.id}')">📤 مشاركة الجلسة</button><button type="button" class="btn btn-doc" onclick="openDocsModal('${c.id}')">📎 المستندات (${dc})</button><button type="button" class="btn btn-outline" onclick="editCase('${c.id}')">تعديل</button><button type="button" class="btn btn-danger" onclick="deleteCase('${c.id}')">حذف</button></div></div>`;
+        const clientText = (c.clients || []).join("، ") || c.clientName || "-";
+        const plaintiffsText = (c.plaintiffsList || []).join("، ") || c.plaintiffs || "-";
+        const defendantsText = (c.defendantsList || []).join("، ") || c.defendants || "-";
+        return `
+          <div class="case-item">
+            <div class="case-header">
+              <span class="case-title">🏛️ ${escapeHtml(c.courtName)}</span>
+              <div class="badges">
+                <span class="badge badge-session">جلسة رقم: ${escapeHtml(c.sessionNumber)}</span>
+                ${l ? `<span class="badge badge-lawyer">👨‍⚖️ ${escapeHtml(l.name)}</span>` : ""}
+              </div>
+            </div>
+            <div class="case-meta">
+              🗓️ موعد الجلسة: ${formatDateTime(c.sessionDate)}<br/>
+              👤 الموكل: ${escapeHtml(clientText)}<br/>
+              المدعون: ${escapeHtml(plaintiffsText)}<br/>
+              المدعى عليهم: ${escapeHtml(defendantsText)}
+            </div>
+            ${c.latestUpdate ? `<div class="note-box">📝 آخر المستجدات: ${escapeHtml(c.latestUpdate)}</div>` : ""}
+            <div class="actions">
+              <button type="button" class="btn btn-dark btn-sm" onclick="openDocsModal('${c.id}')">📎 المستندات (${dc})</button>
+              <button type="button" class="btn btn-teal btn-sm" onclick="openCourtMaps('${escapeHtml(c.courtName.replace(/'/g, "\\'"))}')">🗺️ الموقع</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="quickUpdateNote('${c.id}')">تحديث المستجدات</button>
+              <button type="button" class="btn btn-share btn-sm" onclick="openShareCaseModal('${c.id}')">📤 مشاركة الجلسة</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="editCase('${c.id}')">تعديل</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="testNotificationForCase('${c.id}')">تجربة الإشعار</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteCase('${c.id}')">حذف</button>
+            </div>
+          </div>
+        `;
       }).join("") : '<p class="empty">لا توجد جلسات مطابقة.</p>';
     }
 
@@ -904,7 +958,7 @@
       if (ln?.requestPermissions) { const p = await ln.requestPermissions(); updateNotifStatus(p?.display === "granted"); return; }
       if ("Notification" in window) updateNotifStatus((await Notification.requestPermission()) === "granted");
     }
-    const updateNotifStatus = ok => { document.getElementById("notifStatus").textContent = ok ? "🔔 الإشعارات مفعّلة" : "🔕 الإشعارات غير مفعّلة"; };
+    const updateNotifStatus = ok => { document.getElementById("notifStatus").textContent = ok ? "🔔 إشعارات أندرويد مفعّلة" : "🔔 اضغط لتفعيل إشعارات أندرويد"; };
 
     async function scheduleLocalNotification(c) {
       const baseTime = new Date(c.sessionDate).getTime();
@@ -912,25 +966,30 @@
       const hoursList = Array.isArray(c.reminderOffsetsHours) && c.reminderOffsetsHours.length ? c.reminderOffsetsHours : DEFAULT_REMINDER_HOURS;
       const ln = window.Capacitor?.Plugins?.LocalNotifications;
       if (!ln?.schedule) return;
+      const notifications = hoursList.map(h => ({ hours: Number(h), at: new Date(baseTime - Number(h) * 3600000) })).filter(item => item.at.getTime() > Date.now()).map(item => ({
+        id: Math.abs(hashCode(`${c.id}_${item.hours}`)) % 2147483647,
+        title: `تذكير جلسة رقم ${c.sessionNumber} (قبل ${formatReminderOffsetLabel(item.hours)})`,
+        body: `${c.courtName} — ${formatDateTime(c.sessionDate)}`,
+        schedule: { at: item.at },
+        smallIcon: "ic_stat_gavel"
+      }));
+      if (notifications.length) { try { await ln.schedule({ notifications }); } catch {} }
+    }
 
-      const notifications = hoursList
-        .map(h => ({ hours: Number(h), at: new Date(baseTime - Number(h) * 3600000) }))
-        .filter(item => item.at.getTime() > Date.now())
-        .map(item => ({
-          id: Math.abs(hashCode(`${c.id}_${item.hours}`)) % 2147483647,
-          title: `تذكير جلسة رقم ${c.sessionNumber} (${formatReminderOffsetLabel(item.hours)})`,
-          body: `${c.courtName} — ${formatDateTime(c.sessionDate)}`,
-          schedule: { at: item.at },
-          smallIcon: "ic_stat_gavel"
-        }));
-
-      if (notifications.length) {
-        try { await ln.schedule({ notifications }); } catch {}
+    async function testNotificationForCase(id) {
+      const c = cases.find(x => x.id === id); if (!c) return;
+      const ln = window.Capacitor?.Plugins?.LocalNotifications;
+      if (ln?.schedule) {
+        try {
+          await ln.schedule({ notifications: [{ id: Math.abs(hashCode(`${c.id}_test_${Date.now()}`)) % 2147483647, title: `تجربة تذكير: جلسة ${c.sessionNumber}`, body: `${c.courtName} — ${formatDateTime(c.sessionDate)}`, schedule: { at: new Date(Date.now() + 1500) }, smallIcon: "ic_stat_gavel" }] });
+          return;
+        } catch {}
       }
+      if ("Notification" in window && Notification.permission === "granted") new Notification(`تجربة تذكير: جلسة ${c.sessionNumber}`, { body: c.courtName });
+      else alert(`تجربة تذكير:\nجلسة ${c.sessionNumber} — ${c.courtName}`);
     }
 
     const hashCode = s => { let h = 0; for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i) | 0; return h; };
-
     function checkDueNotifications() {
       const now = Date.now();
       cases.forEach(c => {
@@ -941,11 +1000,8 @@
           const triggerAt = baseTime - Number(h) * 3600000;
           const k = `${c.id}_${c.sessionDate}_${h}`;
           if (now >= triggerAt && baseTime > now && !notifiedMap[k]) {
-            notifiedMap[k] = 1;
-            persist();
-            if ("Notification" in window && Notification.permission === "granted") {
-              new Notification(`تذكير جلسة رقم ${c.sessionNumber} (${formatReminderOffsetLabel(h)})`, { body: `${c.courtName} — ${formatDateTime(c.sessionDate)}` });
-            }
+            notifiedMap[k] = 1; persist();
+            if ("Notification" in window && Notification.permission === "granted") new Notification(`تذكير جلسة رقم ${c.sessionNumber}`, { body: `${c.courtName} — ${formatDateTime(c.sessionDate)}` });
           }
         });
       });
@@ -953,8 +1009,8 @@
 
     (async function init() {
       document.getElementById("bgWatermark").innerHTML = Array.from({ length: 48 }, () => `<span>${WATERMARK_NAME}</span>`).join("");
-      document.getElementById("offlineStatus").textContent = navigator.onLine ? "🌐 متصل بالشبكة (البيانات محفوظة محلياً)" : "📴 وضع عدم الاتصال — يعمل بالكامل أوفلاين";
-      populateGovsAndCourts(); populateLawyerSelects(); await refreshDocsCounts(); renderCases(); checkDueNotifications(); setInterval(checkDueNotifications, 60000);
+      document.getElementById("offlineStatus").textContent = navigator.onLine ? "💾 متصل (التخزين المحلي يعمل أيضاً بدون إنترنت)" : "📴 وضع عدم الاتصال — يعمل بالكامل أوفلاين";
+      populateCourtsDirectory(); populateLawyerSelects(); await refreshDocsCounts(); renderCases(); checkDueNotifications(); setInterval(checkDueNotifications, 60000);
       if (window.Capacitor?.Plugins?.LocalNotifications?.checkPermissions) { const p = await window.Capacitor.Plugins.LocalNotifications.checkPermissions(); updateNotifStatus(p?.display === "granted"); }
       else if ("Notification" in window) updateNotifStatus(Notification.permission === "granted");
     })();
