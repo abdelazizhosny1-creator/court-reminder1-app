@@ -139,10 +139,11 @@
     .btn-primary:hover { background: var(--primary-light); }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-map { background: #0f766e; color: #fff; padding: 6px 12px; font-size: 0.82rem; }
+    .btn-doc { background: #334155; color: #fff; padding: 6px 12px; font-size: 0.82rem; }
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 12px; font-size: 0.82rem; }
     .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); padding: 6px 12px; font-size: 0.82rem; }
 
-    .case-item, .court-item, .lawyer-item {
+    .case-item, .court-item, .lawyer-item, .doc-item {
       border: 1px solid var(--border);
       border-right: 4px solid var(--accent);
       border-radius: 10px;
@@ -152,6 +153,7 @@
     }
     .court-item { border-right-color: #0f766e; }
     .lawyer-item { border-right-color: var(--primary); }
+    .doc-item { border-right-color: #334155; }
     .case-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .case-title { font-weight: 700; color: var(--primary); font-size: 1rem; }
     .badges { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -164,10 +166,8 @@
       font-weight: 600;
       white-space: nowrap;
     }
-    .badge-lawyer {
-      background: #fef3c7;
-      color: #92400e;
-    }
+    .badge-lawyer { background: #fef3c7; color: #92400e; }
+    .badge-doc { background: #e2e8f0; color: #0f172a; }
     .case-meta { font-size: 0.88rem; line-height: 1.6; color: var(--text); }
     .case-note {
       background: #fffbeb;
@@ -196,6 +196,72 @@
     .empty { text-align: center; color: var(--muted); padding: 20px 0; font-size: 0.9rem; }
     .backup-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: -6px; margin-bottom: 12px; }
+
+    .docs-box {
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .pending-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      margin: 4px 0 4px 6px;
+    }
+    .pending-chip button {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 1.02rem; color: var(--primary); }
+    .preview-box {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+    .preview-box img { max-width: 100%; border-radius: 8px; display: block; margin: 0 auto; }
+    .preview-box iframe { width: 100%; height: 360px; border: none; border-radius: 8px; }
   </style>
 </head>
 <body>
@@ -244,6 +310,7 @@
 
       <div class="card">
         <h2>النسخ الاحتياطي (JSON)</h2>
+        <p class="hint">يُحفظ في JSON بيانات القضايا وفريق المحامين، بينما تُحفظ ملفات المستندات محلياً على الجهاز في قاعدة البيانات.</p>
         <div class="backup-row">
           <button class="btn btn-accent" onclick="exportJSON()">تصدير نسخة احتياطية</button>
           <label class="btn btn-outline" style="margin:0;">
@@ -391,8 +458,61 @@
         <label for="latestUpdate">آخر مستجدات الجلسة</label>
         <textarea id="latestUpdate" placeholder="اكتب أي ملاحظات أو قرارات..."></textarea>
 
+        <div class="docs-box">
+          <label style="margin-bottom:6px;">📎 مستندات القضية (التوكيل، محضر القضية، الحكم، مذكرة...)</label>
+          <div class="row">
+            <div>
+              <label for="docCategoryForm">نوع المستند</label>
+              <select id="docCategoryForm" style="margin-bottom:8px;">
+                <option value="توكيل">توكيل</option>
+                <option value="محضر القضية">محضر القضية</option>
+                <option value="الحكم">الحكم</option>
+                <option value="مذكرة دفاع">مذكرة دفاع</option>
+                <option value="إعلان">إعلان</option>
+                <option value="مستند آخر">مستند آخر</option>
+              </select>
+            </div>
+            <div>
+              <label for="docFilesInput">اختيار ملف أو أكثر (PDF / صور / مستندات)</label>
+              <input type="file" id="docFilesInput" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" style="margin-bottom:8px;" onchange="stageFormDocs(event)" />
+            </div>
+          </div>
+          <div id="pendingDocsList"></div>
+        </div>
+
         <button class="btn btn-primary" onclick="saveCase()">حفظ القضية وجدولة الإشعار</button>
       </div>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة وإدارة مستندات الجلسة -->
+  <div id="docsModal" class="modal-backdrop hidden" onclick="handleModalBackdropClick(event)">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="docsModalTitle">📎 مستندات الجلسة</h3>
+        <button type="button" class="btn btn-outline" onclick="closeDocsModal()">إغلاق</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="modalDocCategory">نوع المستند</label>
+          <select id="modalDocCategory" style="margin-bottom:8px;">
+            <option value="توكيل">توكيل</option>
+            <option value="محضر القضية">محضر القضية</option>
+            <option value="الحكم">الحكم</option>
+            <option value="مذكرة دفاع">مذكرة دفاع</option>
+            <option value="إعلان">إعلان</option>
+            <option value="مستند آخر">مستند آخر</option>
+          </select>
+        </div>
+        <div>
+          <label for="modalDocInput">رفع مستند جديد</label>
+          <input type="file" id="modalDocInput" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" style="margin-bottom:8px;" onchange="uploadDocsToModalCase(event)" />
+        </div>
+      </div>
+
+      <div id="modalDocsList"></div>
+      <div id="docPreviewArea" class="preview-box hidden"></div>
     </div>
   </div>
 
@@ -401,6 +521,8 @@
     const STORAGE_KEY = "court_cases_v3";
     const NOTIFIED_KEY = "court_cases_notified_v3";
     const LAWYERS_KEY = "court_lawyers_v1";
+    const DOCS_DB_NAME = "court_docs_db_v1";
+    const DOCS_STORE = "documents";
 
     const SESSION_ICON_SVG =
       "data:image/svg+xml," +
@@ -501,6 +623,251 @@
     let lawyersData = loadInitialLawyers();
     let cases = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let notified = JSON.parse(localStorage.getItem(NOTIFIED_KEY) || "{}");
+    let pendingFormDocs = [];
+    let docsCountsByCase = {};
+    let activeModalCaseId = null;
+    let activePreviewUrl = null;
+    let docsDbPromise = null;
+
+    function openDocsDb() {
+      if (docsDbPromise) return docsDbPromise;
+      docsDbPromise = new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("IndexedDB not supported"));
+          return;
+        }
+        const req = indexedDB.open(DOCS_DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DOCS_STORE)) {
+            const store = db.createObjectStore(DOCS_STORE, { keyPath: "id" });
+            store.createIndex("caseId", "caseId", { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return docsDbPromise;
+    }
+
+    async function saveDocRecord(record) {
+      const db = await openDocsDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DOCS_STORE, "readwrite");
+        tx.objectStore(DOCS_STORE).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getDocsByCaseId(caseId) {
+      const db = await openDocsDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DOCS_STORE, "readonly");
+        const idx = tx.objectStore(DOCS_STORE).index("caseId");
+        const req = idx.getAll(caseId);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteDocRecord(docId) {
+      const db = await openDocsDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DOCS_STORE, "readwrite");
+        tx.objectStore(DOCS_STORE).delete(docId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteDocsByCaseId(caseId) {
+      const docs = await getDocsByCaseId(caseId);
+      for (const d of docs) {
+        await deleteDocRecord(d.id);
+      }
+      await refreshDocsCounts();
+    }
+
+    async function refreshDocsCounts() {
+      try {
+        const db = await openDocsDb();
+        const counts = {};
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DOCS_STORE, "readonly");
+          const req = tx.objectStore(DOCS_STORE).openCursor();
+          req.onsuccess = e => {
+            const cursor = e.target.result;
+            if (cursor) {
+              const cid = cursor.value.caseId;
+              counts[cid] = (counts[cid] || 0) + 1;
+              cursor.continue();
+            } else {
+              resolve();
+            }
+          };
+          req.onerror = () => reject(req.error);
+        });
+        docsCountsByCase = counts;
+        renderCases();
+      } catch (e) {
+        console.warn("Docs count refresh skipped:", e);
+      }
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes) return "0 KB";
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function stageFormDocs(event) {
+      const files = Array.from(event.target.files || []);
+      const category = document.getElementById("docCategoryForm").value || "مستند آخر";
+      files.forEach(file => {
+        pendingFormDocs.push({
+          tempId: "tmp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          category,
+          name: file.name,
+          mimeType: file.type || "application/octet-stream",
+          size: file.size,
+          blob: file
+        });
+      });
+      event.target.value = "";
+      renderPendingDocs();
+    }
+
+    function removePendingDoc(tempId) {
+      pendingFormDocs = pendingFormDocs.filter(d => d.tempId !== tempId);
+      renderPendingDocs();
+    }
+
+    function renderPendingDocs() {
+      const el = document.getElementById("pendingDocsList");
+      if (!pendingFormDocs.length) {
+        el.innerHTML = `<div class="hint" style="margin:0;">لا توجد ملفات مختارة بعد.</div>`;
+        return;
+      }
+      el.innerHTML = pendingFormDocs.map(d => `
+        <span class="pending-chip">
+          <strong>[${escapeHtml(d.category)}]</strong> ${escapeHtml(d.name)} (${formatFileSize(d.size)})
+          <button type="button" onclick="removePendingDoc('${d.tempId}')">✕</button>
+        </span>
+      `).join("");
+    }
+
+    async function openDocsModal(caseId) {
+      const c = cases.find(x => x.id === caseId);
+      if (!c) return;
+      activeModalCaseId = caseId;
+      document.getElementById("docsModalTitle").textContent = `📎 مستندات جلسة ${c.sessionNumber} — ${c.courtName}`;
+      clearDocPreview();
+      document.getElementById("docsModal").classList.remove("hidden");
+      await renderModalDocsList();
+    }
+
+    function closeDocsModal() {
+      activeModalCaseId = null;
+      clearDocPreview();
+      document.getElementById("docsModal").classList.add("hidden");
+    }
+
+    function handleModalBackdropClick(e) {
+      if (e.target.id === "docsModal") closeDocsModal();
+    }
+
+    function clearDocPreview() {
+      if (activePreviewUrl) {
+        URL.revokeObjectURL(activePreviewUrl);
+        activePreviewUrl = null;
+      }
+      const area = document.getElementById("docPreviewArea");
+      area.innerHTML = "";
+      area.classList.add("hidden");
+    }
+
+    async function uploadDocsToModalCase(event) {
+      if (!activeModalCaseId) return;
+      const files = Array.from(event.target.files || []);
+      const category = document.getElementById("modalDocCategory").value || "مستند آخر";
+      for (const file of files) {
+        await saveDocRecord({
+          id: "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          caseId: activeModalCaseId,
+          category,
+          name: file.name,
+          mimeType: file.type || "application/octet-stream",
+          size: file.size,
+          createdAt: new Date().toISOString(),
+          blob: file
+        });
+      }
+      event.target.value = "";
+      await renderModalDocsList();
+      await refreshDocsCounts();
+    }
+
+    async function renderModalDocsList() {
+      const listEl = document.getElementById("modalDocsList");
+      const docs = await getDocsByCaseId(activeModalCaseId);
+      if (!docs.length) {
+        listEl.innerHTML = `<div class="empty">لا توجد مستندات مرفقة لهذه الجلسة بعد.</div>`;
+        return;
+      }
+      listEl.innerHTML = docs.map(d => `
+        <div class="doc-item">
+          <div class="case-header">
+            <div class="case-title">📄 ${escapeHtml(d.name)}</div>
+            <span class="badge badge-doc">${escapeHtml(d.category)} • ${formatFileSize(d.size)}</span>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-outline" onclick="previewDoc('${d.id}')">👁️ معاينة</button>
+            <button type="button" class="btn btn-map" onclick="downloadDoc('${d.id}')">⬇️ تنزيل</button>
+            <button type="button" class="btn btn-danger" onclick="deleteModalDoc('${d.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function previewDoc(docId) {
+      const docs = await getDocsByCaseId(activeModalCaseId);
+      const d = docs.find(x => x.id === docId);
+      if (!d || !d.blob) return;
+      clearDocPreview();
+      activePreviewUrl = URL.createObjectURL(d.blob);
+      const area = document.getElementById("docPreviewArea");
+      area.classList.remove("hidden");
+      if ((d.mimeType || "").startsWith("image/")) {
+        area.innerHTML = `<img src="${activePreviewUrl}" alt="${escapeHtml(d.name)}" />`;
+      } else if ((d.mimeType || "").includes("pdf") || d.name.toLowerCase().endsWith(".pdf")) {
+        area.innerHTML = `<iframe src="${activePreviewUrl}"></iframe>`;
+      } else {
+        area.innerHTML = `<div class="hint" style="margin:0;">المعاينة المباشرة متاحة للصور وملفات PDF. استخدم زر «تنزيل» لفتح ${escapeHtml(d.name)}.</div>`;
+      }
+    }
+
+    async function downloadDoc(docId) {
+      const docs = await getDocsByCaseId(activeModalCaseId);
+      const d = docs.find(x => x.id === docId);
+      if (!d || !d.blob) return;
+      const url = URL.createObjectURL(d.blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = d.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    async function deleteModalDoc(docId) {
+      if (!confirm("هل تريد حذف هذا المستند نهائياً؟")) return;
+      await deleteDocRecord(docId);
+      clearDocPreview();
+      await renderModalDocsList();
+      await refreshDocsCounts();
+    }
 
     function getAllLawyers() {
       const list = [];
@@ -802,6 +1169,7 @@
         const matched = EGYPT_COURTS.find(x => x.name === c.courtName);
         const gov = matched ? matched.gov : "";
         const lawyer = getLawyerById(c.assignedLawyerId);
+        const docsCount = docsCountsByCase[c.id] || 0;
         const clientText = formatPartiesText(c.clientsList || c.clientName);
         const plaintiffsText = formatPartiesText(c.plaintiffsList || c.plaintiffs);
         const defendantsText = formatPartiesText(c.defendantsList || c.defendants);
@@ -825,6 +1193,7 @@
             <strong>📝 آخر المستجدات:</strong> ${c.latestUpdate ? escapeHtml(c.latestUpdate) : "لا توجد مستجدات مسجلة بعد."}
           </div>
           <div class="actions">
+            <button class="btn btn-doc" onclick="openDocsModal('${c.id}')">📎 المستندات (${docsCount})</button>
             <button class="btn btn-map" onclick="openCourtMap('${escapeHtml(c.courtName)}', '${escapeHtml(gov)}')">🗺️ الموقع</button>
             <button class="btn btn-outline" onclick="openNoteForCase('${c.id}')">تحديث المستجدات</button>
             <button class="btn btn-outline" onclick="editCase('${c.id}')">تعديل</button>
@@ -872,7 +1241,7 @@
       }
     }
 
-    function saveCase() {
+    async function saveCase() {
       const sessionNumber = document.getElementById("sessionNumber").value.trim();
       const courtName = document.getElementById("courtName").value.trim();
       const assignedLawyerId = document.getElementById("assignedLawyerId").value || (lawyersData.principal && lawyersData.principal.id) || "principal_1";
@@ -892,8 +1261,9 @@
         return;
       }
 
+      const caseId = editId || Date.now().toString();
       const item = {
-        id: editId || Date.now().toString(),
+        id: caseId,
         assignedLawyerId,
         sessionNumber,
         courtName,
@@ -916,10 +1286,25 @@
         cases.push(item);
       }
 
+      if (pendingFormDocs.length) {
+        for (const d of pendingFormDocs) {
+          await saveDocRecord({
+            id: "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            caseId,
+            category: d.category,
+            name: d.name,
+            mimeType: d.mimeType,
+            size: d.size,
+            createdAt: new Date().toISOString(),
+            blob: d.blob
+          });
+        }
+      }
+
       persist();
       scheduleNativeAndroidReminder(item);
       resetForm();
-      renderCases();
+      await refreshDocsCounts();
       switchTab("sessions", document.querySelectorAll(".tab-btn")[0]);
     }
 
@@ -931,6 +1316,8 @@
       document.getElementById("remindBefore").value = "60";
       populateLawyerSelects((lawyersData.principal && lawyersData.principal.id) || "principal_1");
       setPartiesInputs([], [], []);
+      pendingFormDocs = [];
+      renderPendingDocs();
     }
 
     function editCase(id) {
@@ -945,14 +1332,17 @@
       document.getElementById("sessionDate").value = c.sessionDate;
       document.getElementById("remindBefore").value = String(c.remindBefore || 0);
       document.getElementById("latestUpdate").value = c.latestUpdate || "";
+      pendingFormDocs = [];
+      renderPendingDocs();
       switchTab("add", document.querySelectorAll(".tab-btn")[4]);
     }
 
-    function deleteCase(id) {
-      if (!confirm("هل تريد حذف هذه الجلسة نهائياً؟")) return;
+    async function deleteCase(id) {
+      if (!confirm("هل تريد حذف هذه الجلسة ومستنداتها نهائياً؟")) return;
       cases = cases.filter(c => c.id !== id);
       delete notified[id];
       persist();
+      await deleteDocsByCaseId(id);
       renderCases();
     }
 
@@ -1180,10 +1570,12 @@
     populateLawyerSelects();
     renderLawyersTab();
     setPartiesInputs([], [], []);
+    renderPendingDocs();
     updateOnlineStatus();
     window.addEventListener("online", updateOnlineStatus);
     window.addEventListener("offline", updateOnlineStatus);
     updateNotifStatus();
+    refreshDocsCounts();
     renderCases();
     cases.forEach(scheduleNativeAndroidReminder);
     setInterval(checkReminders, 30000);
