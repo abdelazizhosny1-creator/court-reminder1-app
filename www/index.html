@@ -51,7 +51,7 @@
     .backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 90; display: none; }
     .backdrop.open { display: block; }
     .drawer {
-      position: fixed; top: 0; right: -310px; width: 300px; max-width: 86vw; height: 100%;
+      position: fixed; top: 0; right: -320px; width: 305px; max-width: 86vw; height: 100%;
       background: var(--card); z-index: 100; padding: 18px; overflow-y: auto;
       border-left: 1px solid var(--border); transition: right 0.22s ease;
     }
@@ -64,7 +64,7 @@
     }
     .drawer-nav button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
@@ -89,13 +89,15 @@
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       border: 1px solid var(--border); background: #fff; color: var(--ink);
-      border-radius: 10px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 13px;
+      border-radius: 10px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none;
     }
     .btn.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
     .btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
     .btn.dark { background: #1e293b; color: #fff; border-color: #1e293b; }
     .btn.sky { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .btn.amber { background: var(--amber); color: var(--amber-ink); border-color: #fde68a; }
     .btn.danger { color: var(--danger); border-color: #fecaca; background: #fff; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
@@ -110,6 +112,7 @@
     .chip { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
     .chip.amber { background: var(--amber); color: var(--amber-ink); }
     .chip.mint { background: var(--mint); color: var(--mint-ink); }
+    .chip.gov { background: #e0e7ff; color: #1e3a8a; }
     .update-box {
       background: #fefce8; border: 1px solid #fde68a; border-radius: 10px;
       padding: 9px 12px; font-size: 13px; margin: 8px 0;
@@ -124,8 +127,8 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      width: 100%; max-width: 480px; background: #fff; border-radius: 14px;
-      padding: 18px; border: 1px solid var(--border);
+      width: 100%; max-width: 500px; background: #fff; border-radius: 14px;
+      padding: 18px; border: 1px solid var(--border); max-height: 88vh; overflow-y: auto;
     }
     .toast {
       position: fixed; bottom: 16px; left: 16px; z-index: 300;
@@ -139,7 +142,7 @@
     <div class="header-row">
       <button id="menuBtn" class="hamburger" type="button" aria-label="القائمة">☰</button>
       <div class="header-title">
-        <h1 id="headerTitle">⚖️ مُذكّر جلسات المحكمة</h1>
+        <h1>⚖️ مُذكّر جلسات المحكمة</h1>
         <small id="headerSub">الحساب النشط: المحامي الأساسي (وضع أوفلاين)</small>
       </div>
     </div>
@@ -152,6 +155,7 @@
       <button data-sec="cases" class="active" type="button">📋 الجلسات</button>
       <button data-sec="settings" type="button">⚙️ الإعدادات (الأصوات والمبرمج)</button>
       <button data-sec="sync" type="button">☁️ الاتصال والمزامنة</button>
+      <button data-sec="courts" type="button">🏛️ دليل المحاكم</button>
     </div>
 
     <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
@@ -179,7 +183,7 @@
       <button id="enableNotifBtn" class="btn" type="button">تفعيل الإشعارات</button>
     </div>
 
-    <div class="tabs-grid">
+    <div class="tabs-grid" id="mainTabs">
       <button class="tab-btn active" data-tab="cases" type="button">📋 الجلسات</button>
       <button class="tab-btn" data-tab="notes" type="button">📝 الملاحظات</button>
       <button class="tab-btn" data-tab="lawyers" type="button">👨‍⚖️ المحامون</button>
@@ -246,7 +250,7 @@
             <div><label>المدعون</label><input id="plaintiffs" placeholder="حسن محمد" /></div>
             <div><label>المدعى عليهم</label><input id="defendants" placeholder="حسن" /></div>
             <div><label>إسناد إلى محامٍ</label><select id="assignedLawyer"></select></div>
-            <div><label>رابط / إحداثي الموقع (اختياري)</label><input id="courtLocationUrl" placeholder="https://maps.google.com/?q=..." /></div>
+            <div><label>رابط / إحداثي الموقع (اختياري)</label><input id="courtLocationUrl" placeholder="https://www.google.com/maps/..." /></div>
             <div><label>آخر المستجدات</label><input id="caseUpdate" placeholder="اكتب قرار الجلسة أو المستجدات..." /></div>
           </div>
           <div class="row" style="margin-top:12px;">
@@ -257,34 +261,40 @@
       </div>
     </section>
 
-    <!-- دليل مواقع المحاكم -->
+    <!-- دليل مواقع المحاكم على مستوى الجمهورية -->
     <section id="sec-courts" class="section">
       <div class="card">
-        <h3 style="margin-top:0;">🗺️ دليل مواقع المحاكم على مستوى الجمهورية</h3>
-        <p style="color:var(--muted); font-size:13px; margin-top:0;">ابحث باسم المحكمة أو المحافظة وافتح الموقع مباشرة عبر خرائط Google أو اختره للجلسة.</p>
+        <h3 style="margin-top:0;">🏛️ دليل مواقع المحاكم على مستوى الجمهورية</h3>
+        <p style="color:var(--muted); font-size:13px; margin-top:0;">
+          ابحث باسم المحكمة أو المحافظة وافتح الموقع مباشرة عبر خرائط Google أو اختره للجلسة (مع إمكانية إضافة محكمة إضافية محلياً).
+        </p>
         <div class="grid-2" style="margin-bottom:12px;">
-          <div><label>بحث باسم المحكمة</label><input id="courtSearch" placeholder="مثال: ههيا، أولاد صقر، السنبلوين، الزقازيق..." /></div>
+          <div><label>بحث باسم المحكمة</label><input id="courtSearch" placeholder="مثال: ههيا، أولاد صقر، السنبلاوين، الزقازيق، المنصورة..." /></div>
           <div>
             <label>تصفية حسب المحافظة</label>
-            <select id="govFilter">
-              <option value="">كل المحافظات</option>
-              <option value="القاهرة">القاهرة</option>
-              <option value="الجيزة">الجيزة</option>
-              <option value="الشرقية">الشرقية</option>
-              <option value="الدقهلية">الدقهلية</option>
-            </select>
+            <select id="govFilter"><option value="">كل المحافظات</option></select>
           </div>
         </div>
+        <details style="margin-bottom:12px;">
+          <summary class="btn" style="cursor:pointer;">+ إضافة محكمة مخصصة إلى الدليل</summary>
+          <div class="grid-2" style="margin-top:10px;">
+            <div><label>اسم المحكمة</label><input id="customCourtName" placeholder="محكمة ميت غمر الجزئية" /></div>
+            <div><label>المحافظة</label><input id="customCourtGov" placeholder="الدقهلية" /></div>
+            <div><label>النوع</label><input id="customCourtType" placeholder="جزئية" /></div>
+            <div style="display:flex; align-items:flex-end;"><button id="addCustomCourtBtn" class="btn teal" type="button" style="width:100%;">حفظ في الدليل</button></div>
+          </div>
+        </details>
+        <div id="courtsCount" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></div>
         <div id="courtsContainer"></div>
       </div>
     </section>
 
-    <!-- الإعدادات (أصوات الإشعارات + تعريف المبرمج) -->
+    <!-- الإعدادات -->
     <section id="sec-settings" class="section">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <h3 style="margin:0;">⚙️ الإعدادات</h3>
-          <button class="btn" type="button" onclick="switchSection('sync')">☁️ الاتصال والمزامنة</button>
+          <button class="btn" type="button" data-sec="sync">☁️ الاتصال والمزامنة</button>
         </div>
         <div class="grid-2">
           <div>
@@ -315,12 +325,12 @@
       </div>
     </section>
 
-    <!-- الاتصال والمزامنة (بجوار الإعدادات) -->
+    <!-- الاتصال والمزامنة -->
     <section id="sec-sync" class="section">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <h3 style="margin:0;">☁️ الاتصال والمزامنة</h3>
-          <button class="btn" type="button" onclick="switchSection('settings')">⚙️ الإعدادات</button>
+          <button class="btn" type="button" data-sec="settings">⚙️ الإعدادات</button>
         </div>
         <div class="grid-2">
           <div><label>رابط المزامنة المدمج (ثابت)</label><input id="workerUrlInput" readonly /></div>
@@ -338,7 +348,6 @@
     </section>
   </main>
 
-  <!-- نافذة تحديث المستجدات والمستندات وحزمة الموظف -->
   <div id="modalBackdrop" class="modal-backdrop">
     <div class="modal-box">
       <h3 id="modalTitle" style="margin-top:0;"></h3>
@@ -354,15 +363,15 @@
   <script>
     const WORKER_SYNC_URL = "https://court-reminder-sync.abdelazizhosny1.workers.dev/";
     const DEFAULT_OFFICE_CODE = "CR-7K4M-9P2X-84";
-    const CFG_KEY = "court_cfg_v5";
-    const SESSION_KEY = "court_session_v5";
-    const SOUND_KEY = "court_sound_v5";
-    const NOTES_KEY = "court_notes_v5";
-    const LAWYERS_KEY = "court_lawyers_v5";
-    const DB_NAME = "CourtReminderDB_v5";
+    const CFG_KEY = "court_cfg_v6";
+    const SESSION_KEY = "court_session_v6";
+    const SOUND_KEY = "court_sound_v6";
+    const NOTES_KEY = "court_notes_v6";
+    const LAWYERS_KEY = "court_lawyers_v6";
+    const CUSTOM_COURTS_KEY = "court_custom_directory_v6";
+    const DB_NAME = "CourtReminderDB_v6";
     const STORE = "snapshots";
 
-    
     const EGYPT_COURTS = [
       // محاكم عليا
       { name: "محكمة النقض (دار القضاء العالي)", gov: "القاهرة", type: "محكمة عليا" },
@@ -395,21 +404,25 @@
       { name: "محكمة جنوب القاهرة الابتدائية", gov: "القاهرة", type: "ابتدائية" },
       { name: "محكمة القاهرة الجديدة", gov: "القاهرة", type: "ابتدائية" },
       { name: "محكمة القاهرة الاقتصادية", gov: "القاهرة", type: "اقتصادية" },
+
       // الجيزة
       { name: "محكمة شمال الجيزة الابتدائية", gov: "الجيزة", type: "ابتدائية" },
       { name: "محكمة جنوب الجيزة الابتدائية", gov: "الجيزة", type: "ابتدائية" },
       { name: "محكمة 6 أكتوبر الابتدائية", gov: "الجيزة", type: "ابتدائية" },
+
       // الإسكندرية
       { name: "محكمة استئناف الإسكندرية", gov: "الإسكندرية", type: "استئناف" },
       { name: "محكمة شرق الإسكندرية الابتدائية", gov: "الإسكندرية", type: "ابتدائية" },
       { name: "محكمة غرب الإسكندرية الابتدائية", gov: "الإسكندرية", type: "ابتدائية" },
       { name: "محكمة الإسكندرية الاقتصادية", gov: "الإسكندرية", type: "اقتصادية" },
+
       // الغربية
       { name: "محكمة استئناف طنطا", gov: "الغربية", type: "استئناف" },
       { name: "محكمة غرب طنطا الابتدائية", gov: "الغربية", type: "ابتدائية" },
       { name: "محكمة شرق طنطا الابتدائية", gov: "الغربية", type: "ابتدائية" },
       { name: "محكمة المحلة الكبرى الابتدائية", gov: "الغربية", type: "ابتدائية" },
       { name: "محكمة طنطا الاقتصادية", gov: "الغربية", type: "اقتصادية" },
+
       // الدقهلية
       { name: "محكمة استئناف المنصورة", gov: "الدقهلية", type: "استئناف" },
       { name: "محكمة جنوب المنصورة الابتدائية", gov: "الدقهلية", type: "ابتدائية" },
@@ -417,32 +430,40 @@
       { name: "محكمة السنبلاوين الجزئية", gov: "الدقهلية", type: "جزئية" },
       { name: "محكمة الأسرة بالسنبلاوين", gov: "الدقهلية", type: "أسرة" },
       { name: "محكمة المنصورة الاقتصادية", gov: "الدقهلية", type: "اقتصادية" },
+
       // القليوبية
       { name: "محكمة شمال بنها الابتدائية", gov: "القليوبية", type: "ابتدائية" },
       { name: "محكمة جنوب بنها الابتدائية", gov: "القليوبية", type: "ابتدائية" },
       { name: "محكمة شبرا الخيمة", gov: "القليوبية", type: "جزئية" },
+
       // المنوفية
       { name: "محكمة شبين الكوم الابتدائية", gov: "المنوفية", type: "ابتدائية" },
       { name: "محكمة منوف", gov: "المنوفية", type: "جزئية" },
+
       // البحيرة
       { name: "محكمة شمال دمنهور الابتدائية", gov: "البحيرة", type: "ابتدائية" },
       { name: "محكمة جنوب دمنهور الابتدائية", gov: "البحيرة", type: "ابتدائية" },
+
       // كفر الشيخ
       { name: "محكمة كفر الشيخ الابتدائية", gov: "كفر الشيخ", type: "ابتدائية" },
+
       // دمياط
       { name: "محكمة دمياط الابتدائية", gov: "دمياط", type: "ابتدائية" },
+
       // مدن القناة
       { name: "محكمة الإسماعيلية الابتدائية", gov: "الإسماعيلية", type: "ابتدائية" },
       { name: "محكمة استئناف الإسماعيلية", gov: "الإسماعيلية", type: "استئناف" },
       { name: "محكمة الإسماعيلية الاقتصادية", gov: "الإسماعيلية", type: "اقتصادية" },
       { name: "محكمة بورسعيد الابتدائية", gov: "بورسعيد", type: "ابتدائية" },
       { name: "محكمة السويس الابتدائية", gov: "السويس", type: "ابتدائية" },
+
       // سيناء والبحر الأحمر ومطروح والوادي الجديد
       { name: "محكمة شمال سيناء الابتدائية (العريش)", gov: "شمال سيناء", type: "ابتدائية" },
       { name: "محكمة جنوب سيناء الابتدائية (طور سيناء)", gov: "جنوب سيناء", type: "ابتدائية" },
       { name: "محكمة البحر الأحمر الابتدائية (الغردقة)", gov: "البحر الأحمر", type: "ابتدائية" },
       { name: "محكمة مرسى مطروح الابتدائية", gov: "مطروح", type: "ابتدائية" },
       { name: "محكمة الوادي الجديد الابتدائية (الخارجة)", gov: "الوادي الجديد", type: "ابتدائية" },
+
       // الصعيد
       { name: "محكمة الفيوم الابتدائية", gov: "الفيوم", type: "ابتدائية" },
       { name: "محكمة بني سويف الابتدائية", gov: "بني سويف", type: "ابتدائية" },
@@ -490,8 +511,16 @@
     };
     const setNotes = (arr) => localStorage.setItem(NOTES_KEY, JSON.stringify(arr));
 
+    const getAllCourts = () => {
+      try {
+        const extra = JSON.parse(localStorage.getItem(CUSTOM_COURTS_KEY) || "[]");
+        return [...EGYPT_COURTS, ...(Array.isArray(extra) ? extra : [])];
+      } catch { return EGYPT_COURTS; }
+    };
+
     function openDB() {
       return new Promise((res, rej) => {
+        if (!("indexedDB" in window)) return rej(new Error("no idb"));
         const r = indexedDB.open(DB_NAME, 1);
         r.onupgradeneeded = (e) => {
           if (!e.target.result.objectStoreNames.contains(STORE)) e.target.result.createObjectStore(STORE, { keyPath: "accountId" });
@@ -503,7 +532,7 @@
 
     async function saveSnap(accountId, list) {
       const snap = { accountId, cases: list, updatedAt: Date.now() };
-      localStorage.setItem("snap_" + accountId, JSON.stringify(snap));
+      try { localStorage.setItem("snap_" + accountId, JSON.stringify(snap)); } catch (_) {}
       try {
         const db = await openDB();
         await new Promise((res, rej) => {
@@ -540,6 +569,7 @@
     }
 
     function switchSection(sec) {
+      if (!sec) return;
       document.querySelectorAll(".section").forEach((s) => s.classList.toggle("active", s.id === "sec-" + sec));
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === sec));
       document.querySelectorAll(".drawer-nav button").forEach((b) => b.classList.toggle("active", b.dataset.sec === sec));
@@ -548,10 +578,15 @@
     function openDrawer() { document.getElementById("drawer").classList.add("open"); document.getElementById("drawerBackdrop").classList.add("open"); }
     function closeDrawer() { document.getElementById("drawer").classList.remove("open"); document.getElementById("drawerBackdrop").classList.remove("open"); }
 
+    document.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest("[data-tab]");
+      if (tabBtn) return switchSection(tabBtn.dataset.tab);
+      const secBtn = e.target.closest("[data-sec]");
+      if (secBtn) return switchSection(secBtn.dataset.sec);
+    });
+
     document.getElementById("menuBtn").onclick = openDrawer;
     document.getElementById("drawerBackdrop").onclick = closeDrawer;
-    document.querySelectorAll(".tab-btn").forEach((b) => b.onclick = () => switchSection(b.dataset.tab));
-    document.querySelectorAll(".drawer-nav button").forEach((b) => b.onclick = () => switchSection(b.dataset.sec));
 
     document.getElementById("roleSelect").onchange = (e) => {
       document.getElementById("staffCodeBox").style.display = e.target.value === "staff" ? "block" : "none";
@@ -604,7 +639,7 @@
     };
     document.getElementById("enableNotifBtn").onclick = async () => {
       if ("Notification" in window) {
-        const p = await Notification.requestPermission();
+        const p = await Notification.requestPermission().catch(() => "denied");
         toast(p === "granted" ? "تم تفعيل الإشعارات" : "لم يتم منح إذن الإشعارات");
       }
       playTone();
@@ -654,28 +689,54 @@
       renderNotes();
     };
 
+    function populateGovFilter() {
+      const sel = document.getElementById("govFilter");
+      const current = sel.value;
+      const govs = [...new Set(getAllCourts().map((c) => c.gov))];
+      sel.innerHTML = `<option value="">كل المحافظات</option>` + govs.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+      sel.value = current;
+    }
+
     function renderCourts() {
       const q = (document.getElementById("courtSearch").value || "").trim().toLowerCase();
       const gov = document.getElementById("govFilter").value;
-      const list = COURTS_DIRECTORY.filter((c) => (!gov || c.gov === gov) && (!q || `${c.name} ${c.gov} ${c.type}`.toLowerCase().includes(q)));
-      document.getElementById("courtsContainer").innerHTML = list.map((c) => `
-        <div class="court-card">
-          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-            <strong>🏛️ ${esc(c.name)}</strong>
-            <span class="chip" style="background:#e0e7ff; color:#1e3a8a;">${esc(c.gov)} • ${esc(c.type)}</span>
+      const list = getAllCourts().filter((c) => (!gov || c.gov === gov) && (!q || `${c.name} ${c.gov} ${c.type}`.toLowerCase().includes(q)));
+      document.getElementById("courtsCount").textContent = `عدد المحاكم المعروضة: ${list.length}`;
+      document.getElementById("courtsContainer").innerHTML = list.map((c) => {
+        const query = `${c.name} ${c.gov} مصر`;
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+        return `
+          <div class="court-card">
+            <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+              <strong>🏛️ ${esc(c.name)}</strong>
+              <span class="chip gov">${esc(c.gov)} • ${esc(c.type)}</span>
+            </div>
+            <div class="row">
+              <a class="btn teal" target="_blank" rel="noopener" href="${mapsUrl}">🗺️ فتح على خرائط Google</a>
+              <button class="btn" type="button" onclick="pickCourtForCase('${esc(c.name)}','${esc(mapsUrl)}')">اختيار للجلسة</button>
+            </div>
           </div>
-          <div class="row">
-            <a class="btn teal" style="text-decoration:none;" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.query)}">🗺️ فتح على خرائط Google</a>
-            <button class="btn" type="button" onclick="pickCourtForCase('${esc(c.name)}','${esc(c.query)}')">اختيار للجلسة</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
-    window.pickCourtForCase = (name, query) => {
+    window.pickCourtForCase = (name, mapsUrl) => {
       document.getElementById("courtName").value = name;
-      document.getElementById("courtLocationUrl").value = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+      document.getElementById("courtLocationUrl").value = mapsUrl;
       switchSection("add");
       toast("تم اختيار المحكمة للنموذج");
+    };
+    document.getElementById("addCustomCourtBtn").onclick = () => {
+      const name = document.getElementById("customCourtName").value.trim();
+      const gov = document.getElementById("customCourtGov").value.trim() || "أخرى";
+      const type = document.getElementById("customCourtType").value.trim() || "محكمة";
+      if (!name) return toast("أدخل اسم المحكمة");
+      const extra = JSON.parse(localStorage.getItem(CUSTOM_COURTS_KEY) || "[]");
+      extra.push({ name, gov, type });
+      localStorage.setItem(CUSTOM_COURTS_KEY, JSON.stringify(extra));
+      document.getElementById("customCourtName").value = "";
+      populateGovFilter();
+      renderCourts();
+      toast("تمت إضافة المحكمة للدليل");
     };
     document.getElementById("courtSearch").oninput = renderCourts;
     document.getElementById("govFilter").onchange = renderCourts;
@@ -697,7 +758,7 @@
       });
       document.getElementById("casesContainer").innerHTML = filtered.length ? filtered.map((c) => {
         const docsCount = (c.docs || []).length;
-        const mapLink = c.courtLocationUrl || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.courtName || ""));
+        const mapLink = c.courtLocationUrl || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((c.courtName || "") + " مصر"));
         return `
           <div class="session-card">
             <h4 style="margin:0;">🏛️ ${esc(c.courtName)}</h4>
@@ -715,10 +776,10 @@
             <div class="update-box">📝 آخر المستجدات: ${esc(c.caseUpdate || "لا توجد مستجدات")}</div>
             <div class="row">
               <button class="btn dark" type="button" onclick="openDocs('${esc(c.id)}')">📎 المستندات (${docsCount})</button>
-              <a class="btn teal" style="text-decoration:none;" target="_blank" rel="noopener" href="${esc(mapLink)}">🏛️ الموقع</a>
+              <a class="btn teal" target="_blank" rel="noopener" href="${esc(mapLink)}">🏛️ الموقع</a>
               <button class="btn" type="button" onclick="openUpdateModal('${esc(c.id)}')">تحديث المستجدات</button>
               <button class="btn sky" type="button" onclick="shareCase('${esc(c.id)}')">📤 مشاركة الجلسة</button>
-              <button class="btn amber" style="background:var(--amber); color:var(--amber-ink);" type="button" onclick="staffBundle('${esc(c.id)}')">📦 حزمة موظف</button>
+              <button class="btn amber" type="button" onclick="staffBundle('${esc(c.id)}')">📦 حزمة موظف</button>
               <button class="btn" type="button" onclick="editCase('${esc(c.id)}')">تعديل</button>
             </div>
           </div>
@@ -917,6 +978,7 @@
       document.getElementById("assignedLawyer").disabled = session.role !== "principal";
       renderLawyers();
       renderNotes();
+      populateGovFilter();
       renderCourts();
       const snap = await loadSnap("principal_1");
       cases = filterBySession(snap.cases || []);
@@ -925,19 +987,24 @@
 
     (async function init() {
       try {
-        const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-        if (s?.accountId) session = s;
-      } catch (_) {}
-      try {
-        const tone = JSON.parse(localStorage.getItem(SOUND_KEY) || "{}");
-        if (tone.enabled) document.getElementById("soundEnabled").value = tone.enabled;
-        if (tone.dataUrl) customToneDataUrl = tone.dataUrl;
-        if (tone.label) document.getElementById("toneLabel").textContent = tone.label;
-      } catch (_) {}
-      document.getElementById("netLine").textContent = navigator.onLine
-        ? "☁️ متصل (التخزين المحلي يعمل أيضاً بدون إنترنت)"
-      await refreshUI();
-      if (navigator.onLine) syncWorker("pull").catch(() => {});
+        try {
+          const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+          if (s?.accountId) session = s;
+        } catch (_) {}
+        try {
+          const tone = JSON.parse(localStorage.getItem(SOUND_KEY) || "{}");
+          if (tone.enabled) document.getElementById("soundEnabled").value = tone.enabled;
+          if (tone.dataUrl) customToneDataUrl = tone.dataUrl;
+          if (tone.label) document.getElementById("toneLabel").textContent = tone.label;
+        } catch (_) {}
+        document.getElementById("netLine").textContent = navigator.onLine
+          ? "☁️ متصل (التخزين المحلي يعمل أيضاً بدون إنترنت)"
+          : "💾 وضع أوفلاين (التخزين المحلي يعمل بدون إنترنت)";
+        await refreshUI();
+        if (navigator.onLine) syncWorker("pull").catch(() => {});
+      } catch (err) {
+        console.error(err);
+      }
     })();
   </script>
 </body>
