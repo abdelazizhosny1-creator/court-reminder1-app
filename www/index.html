@@ -142,6 +142,40 @@
     .section { display: none; }
     .section.active { display: block; }
 
+    /* قائمة اقتراحات المحاكم المنسدلة */
+    .court-picker-wrap { position: relative; }
+    .court-suggestions {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      left: 0;
+      background: #fff;
+      border: 1px solid var(--navy);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      max-height: 250px;
+      overflow-y: auto;
+      z-index: 80;
+      display: none;
+    }
+    .court-suggestions.open { display: block; }
+    .court-option {
+      width: 100%;
+      text-align: right;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .court-option:last-child { border-bottom: 0; }
+    .court-option:hover { background: var(--soft); }
+
     .session-card {
       border: 1px solid var(--border); border-right: 4px solid var(--navy);
       border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fff;
@@ -159,19 +193,34 @@
       border: 1px solid var(--border); border-right: 4px solid var(--teal);
       border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--soft);
     }
+    .doc-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: var(--soft);
+    }
+    .doc-preview-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: block;
+      border: 1px solid var(--border);
+    }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 200;
       display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      width: 100%; max-width: 500px; background: #fff; border-radius: 14px;
+      width: 100%; max-width: 560px; background: #fff; border-radius: 14px;
       padding: 18px; border: 1px solid var(--border); max-height: 88vh; overflow-y: auto;
     }
     .toast {
       position: fixed; bottom: 16px; left: 16px; z-index: 300;
       background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px;
-      font-size: 13px; display: none;
+      font-size: 13px; display: none; max-width: 90vw;
     }
   </style>
 </head>
@@ -194,7 +243,7 @@
 
       <div style="margin-bottom:10px;">
         <label for="gateOfficeCode">رمز المكتب (اختياري)</label>
-        <input id="gateOfficeCode" placeholder="اتركه فارغاً للوضع العام أو اكتب أي رمز (مثلاً CR-7K4M-9P2X-84)" />
+        <input id="gateOfficeCode" placeholder="اتركه فارغاً للوضع العام أو اكتب أي رمز (مثلاً HOSNY_2027)" />
         <div class="hint">تخصيص الرمز يعزل بيانات مكتبك؛ تركه فارغاً يفتح مساحة عامة تلقائية.</div>
       </div>
 
@@ -316,7 +365,14 @@
         <form id="caseForm">
           <input type="hidden" id="editCaseId" />
           <div class="grid-2">
-            <div><label>اسم المحكمة</label><input id="courtName" required placeholder="محكمة الحسينية الجزئية" /></div>
+            <div class="court-picker-wrap">
+              <label for="courtName">اسم المحكمة (اكتب أو اضغط لاختيار محكمة)</label>
+              <div class="row" style="gap:6px;">
+                <input id="courtName" required placeholder="مثال: الحسينية أو الزقازيق..." autocomplete="off" style="flex:1;" />
+                <button id="toggleCourtSuggestBtn" class="btn" type="button" title="عرض المحاكم">🏛️</button>
+              </div>
+              <div id="courtSuggestions" class="court-suggestions"></div>
+            </div>
             <div><label>رقم الجلسة / القضية</label><input id="sessionNumber" required placeholder="2027/5628" /></div>
             <div><label>تاريخ وموعد الجلسة</label><input id="sessionDate" type="datetime-local" required /></div>
             <div><label>تذكير مسبق</label><input id="reminderDate" type="datetime-local" /></div>
@@ -437,14 +493,15 @@
   <script>
     const WORKER_SYNC_URL = "https://court-reminder-sync.abdelazizhosny1.workers.dev/";
     const PUBLIC_OFFICE_SCOPE = "PUBLIC_OFFICE";
-    const CFG_KEY = "court_cfg_v8";
-    const SESSION_KEY = "court_session_v8";
-    const SOUND_KEY = "court_sound_v8";
-    const NOTES_KEY = "court_notes_v8";
-    const LAWYERS_KEY = "court_lawyers_v8";
-    const CUSTOM_COURTS_KEY = "court_custom_directory_v8";
-    const DB_NAME = "CourtReminderDB_v8";
+    const CFG_KEY = "court_cfg_v9";
+    const SESSION_KEY = "court_session_v9";
+    const SOUND_KEY = "court_sound_v9";
+    const NOTES_KEY = "court_notes_v9";
+    const LAWYERS_KEY = "court_lawyers_v9";
+    const CUSTOM_COURTS_KEY = "court_custom_directory_v9";
+    const DB_NAME = "CourtReminderDB_v9";
     const STORE = "snapshots";
+    const DOC_STORE = "documents";
 
     const EGYPT_COURTS = [
       // محاكم عليا
@@ -557,12 +614,19 @@
     let authMode = "principal";
     let cases = [];
     let customToneDataUrl = "";
+    let activeDocsCaseId = "";
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const toast = (msg) => {
       const el = document.getElementById("toast");
       el.textContent = msg; el.style.display = "block";
-      clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = "none", 2600);
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = "none", 3200);
+    };
+
+    const normalizeWorkerUrl = () => {
+      const raw = WORKER_SYNC_URL.trim();
+      if (!raw) return "https://court-reminder-sync.abdelazizhosny1.workers.dev/";
+      return raw.startsWith("http") ? (raw.endsWith("/") ? raw : raw + "/") : "https://" + raw.replace(/^\/+/, "");
     };
 
     const getCfg = () => {
@@ -601,9 +665,11 @@
     function openDB() {
       return new Promise((res, rej) => {
         if (!("indexedDB" in window)) return rej(new Error("no idb"));
-        const r = indexedDB.open(DB_NAME, 1);
+        const r = indexedDB.open(DB_NAME, 2);
         r.onupgradeneeded = (e) => {
-          if (!e.target.result.objectStoreNames.contains(STORE)) e.target.result.createObjectStore(STORE, { keyPath: "scopeKey" });
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "scopeKey" });
+          if (!db.objectStoreNames.contains(DOC_STORE)) db.createObjectStore(DOC_STORE, { keyPath: "id" });
         };
         r.onsuccess = () => res(r.result);
         r.onerror = () => rej(r.error);
@@ -635,6 +701,36 @@
       } catch (_) {}
       try { return JSON.parse(localStorage.getItem("snap_" + scopeKey) || "null") || { cases: [] }; }
       catch { return { cases: [] }; }
+    }
+
+    async function saveDocRecord(docRec) {
+      const db = await openDB();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(DOC_STORE, "readwrite");
+        tx.objectStore(DOC_STORE).put(docRec);
+        tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    async function getDocsForCase(caseId) {
+      try {
+        const db = await openDB();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction(DOC_STORE, "readonly");
+          const q = tx.objectStore(DOC_STORE).getAll();
+          q.onsuccess = () => res((q.result || []).filter((d) => d.caseId === caseId));
+          q.onerror = () => rej(q.error);
+        });
+      } catch (_) { return []; }
+    }
+
+    async function deleteDocRecord(docId) {
+      const db = await openDB();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(DOC_STORE, "readwrite");
+        tx.objectStore(DOC_STORE).delete(docId);
+        tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+      });
     }
 
     function filterBySession(list) {
@@ -733,10 +829,49 @@
       if (tabBtn) return switchSection(tabBtn.dataset.tab);
       const secBtn = e.target.closest("[data-sec]");
       if (secBtn) return switchSection(secBtn.dataset.sec);
+      if (!e.target.closest(".court-picker-wrap")) {
+        document.getElementById("courtSuggestions").classList.remove("open");
+      }
     });
 
     document.getElementById("menuBtn").onclick = openDrawer;
     document.getElementById("drawerBackdrop").onclick = closeDrawer;
+
+    /* قائمة المحاكم الفورية عند تحديد/كتابة حقل اسم المحكمة */
+    function renderCourtSuggestions() {
+      const input = document.getElementById("courtName");
+      const box = document.getElementById("courtSuggestions");
+      const q = (input.value || "").trim().toLowerCase();
+      const matches = getAllCourts()
+        .filter((c) => !q || `${c.name} ${c.gov} ${c.type}`.toLowerCase().includes(q))
+        .slice(0, 18);
+
+      box.innerHTML = matches.length
+        ? matches.map((c) => `
+            <button type="button" class="court-option" onclick="selectCourtFromInput('${esc(c.name)}','${esc(c.gov)}')">
+              <span><strong>🏛️ ${esc(c.name)}</strong></span>
+              <span class="chip gov">${esc(c.gov)} • ${esc(c.type)}</span>
+            </button>
+          `).join("") + `<button type="button" class="court-option" style="justify-content:center; color:var(--teal); font-weight:700;" onclick="switchSection('courts')">عرض كل المحاكم في الدليل الكامل</button>`
+        : `<button type="button" class="court-option" onclick="switchSection('courts')">لا يوجد تطابق مباشر — فتح دليل المحاكم</button>`;
+      box.classList.add("open");
+    }
+
+    window.selectCourtFromInput = (name, gov) => {
+      document.getElementById("courtName").value = name;
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${gov} مصر`)}`;
+      document.getElementById("courtLocationUrl").value = mapsUrl;
+      document.getElementById("courtSuggestions").classList.remove("open");
+      toast("تم تحديد المحكمة وربط الموقع");
+    };
+
+    document.getElementById("courtName").addEventListener("focus", renderCourtSuggestions);
+    document.getElementById("courtName").addEventListener("input", renderCourtSuggestions);
+    document.getElementById("toggleCourtSuggestBtn").onclick = () => {
+      const box = document.getElementById("courtSuggestions");
+      if (box.classList.contains("open")) box.classList.remove("open");
+      else renderCourtSuggestions();
+    };
 
     document.getElementById("roleSelect").onchange = (e) => {
       document.getElementById("staffCodeBox").style.display = e.target.value === "staff" ? "block" : "none";
@@ -942,22 +1077,110 @@
       }).join("") : `<div class="card"><p style="color:var(--muted); margin:0;">لا توجد جلسات مطابقة.</p></div>`;
     }
 
-    window.openDocs = (id) => {
+    /* إدارة المستندات: صور + PDF + تصوير مباشر بالكاميرا */
+    window.openDocs = async (id) => {
+      activeDocsCaseId = id;
       const c = cases.find((x) => x.id === id);
       if (!c) return;
-      const docs = c.docs || [];
+      const files = await getDocsForCase(id);
+      const legacyNames = (c.docs || []).filter((d) => typeof d === "string");
+
       openModal("مستندات الجلسة " + c.sessionNumber, `
-        <input id="docNameInput" placeholder="اسم المستند أو المذكرة..." style="margin-bottom:8px;" />
-        <button class="btn navy" type="button" onclick="addDoc('${esc(id)}')">إضافة مستند</button>
-        <ul style="margin-top:10px;">${docs.map((d) => `<li>${esc(d)}</li>`).join("") || "<li>لا توجد مستندات</li>"}</ul>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label for="docCategory">نوع الورقة القانونية</label>
+            <select id="docCategory">
+              <option value="توكيل">توكيل</option>
+              <option value="محضر">محضر</option>
+              <option value="إعلان">إعلان</option>
+              <option value="مذكرة">مذكرة دفاع</option>
+              <option value="حكم / قرار">حكم / قرار</option>
+              <option value="أوراق أخرى">أوراق أخرى</option>
+            </select>
+          </div>
+          <div>
+            <label for="docTitleInput">وصف مختصر (اختياري)</label>
+            <input id="docTitleInput" placeholder="مثال: توكيل رسمي عام رقم..." />
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <label class="btn teal" style="margin:0;">📷 تصوير بالكاميرا
+            <input id="docCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleDocFiles(this.files)" />
+          </label>
+          <label class="btn navy" style="margin:0;">📄 رفع صور أو PDF
+            <input id="docUploadInput" type="file" accept="image/*,application/pdf" multiple style="display:none;" onchange="handleDocFiles(this.files)" />
+          </label>
+        </div>
+        <div id="docsListBox">
+          ${files.map((f) => `
+            <div class="doc-item">
+              <div class="row" style="justify-content:space-between;">
+                <div>
+                  <span class="chip amber">${esc(f.category || "مستند")}</span>
+                  <strong>${esc(f.title || f.name)}</strong>
+                </div>
+                <button class="btn danger" type="button" onclick="removeCaseDoc('${esc(f.id)}')">حذف</button>
+              </div>
+              ${(f.mime || "").startsWith("image/") && f.dataUrl
+                ? `<img class="doc-preview-img" src="${f.dataUrl}" alt="${esc(f.name)}" />`
+                : `<div class="row" style="margin-top:8px;"><a class="btn" href="${f.dataUrl}" download="${esc(f.name)}">تحميل / فتح PDF</a></div>`
+              }
+            </div>
+          `).join("")}
+          ${legacyNames.map((n) => `<div class="doc-item">📄 ${esc(n)}</div>`).join("")}
+          ${(!files.length && !legacyNames.length) ? `<p style="color:var(--muted); margin:0;">لا توجد مستندات مرفقة بهذه الجلسة.</p>` : ""}
+        </div>
       `);
     };
-    window.addDoc = async (id) => {
-      const name = document.getElementById("docNameInput").value.trim();
-      if (!name) return;
-      await mutateCase(id, (c) => ({ ...c, docs: [...(c.docs || []), name], updatedAt: Date.now() }));
-      openDocs(id);
+
+    window.handleDocFiles = async (fileList) => {
+      if (!fileList || !fileList.length || !activeDocsCaseId) return;
+      const category = document.getElementById("docCategory")?.value || "أوراق أخرى";
+      const customTitle = document.getElementById("docTitleInput")?.value.trim() || "";
+      const added = [];
+
+      for (const file of Array.from(fileList)) {
+        const dataUrl = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(String(r.result || ""));
+          r.onerror = () => rej(r.error);
+          r.readAsDataURL(file);
+        });
+        const rec = {
+          id: "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          caseId: activeDocsCaseId,
+          category,
+          title: customTitle || file.name,
+          name: file.name,
+          mime: file.type || "application/octet-stream",
+          dataUrl,
+          createdAt: Date.now()
+        };
+        await saveDocRecord(rec);
+        added.push(`${category}: ${rec.title}`);
+      }
+
+      await mutateCase(activeDocsCaseId, (c) => ({
+        ...c,
+        docs: [...(c.docs || []), ...added],
+        updatedAt: Date.now()
+      }));
+      toast("تم حفظ المستندات محلياً");
+      await openDocs(activeDocsCaseId);
     };
+
+    window.removeCaseDoc = async (docId) => {
+      await deleteDocRecord(docId);
+      const remaining = await getDocsForCase(activeDocsCaseId);
+      await mutateCase(activeDocsCaseId, (c) => ({
+        ...c,
+        docs: remaining.map((f) => `${f.category}: ${f.title}`),
+        updatedAt: Date.now()
+      }));
+      toast("تم حذف المستند");
+      await openDocs(activeDocsCaseId);
+    };
+
     window.openUpdateModal = (id) => {
       const c = cases.find((x) => x.id === id);
       if (!c) return;
@@ -1050,6 +1273,7 @@
     document.getElementById("searchCases").oninput = renderCases;
 
     async function syncWorker(action) {
+      const endpoint = normalizeWorkerUrl();
       const cfg = getCfg();
       const rawOffice = document.getElementById("officeCodeInput").value.trim().toUpperCase() || cfg.officeCode || "";
       const officeScope = getEffectiveOffice(rawOffice);
@@ -1069,7 +1293,7 @@
       };
       if (bearer) headers.Authorization = "Bearer " + bearer;
 
-      const res = await fetch(WORKER_SYNC_URL, {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers,
         body: JSON.stringify({
@@ -1094,8 +1318,8 @@
       toast(action === "push" ? "تم الرفع إلى السحابة" : "تمت المزامنة");
     }
 
-    document.getElementById("pushSyncBtn").onclick = () => syncWorker("push").catch(() => toast("تعذر الرفع — محفوظ محلياً"));
-    document.getElementById("pullSyncBtn").onclick = () => syncWorker("pull").catch(() => toast("تعذر المزامنة — وضع أوفلاين"));
+    document.getElementById("pushSyncBtn").onclick = () => syncWorker("push").catch((err) => toast(`تعذر الرفع (${err.message || "شبكة"}) — محفوظ محلياً`));
+    document.getElementById("pullSyncBtn").onclick = () => syncWorker("pull").catch((err) => toast(`تعذر المزامنة (${err.message || "شبكة"}) — وضع أوفلاين`));
     document.getElementById("saveSyncBtn").onclick = () => {
       setCfg({
         officeCode: document.getElementById("officeCodeInput").value.trim().toUpperCase(),
@@ -1127,7 +1351,7 @@
     async function refreshUI() {
       const cfg = getCfg();
       const scope = getEffectiveOffice(cfg.officeCode);
-      document.getElementById("workerUrlInput").value = WORKER_SYNC_URL;
+      document.getElementById("workerUrlInput").value = normalizeWorkerUrl();
       document.getElementById("officeCodeInput").value = cfg.officeCode || "";
       document.getElementById("bearerInput").value = cfg.bearer || "";
       document.getElementById("roleSelect").value = session.role;
