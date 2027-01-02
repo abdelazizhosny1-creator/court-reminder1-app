@@ -3,920 +3,579 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مفكرة الجلسات القضائية — عبدالعزيز حسني</title>
+  <title>مفكرة الجلسات القضائية</title>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f4f6f8;
       --card: #ffffff;
       --ink: #0f172a;
       --muted: #64748b;
       --primary: #0f766e;
       --primary-dark: #115e59;
-      --danger: #b91c1c;
       --border: #e2e8f0;
       --soft: #f8fafc;
+      --danger: #b91c1c;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      min-height: 100vh;
-      position: relative;
-      overflow-x: hidden;
     }
-
-    body::before {
-      content: "عبدالعزيز حسني • عبدالعزيز حسني • عبدالعزيز حسني";
-      position: fixed;
-      inset: -20%;
-      z-index: 0;
-      pointer-events: none;
-      font-size: 28px;
-      font-weight: 700;
-      color: rgba(15, 118, 110, 0.045);
-      transform: rotate(-22deg);
-      display: grid;
-      place-content: center;
-      text-align: center;
-      line-height: 4.5;
-      white-space: pre-wrap;
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 1;
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    header {
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      gap: 10px;
     }
-
-    .brand h1 { margin: 0; font-size: 18px; }
-    .brand small { color: var(--muted); font-size: 12px; }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #a7f3d0;
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--soft);
+      font-size: 20px; line-height: 1; cursor: pointer;
     }
-    .status-pill.offline {
-      background: #fef2f2;
-      color: #991b1b;
-      border-color: #fecaca;
+    .title-wrap h1 { margin: 0; font-size: 16px; }
+    .title-wrap small { color: var(--muted); font-size: 12px; }
+    .pill {
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
     }
+    .pill.offline { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
 
-    nav {
-      display: flex;
-      gap: 8px;
-      margin: 14px 0;
-      flex-wrap: wrap;
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      z-index: 80; display: none;
     }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      padding: 10px 12px;
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: -300px; width: 290px; max-width: 85vw; height: 100%;
+      background: var(--card); z-index: 90; padding: 18px;
+      display: flex; flex-direction: column; gap: 8px;
+      border-left: 1px solid var(--border); transition: right 0.2s ease;
     }
-
-    button {
-      cursor: pointer;
-      background: var(--card);
-      color: var(--ink);
-      font-weight: 600;
-      transition: 0.15s ease;
+    .drawer.open { right: 0; }
+    .drawer h3 { margin: 0 0 8px; font-size: 15px; }
+    .drawer button {
+      text-align: right; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--soft); cursor: pointer; font-weight: 600;
     }
-    button:hover { background: var(--soft); }
-    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.primary:hover { background: var(--primary-dark); }
-    button.danger { background: #fff; color: var(--danger); border-color: #fecaca; }
+    .drawer button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .page { display: none; }
-    .page.active { display: block; }
-
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
     }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-
-    .case-item {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      background: var(--soft);
-      margin-bottom: 10px;
-    }
-    .case-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #e0f2fe;
-      color: #075985;
-    }
-    .code-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #f1f5f9;
-      border: 1px dashed #94a3b8;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 13px;
-    }
-
-    .auth-gate {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(15, 23, 42, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .auth-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--card);
-      border-radius: 18px;
-      padding: 22px;
-      display: grid;
-      gap: 12px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-    .auth-card h2 { margin: 0; font-size: 20px; }
-    .auth-card p { margin: 0; color: var(--muted); font-size: 13px; }
-
+    input, select, textarea, button { font-family: inherit; font-size: 14px; border-radius: 10px; }
+    input, select, textarea { width: 100%; border: 1px solid var(--border); padding: 10px; background: #fff; }
+    button.btn { border: 1px solid var(--border); background: #fff; padding: 10px 14px; cursor: pointer; font-weight: 600; }
+    button.btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.btn.danger { color: var(--danger); border-color: #fecaca; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .subtabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .case-card { border: 1px solid var(--border); background: var(--soft); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 18px;
-      z-index: 10000;
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      display: none;
+      position: fixed; bottom: 16px; left: 16px; z-index: 120;
+      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; display: none; font-size: 13px;
     }
   </style>
 </head>
 <body>
-  <div id="authGate" class="auth-gate">
-    <div class="auth-card">
-      <h2>تسجيل الدخول إلى المكتب</h2>
-      <p>اختر صفتك لفتح الجلسات المخزنة على الجهاز فوراً ومزامنتها مع السحابة.</p>
-
-      <div>
-        <label for="authRole">الصفة</label>
-        <select id="authRole">
-          <option value="principal">محامٍ أساسي (عبدالعزيز حسني)</option>
-          <option value="staff">محامٍ موظف (بكود وصول خاص)</option>
-        </select>
-      </div>
-
-      <div id="authStaffCodeWrap" style="display:none;">
-        <label for="authStaffCode">كود وصول المحامي الموظف</label>
-        <input id="authStaffCode" type="text" placeholder="مثال: STF-101-A9K2" autocomplete="off" />
-      </div>
-
-      <div>
-        <label for="authOfficeCode">رمز المكتب السري (Office Code)</label>
-        <input id="authOfficeCode" type="password" value="CR-7K4M-9P2X-84" autocomplete="off" />
-      </div>
-
-      <button id="authLoginBtn" class="primary" type="button">دخول وفتح الجلسات</button>
-    </div>
-  </div>
-
-  <div class="app-shell">
-    <header>
-      <div class="brand">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuBtn" class="icon-btn" type="button" aria-label="القائمة">☰</button>
+      <div class="title-wrap">
         <h1>مفكرة الجلسات القضائية</h1>
-        <small id="sessionBanner">غير مسجل — جاري التحقق...</small>
+        <small id="roleLabel">محامٍ أساسي (principal_1)</small>
       </div>
-      <div class="row">
-        <span id="syncStatus" class="status-pill offline">وضع محلي</span>
-        <button id="logoutBtn" class="danger" type="button">تسجيل الخروج</button>
-      </div>
-    </header>
+    </div>
+    <span id="netPill" class="pill offline">وضع محلي</span>
+  </header>
 
-    <nav>
-      <button id="tabCases" class="primary" type="button">الجلسات</button>
-      <button id="tabSettings" type="button">الإعدادات والأكواد</button>
-      <button id="syncNowBtn" type="button">مزامنة الآن</button>
-      <button id="pushNowBtn" class="primary" type="button">رفع الجلسات</button>
-    </nav>
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="drawer" class="drawer">
+    <h3>القائمة الرئيسية</h3>
+    <button data-view="cases" class="active" type="button">الجلسات</button>
+    <button data-view="settings" type="button">الإعدادات</button>
+    <button data-view="sync" type="button">الاتصال والمزامنة</button>
+    <hr style="width:100%; border:0; border-top:1px solid var(--border); margin:8px 0;" />
+    <label for="roleSwitch">تبديل الصفة (اختياري)</label>
+    <select id="roleSwitch">
+      <option value="principal">محامٍ أساسي (principal_1)</option>
+      <option value="staff">محامٍ موظف (بكود)</option>
+    </select>
+    <div id="drawerStaffWrap" style="display:none; margin-top:6px;">
+      <input id="drawerStaffCode" placeholder="مثال: STF-101-A9K2" />
+    </div>
+    <button id="applyRoleBtn" type="button" style="margin-top:6px;">تطبيق الصفة</button>
+  </aside>
 
-    <section id="pageCases" class="page active">
+  <main class="container">
+    <!-- الصفحة الرئيسية: الجلسات -->
+    <section id="view-cases" class="view active">
       <div class="card">
         <h3 style="margin-top:0;">إضافة / تحديث جلسة</h3>
         <form id="caseForm">
           <input type="hidden" id="caseId" />
-          <div class="grid-3">
-            <div>
-              <label for="courtName">اسم المحكمة</label>
-              <input id="courtName" required placeholder="مثال: محكمة الأسرة / الاستئناف" />
-            </div>
-            <div>
-              <label for="sessionNumber">رقم الجلسة / القضية</label>
-              <input id="sessionNumber" required placeholder="مثال: 452 لسنة 2027" />
-            </div>
-            <div>
-              <label for="sessionDate">تاريخ الجلسة</label>
-              <input id="sessionDate" type="date" required />
-            </div>
-            <div>
-              <label for="plaintiff">المدعي</label>
-              <input id="plaintiff" placeholder="اسم المدعي" />
-            </div>
-            <div>
-              <label for="defendant">المدعى عليه</label>
-              <input id="defendant" placeholder="اسم المدعى عليه" />
-            </div>
-            <div>
-              <label for="clientName">الموكل</label>
-              <input id="clientName" placeholder="اسم الموكل" />
-            </div>
-          </div>
-          <div class="grid-2" style="margin-top:10px;">
-            <div>
-              <label for="assignedStaffCode">إسناد إلى كود موظف (للمحامي الأساسي)</label>
-              <select id="assignedStaffCode"></select>
-            </div>
-            <div>
-              <label for="caseUpdate">تحديثات / قرار الجلسة</label>
-              <input id="caseUpdate" placeholder="مثال: تأجيل للإعلان / تقديم مذكرة" />
-            </div>
+          <div class="grid">
+            <div><label>اسم المحكمة</label><input id="courtName" required placeholder="الحسينية" /></div>
+            <div><label>رقم الجلسة / القضية</label><input id="sessionNumber" required placeholder="2027/5648" /></div>
+            <div><label>تاريخ الجلسة</label><input id="sessionDate" type="date" required /></div>
+            <div><label>المدعي</label><input id="plaintiff" placeholder="اسم المدعي" /></div>
+            <div><label>المدعى عليه</label><input id="defendant" placeholder="اسم المدعى عليه" /></div>
+            <div><label>الموكل</label><input id="clientName" placeholder="اسم الموكل" /></div>
+            <div><label>إسناد إلى كود موظف</label><select id="assignedStaffCode"></select></div>
+            <div><label>تحديثات / قرار الجلسة</label><input id="caseUpdate" placeholder="تأجيل للإعلان / تقديم مذكرة" /></div>
           </div>
           <div class="row" style="margin-top:12px;">
-            <button type="submit" class="primary">حفظ الجلسة محلياً</button>
-            <button type="button" id="resetFormBtn">تفريغ الحقول</button>
+            <button class="btn primary" type="submit">حفظ الجلسة</button>
+            <button class="btn" type="button" id="clearFormBtn">تفريغ</button>
           </div>
         </form>
       </div>
 
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <h3 style="margin:0;">الجلسات المعروضة (<span id="casesCount">0</span>)</h3>
-          <input id="searchInput" placeholder="بحث برقم الجلسة أو الموكل أو المحكمة..." style="min-width:240px;" />
+          <h3 style="margin:0;">الجلسات (<span id="casesCount">0</span>)</h3>
+          <input id="searchBox" placeholder="بحث..." style="max-width:240px;" />
         </div>
         <div id="casesList"></div>
       </div>
     </section>
 
-    <section id="pageSettings" class="page">
-      <div class="card">
-        <h3 style="margin-top:0;">إعدادات المزامنة والأمان</h3>
-        <div class="grid-3">
+    <!-- صفحة الإعدادات (بداخلها: أصوات الإشعارات + تعريف المبرمج) -->
+    <section id="view-settings" class="view">
+      <div class="subtabs">
+        <button class="btn primary" id="subtabSettingsMain" type="button">الإعدادات</button>
+        <button class="btn" id="subtabSyncFromSettings" type="button">الاتصال والمزامنة</button>
+      </div>
+
+      <div class="card" id="soundSection">
+        <h3 style="margin-top:0;">أصوات الإشعارات</h3>
+        <div class="grid">
           <div>
-            <label>رابط المزامنة المدمج (ثابت)</label>
-            <input id="settingsWorkerUrl" readonly />
+            <label>تفعيل الإشعارات الصوتية</label>
+            <select id="soundEnabled">
+              <option value="on">مفعّل</option>
+              <option value="off">متوقف</option>
+            </select>
           </div>
           <div>
-            <label for="settingsOfficeCode">رمز المكتب السري (Office Code)</label>
-            <input id="settingsOfficeCode" type="password" />
-          </div>
-          <div>
-            <label for="settingsBearer">رمز تحقق إضافي (Bearer اختياري)</label>
-            <input id="settingsBearer" type="password" placeholder="اتركه فارغاً إن لم يُفعّل" />
+            <label>نغمة مخصصة من الهاتف</label>
+            <input id="customRingtoneInput" type="file" accept="audio/*" />
           </div>
         </div>
-        <div class="row" style="margin-top:12px;">
-          <button id="saveSettingsBtn" class="primary" type="button">حفظ ومزامنة السجل</button>
-          <button id="exportJsonBtn" type="button">تصدير نسخة احتياطية (JSON)</button>
-          <label style="margin:0; cursor:pointer; background:#fff; border:1px solid var(--border); padding:10px 12px; border-radius:10px; font-weight:600;">
-            استيراد JSON
-            <input id="importJsonInput" type="file" accept="application/json" style="display:none;" />
-          </label>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn" id="testSoundBtn" type="button">اختبار الصوت</button>
+          <button class="btn primary" id="saveSoundBtn" type="button">حفظ إعدادات الصوت</button>
+          <small id="ringtoneName" style="color:var(--muted);"></small>
         </div>
       </div>
 
-      <div class="card" id="staffCodesCard">
-        <h3 style="margin-top:0;">إدارة أكواد وصول المحامين الموظفين</h3>
-        <p style="color:var(--muted); font-size:13px; margin-top:0;">
-          يتم اعتماد سجل الأكواد في السحابة ليتمكن الـ Worker من التحقق من الموظف وعزل جلساته.
+      <div class="card">
+        <h3 style="margin-top:0;">عن المبرمج</h3>
+        <p style="margin:0; line-height:1.8;">
+          <strong>الاسم:</strong> عبد العزيز حسني محمد<br />
+          <strong>المؤهل:</strong> حاصل على ليسانس الشريعة والقانون
         </p>
-        <div class="grid-3">
-          <div>
-            <label for="newStaffName">اسم الموظف</label>
-            <input id="newStaffName" placeholder="مثال: أ. محمد علي" />
-          </div>
-          <div>
-            <label for="newStaffCode">الكود (اتركه لتوليد تلقائي)</label>
-            <input id="newStaffCode" placeholder="STF-201-X7M4" />
-          </div>
-          <div style="display:flex; align-items:flex-end;">
-            <button id="addStaffCodeBtn" class="primary" type="button" style="width:100%;">إضافة / توليد كود موظف</button>
-          </div>
-        </div>
-        <div id="staffCodesList" style="margin-top:14px;"></div>
       </div>
     </section>
-  </div>
+
+    <!-- صفحة الاتصال والمزامنة -->
+    <section id="view-sync" class="view">
+      <div class="subtabs">
+        <button class="btn" id="subtabBackSettings" type="button">الإعدادات</button>
+        <button class="btn primary" type="button">الاتصال والمزامنة</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">الاتصال والمزامنة السحابية</h3>
+        <div class="grid">
+          <div><label>رابط المزامنة المدمج</label><input id="workerUrlView" readonly /></div>
+          <div><label>رمز المكتب (Office Code)</label><input id="officeCodeInput" type="password" /></div>
+          <div><label>Bearer (اختياري)</label><input id="bearerInput" type="password" /></div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn primary" id="pushBtn" type="button">رفع الجلسات</button>
+          <button class="btn" id="pullBtn" type="button">مزامنة الآن</button>
+          <button class="btn" id="saveSyncCfgBtn" type="button">حفظ بيانات الاتصال</button>
+          <button class="btn" id="exportBtn" type="button">تصدير JSON</button>
+          <label class="btn" style="margin:0;">استيراد JSON <input id="importInput" type="file" accept="application/json" style="display:none;" /></label>
+        </div>
+      </div>
+
+      <div class="card" id="staffAdminCard">
+        <h3 style="margin-top:0;">أكواد الموظفين</h3>
+        <div class="grid">
+          <div><label>اسم الموظف</label><input id="staffNameInput" placeholder="أ. محمد علي" /></div>
+          <div><label>الكود</label><input id="staffCodeInput" placeholder="STF-201-X7M4" /></div>
+          <div style="display:flex; align-items:flex-end;"><button class="btn primary" id="addStaffBtn" type="button" style="width:100%;">إضافة كود</button></div>
+        </div>
+        <div id="staffList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+  </main>
 
   <div id="toast" class="toast"></div>
 
   <script>
     const WORKER_SYNC_URL = "https://court-reminder-sync.abdelazizhosny1.workers.dev/";
     const DEFAULT_OFFICE_CODE = "CR-7K4M-9P2X-84";
+    const CFG_KEY = "court_cfg_v4";
+    const SESSION_KEY = "court_session_v4";
+    const STAFF_KEY = "court_staff_v4";
+    const SOUND_KEY = "court_sound_v4";
+    const DB_NAME = "CourtReminderDB_v4";
+    const STORE = "snapshots";
 
-    const AUTH_STORAGE_KEY = "court_active_session_v3";
-    const OFFICE_CONFIG_KEY = "court_office_config_v3";
-    const STAFF_CODES_KEY = "court_staff_access_codes_v3";
+    let session = { role: "principal", accountId: "principal_1", staffCode: "" };
+    let cases = [];
+    let customRingtoneDataUrl = "";
 
-    const DB_NAME = "CourtReminderDeviceDB";
-    const DB_VERSION = 1;
-    const STORE_NAME = "sessions_by_account";
-
-    let currentSession = null;
-    let currentCases = [];
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function showToast(msg) {
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const toast = (msg) => {
       const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { el.style.display = "none"; }, 2800);
-    }
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = "none", 2600);
+    };
 
-    function normalizeUrl(url) {
-      const u = (url || WORKER_SYNC_URL).trim();
-      return u.endsWith("/") ? u : `${u}/`;
-    }
+    const getCfg = () => {
+      try { return { officeCode: DEFAULT_OFFICE_CODE, bearer: "", ...JSON.parse(localStorage.getItem(CFG_KEY) || "{}") }; }
+      catch { return { officeCode: DEFAULT_OFFICE_CODE, bearer: "" }; }
+    };
+    const setCfg = (cfg) => localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
 
-    async function sha256Hex(input) {
-      const data = new TextEncoder().encode(String(input || "").trim().toUpperCase());
-      const digest = await crypto.subtle.digest("SHA-256", data);
-      return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    function getOfficeConfig() {
+    const getStaff = () => {
       try {
-        const parsed = JSON.parse(localStorage.getItem(OFFICE_CONFIG_KEY) || "{}");
-        return {
-          officeCode: (parsed.officeCode || DEFAULT_OFFICE_CODE).trim().toUpperCase(),
-          bearer: (parsed.bearer || "").trim(),
-          workerUrl: WORKER_SYNC_URL
+        const arr = JSON.parse(localStorage.getItem(STAFF_KEY) || "null");
+        return Array.isArray(arr) && arr.length ? arr : [
+          { code: "STF-101-A9K2", name: "محامٍ موظف 1", accountId: "staff_101" }
+        ];
+      } catch { return []; }
+    };
+    const setStaff = (arr) => localStorage.setItem(STAFF_KEY, JSON.stringify(arr));
+
+    function openDB() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open(DB_NAME, 1);
+        r.onupgradeneeded = (e) => {
+          if (!e.target.result.objectStoreNames.contains(STORE)) e.target.result.createObjectStore(STORE, { keyPath: "accountId" });
         };
-      } catch {
-        return { officeCode: DEFAULT_OFFICE_CODE, bearer: "", workerUrl: WORKER_SYNC_URL };
-      }
-    }
-
-    function saveOfficeConfig(officeCode, bearer = "") {
-      localStorage.setItem(OFFICE_CONFIG_KEY, JSON.stringify({
-        officeCode: (officeCode || DEFAULT_OFFICE_CODE).trim().toUpperCase(),
-        bearer: (bearer || "").trim(),
-        workerUrl: WORKER_SYNC_URL
-      }));
-    }
-
-    function getStaffCodes() {
-      const defaults = [
-        { code: "STF-101-A9K2", name: "محامٍ موظف 1", accountId: "staff_101" },
-        { code: "STF-102-M4P8", name: "محامٍ موظف 2", accountId: "staff_102" }
-      ];
-      try {
-        const saved = JSON.parse(localStorage.getItem(STAFF_CODES_KEY) || "null");
-        return Array.isArray(saved) && saved.length ? saved : defaults;
-      } catch {
-        return defaults;
-      }
-    }
-
-    function saveStaffCodes(list) {
-      localStorage.setItem(STAFF_CODES_KEY, JSON.stringify(list));
-    }
-
-    function generateStaffCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      const arr = new Uint32Array(4);
-      crypto.getRandomValues(arr);
-      const part = [...arr].map((n) => chars[n % chars.length]).join("");
-      const num = Math.floor(100 + (arr[0] % 899));
-      return `STF-${num}-${part}`;
-    }
-
-    function openDeviceDB() {
-      return new Promise((resolve, reject) => {
-        if (!("indexedDB" in window)) return reject(new Error("IndexedDB unavailable"));
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: "accountId" });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
       });
     }
 
-    function cacheKeyForAccount(accountId) {
-      return `court_snapshot_${accountId}`;
-    }
-
-    async function saveSnapshotToDevice(accountId, cases, meta = {}) {
-      const snapshot = {
-        accountId,
-        cases: Array.isArray(cases) ? cases : [],
-        updatedAt: Date.now(),
-        ...meta
-      };
-      try { localStorage.setItem(cacheKeyForAccount(accountId), JSON.stringify(snapshot)); } catch (_) {}
+    async function saveSnap(accountId, list) {
+      const snap = { accountId, cases: list, updatedAt: Date.now() };
+      localStorage.setItem("snap_" + accountId, JSON.stringify(snap));
       try {
-        const db = await openDeviceDB();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, "readwrite");
-          tx.objectStore(STORE_NAME).put(snapshot);
-          tx.oncomplete = resolve;
-          tx.onerror = () => reject(tx.error);
+        const db = await openDB();
+        await new Promise((res, rej) => {
+          const tx = db.transaction(STORE, "readwrite");
+          tx.objectStore(STORE).put(snap);
+          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
         });
       } catch (_) {}
-      return snapshot;
     }
 
-    async function loadSnapshotFromDevice(accountId) {
+    async function loadSnap(accountId) {
       try {
-        const db = await openDeviceDB();
-        const rec = await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, "readonly");
-          const req = tx.objectStore(STORE_NAME).get(accountId);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
+        const db = await openDB();
+        const rec = await new Promise((res, rej) => {
+          const tx = db.transaction(STORE, "readonly");
+          const q = tx.objectStore(STORE).get(accountId);
+          q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error);
         });
         if (rec) return rec;
       } catch (_) {}
-
-      try {
-        const raw = localStorage.getItem(cacheKeyForAccount(accountId));
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return { accountId, cases: [], updatedAt: 0 };
+      try { return JSON.parse(localStorage.getItem("snap_" + accountId) || "null") || { cases: [] }; }
+      catch { return { cases: [] }; }
     }
 
-    function filterCasesForSession(cases, session) {
-      const list = Array.isArray(cases) ? cases : [];
-      if (!session) return [];
+    function filterBySession(list) {
       if (session.role === "principal") return list;
-      const targetCode = (session.staffCode || "").trim().toUpperCase();
-      return list.filter((c) => (c.assignedStaffCode || "").trim().toUpperCase() === targetCode);
+      const code = (session.staffCode || "").toUpperCase();
+      return list.filter((c) => (c.assignedStaffCode || "").toUpperCase() === code);
     }
 
-    function openAuthGate(prefill = {}) {
-      const cfg = getOfficeConfig();
-      const roleEl = document.getElementById("authRole");
-      const codeWrap = document.getElementById("authStaffCodeWrap");
-      const staffCodeEl = document.getElementById("authStaffCode");
-      const officeEl = document.getElementById("authOfficeCode");
-
-      roleEl.value = prefill.role || "principal";
-      staffCodeEl.value = prefill.staffCode || "";
-      officeEl.value = prefill.officeCode || cfg.officeCode;
-      codeWrap.style.display = roleEl.value === "staff" ? "block" : "none";
-
-      roleEl.onchange = () => {
-        codeWrap.style.display = roleEl.value === "staff" ? "block" : "none";
-      };
-
-      document.getElementById("authGate").style.display = "flex";
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str || "").trim().toUpperCase()));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
     }
 
-    function setSyncPill(online, text) {
-      const pill = document.getElementById("syncStatus");
-      pill.textContent = text;
-      pill.classList.toggle("offline", !online);
+    function setView(name) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
+      document.querySelectorAll(".drawer button[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === name));
+      closeDrawer();
+    }
+    function openDrawer() {
+      document.getElementById("drawer").classList.add("open");
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+    function closeDrawer() {
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
     }
 
-    async function activateSession(session) {
-      const cfg = getOfficeConfig();
-      currentSession = {
-        ...session,
-        officeCode: (session.officeCode || cfg.officeCode).trim().toUpperCase(),
-        bearer: session.bearer ?? cfg.bearer
-      };
-      sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(currentSession));
-      saveOfficeConfig(currentSession.officeCode, currentSession.bearer);
-      document.getElementById("authGate").style.display = "none";
+    document.getElementById("menuBtn").onclick = openDrawer;
+    document.getElementById("drawerBackdrop").onclick = closeDrawer;
+    document.querySelectorAll(".drawer button[data-view]").forEach((b) => b.onclick = () => setView(b.dataset.view));
+    document.getElementById("subtabSyncFromSettings").onclick = () => setView("sync");
+    document.getElementById("subtabBackSettings").onclick = () => setView("settings");
 
-      const banner = document.getElementById("sessionBanner");
-      banner.textContent =
-        currentSession.role === "principal"
-          ? "محامٍ أساسي (عبدالعزيز حسني) • principal_1"
-          : `محامٍ موظف (${currentSession.staffName || currentSession.staffCode}) • ${currentSession.accountId}`;
+    document.getElementById("roleSwitch").onchange = (e) => {
+      document.getElementById("drawerStaffWrap").style.display = e.target.value === "staff" ? "block" : "none";
+    };
 
-      document.getElementById("staffCodesCard").style.display =
-        currentSession.role === "principal" ? "block" : "none";
-      document.getElementById("assignedStaffCode").disabled = currentSession.role !== "principal";
-
-      refreshStaffSelect();
-      renderStaffCodesList();
-      renderSettingsInputs();
-
-      const localSnap = await loadSnapshotFromDevice(currentSession.accountId);
-      currentCases = filterCasesForSession(localSnap.cases, currentSession);
-      renderCases();
-      setSyncPill(navigator.onLine, navigator.onLine ? "أونلاين (جاري المزامنة)" : "محلي على الجهاز");
-
-      if (navigator.onLine) {
-        syncWithWorker("pull").catch(() => {});
+    document.getElementById("applyRoleBtn").onclick = async () => {
+      const role = document.getElementById("roleSwitch").value;
+      if (role === "staff") {
+        const code = document.getElementById("drawerStaffCode").value.trim().toUpperCase();
+        if (!code) return toast("أدخل كود الموظف");
+        session = { role: "staff", accountId: "staff_" + code.toLowerCase(), staffCode: code };
+      } else {
+        session = { role: "principal", accountId: "principal_1", staffCode: "" };
       }
-    }
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      await refreshSessionUI();
+      closeDrawer();
+      toast("تم تبديل الصفة");
+    };
 
-    document.getElementById("authLoginBtn").addEventListener("click", async () => {
-      const role = document.getElementById("authRole").value;
-      const officeCode = (document.getElementById("authOfficeCode").value || DEFAULT_OFFICE_CODE).trim().toUpperCase();
-      const cfg = getOfficeConfig();
-
-      if (role === "principal") {
-        await activateSession({
-          role: "principal",
-          accountId: "principal_1",
-          staffCode: "",
-          staffName: "عبدالعزيز حسني",
-          officeCode,
-          bearer: cfg.bearer
-        });
+    function playTone() {
+      const enabled = document.getElementById("soundEnabled").value === "on";
+      if (!enabled) return;
+      if (customRingtoneDataUrl) {
+        const audio = new Audio(customRingtoneDataUrl);
+        audio.play().catch(() => {});
         return;
       }
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = "sine"; osc.frequency.value = 740;
+        osc.connect(ctx.destination); osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 260);
+      } catch (_) {}
+    }
 
-      const staffCode = document.getElementById("authStaffCode").value.trim().toUpperCase();
-      if (!staffCode) {
-        showToast("أدخل كود وصول المحامي الموظف");
-        return;
-      }
-
-      const matched = getStaffCodes().find((s) => s.code.toUpperCase() === staffCode);
-      await activateSession({
-        role: "staff",
-        accountId: matched ? matched.accountId : `staff_${staffCode.toLowerCase()}`,
-        staffCode,
-        staffName: matched ? matched.name : staffCode,
-        officeCode,
-        bearer: cfg.bearer
-      });
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      const prev = currentSession || {};
-      sessionStorage.removeItem(AUTH_STORAGE_KEY);
-      currentSession = null;
-      currentCases = [];
-      renderCases();
-      document.getElementById("sessionBanner").textContent = "تم تسجيل الخروج";
-      openAuthGate({ role: prev.role, staffCode: prev.staffCode, officeCode: prev.officeCode });
-    });
-
-    async function syncWithWorker(action = "pull") {
-      if (!currentSession) return;
-      const endpoint = normalizeUrl(WORKER_SYNC_URL);
-      const officeHash = await sha256Hex(currentSession.officeCode);
-      const staffCodeHash = currentSession.role === "staff"
-        ? await sha256Hex(`${officeHash}:${currentSession.staffCode}`)
-        : "";
-
-      const headers = {
-        "Content-Type": "application/json",
-        "X-Office-Code": currentSession.officeCode,
-        "X-Account-Role": currentSession.role,
-        "X-Account-Id": currentSession.accountId,
-        "X-Staff-Code-Hash": staffCodeHash
+    document.getElementById("customRingtoneInput").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        customRingtoneDataUrl = String(r.result || "");
+        document.getElementById("ringtoneName").textContent = "النغمة المختارة: " + f.name;
       };
-      if (currentSession.bearer) {
-        headers.Authorization = `Bearer ${currentSession.bearer}`;
-      }
+      r.readAsDataURL(f);
+    };
+    document.getElementById("testSoundBtn").onclick = playTone;
+    document.getElementById("saveSoundBtn").onclick = () => {
+      localStorage.setItem(SOUND_KEY, JSON.stringify({
+        enabled: document.getElementById("soundEnabled").value,
+        dataUrl: customRingtoneDataUrl,
+        name: document.getElementById("ringtoneName").textContent
+      }));
+      toast("تم حفظ إعدادات الصوت");
+    };
 
-      const payloadCases = action === "push"
-        ? (currentSession.role === "principal"
-            ? (await loadSnapshotFromDevice("principal_1")).cases
-            : currentCases)
-        : [];
+    function renderStaffSelectAndList() {
+      const staff = getStaff();
+      document.getElementById("assignedStaffCode").innerHTML =
+        `<option value="">غير مسند لموظف (للمحامي الأساسي فقط)</option>` +
+        staff.map((s) => `<option value="${esc(s.code)}">${esc(s.name)} — ${esc(s.code)}</option>`).join("");
+      document.getElementById("staffList").innerHTML = staff.map((s) =>
+        `<div class="row" style="justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);">
+          <span><strong>${esc(s.name)}</strong> — <code>${esc(s.code)}</code></span>
+          <button class="btn danger" type="button" onclick="delStaff('${esc(s.code)}')">حذف</button>
+        </div>`
+      ).join("");
+    }
+    window.delStaff = (code) => {
+      setStaff(getStaff().filter((s) => s.code !== code));
+      renderStaffSelectAndList();
+    };
+    document.getElementById("addStaffBtn").onclick = () => {
+      const name = document.getElementById("staffNameInput").value.trim() || "محامٍ موظف";
+      const code = (document.getElementById("staffCodeInput").value.trim() || "STF-" + Math.floor(100 + Math.random()*899)).toUpperCase();
+      const arr = getStaff();
+      if (!arr.some((x) => x.code === code)) arr.push({ code, name, accountId: "staff_" + code.toLowerCase() });
+      setStaff(arr);
+      document.getElementById("staffNameInput").value = "";
+      document.getElementById("staffCodeInput").value = "";
+      renderStaffSelectAndList();
+      toast("تمت إضافة الكود");
+    };
 
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          action,
-          officeCode: currentSession.officeCode,
-          role: currentSession.role,
-          accountId: currentSession.accountId,
-          staffCode: currentSession.role === "staff" ? currentSession.staffCode : "",
-          staffCodeHash,
-          staffRegistry: currentSession.role === "principal" ? getStaffCodes() : undefined,
-          cases: payloadCases
-        })
-      });
-
-      if (!res.ok) {
-        setSyncPill(false, `رفض/خطأ (${res.status})`);
-        throw new Error(`HTTP ${res.status}`);
-      }
-
-      const data = await res.json().catch(() => ({}));
-      if (Array.isArray(data.cases)) {
-        const scoped = filterCasesForSession(data.cases, currentSession);
-        await saveSnapshotToDevice(currentSession.accountId, scoped, { syncedAt: Date.now() });
-        if (currentSession.role === "principal") {
-          await saveSnapshotToDevice("principal_1", data.cases, { syncedAt: Date.now() });
-        }
-        currentCases = scoped;
-        renderCases();
-      }
-
-      const nowTime = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      setSyncPill(true, `محدّث أونلاين (${nowTime})`);
-      if (action === "push") showToast("تمت المزامنة الآمنة مع السحابة");
+    function renderCases() {
+      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+      const list = cases.filter((c) => [c.courtName, c.sessionNumber, c.clientName, c.caseUpdate].join(" ").toLowerCase().includes(q));
+      document.getElementById("casesCount").textContent = list.length;
+      document.getElementById("casesList").innerHTML = list.length ? list.map((c) => `
+        <div class="case-card">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${esc(c.courtName)} — ${esc(c.sessionNumber)}</strong>
+            <small>${esc(c.sessionDate || "")}</small>
+          </div>
+          <div style="margin-top:6px; font-size:13px; color:var(--muted);">الموكل: ${esc(c.clientName || "-")} | الكود: ${esc(c.assignedStaffCode || "الأساسي")}</div>
+          <div style="margin-top:6px; font-size:13px;">${esc(c.caseUpdate || "")}</div>
+        </div>
+      `).join("") : `<p style="color:var(--muted);">لا توجد جلسات.</p>`;
     }
 
-    function refreshStaffSelect() {
-      const sel = document.getElementById("assignedStaffCode");
-      const codes = getStaffCodes();
-      sel.innerHTML = `<option value="">غير مسند لموظف (للمحامي الأساسي فقط)</option>` +
-        codes.map((s) => `<option value="${escapeHtml(s.code)}">${escapeHtml(s.name)} — ${escapeHtml(s.code)}</option>`).join("");
-    }
-
-    document.getElementById("caseForm").addEventListener("submit", async (e) => {
+    document.getElementById("caseForm").onsubmit = async (e) => {
       e.preventDefault();
-      if (!currentSession) return openAuthGate();
-
-      const id = document.getElementById("caseId").value || `case_${Date.now()}`;
-      const record = {
-        id,
+      const rec = {
+        id: document.getElementById("caseId").value || "case_" + Date.now(),
         courtName: document.getElementById("courtName").value.trim(),
         sessionNumber: document.getElementById("sessionNumber").value.trim(),
         sessionDate: document.getElementById("sessionDate").value,
         plaintiff: document.getElementById("plaintiff").value.trim(),
         defendant: document.getElementById("defendant").value.trim(),
         clientName: document.getElementById("clientName").value.trim(),
+        assignedStaffCode: session.role === "principal" ? document.getElementById("assignedStaffCode").value.trim().toUpperCase() : session.staffCode,
         caseUpdate: document.getElementById("caseUpdate").value.trim(),
-        assignedStaffCode:
-          currentSession.role === "principal"
-            ? document.getElementById("assignedStaffCode").value.trim().toUpperCase()
-            : currentSession.staffCode,
         updatedAt: Date.now()
       };
-
-      const nextAccountCases = upsertById(currentCases, record);
-      await saveSnapshotToDevice(currentSession.accountId, nextAccountCases, { dirty: true });
-      currentCases = nextAccountCases;
-
-      if (currentSession.role === "principal") {
-        const officeSnap = await loadSnapshotFromDevice("principal_1");
-        await saveSnapshotToDevice("principal_1", upsertById(officeSnap.cases, record), { dirty: true });
-      }
-
+      const allSnap = await loadSnap("principal_1");
+      const merged = [rec, ...(allSnap.cases || []).filter((x) => x.id !== rec.id)];
+      await saveSnap("principal_1", merged);
+      cases = filterBySession(merged);
+      await saveSnap(session.accountId, cases);
       renderCases();
+      playTone();
+      e.target.reset();
+      document.getElementById("caseId").value = "";
+      toast("تم حفظ الجلسة");
+      if (navigator.onLine) syncWorker("push").catch(() => {});
+    };
+
+    document.getElementById("clearFormBtn").onclick = () => {
       document.getElementById("caseForm").reset();
       document.getElementById("caseId").value = "";
-      showToast("تم حفظ الجلسة محلياً");
+    };
+    document.getElementById("searchBox").oninput = renderCases;
 
-      if (navigator.onLine) {
-        syncWithWorker("push").catch(() => {});
+    async function syncWorker(action) {
+      const cfg = getCfg();
+      const officeCode = (document.getElementById("officeCodeInput").value || cfg.officeCode).trim().toUpperCase();
+      const bearer = (document.getElementById("bearerInput").value || cfg.bearer || "").trim();
+      const officeHash = await sha256(officeCode);
+      const staffHash = session.role === "staff" ? await sha256(`${officeHash}:${session.staffCode}`) : "";
+
+      const headers = {
+        "Content-Type": "application/json",
+        "X-Office-Code": officeCode,
+        "X-Account-Role": session.role,
+        "X-Account-Id": session.accountId,
+        "X-Staff-Code-Hash": staffHash
+      };
+      if (bearer) headers.Authorization = "Bearer " + bearer;
+
+      const principalSnap = await loadSnap("principal_1");
+      const res = await fetch(WORKER_SYNC_URL, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          action,
+          officeCode,
+          role: session.role,
+          accountId: session.accountId,
+          staffCode: session.role === "staff" ? session.staffCode : "",
+          staffCodeHash: staffHash,
+          staffRegistry: session.role === "principal" ? getStaff() : undefined,
+          cases: action === "push" ? (session.role === "principal" ? principalSnap.cases : cases) : []
+        })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (Array.isArray(data.cases)) {
+        if (session.role === "principal") await saveSnap("principal_1", data.cases);
+        cases = filterBySession(data.cases);
+        await saveSnap(session.accountId, cases);
+        renderCases();
       }
-    });
-
-    function upsertById(list, record) {
-      const arr = Array.isArray(list) ? [...list] : [];
-      const idx = arr.findIndex((x) => x.id === record.id);
-      if (idx >= 0) arr[idx] = record;
-      else arr.unshift(record);
-      return arr;
+      const pill = document.getElementById("netPill");
+      pill.textContent = "محدّث أونلاين";
+      pill.classList.remove("offline");
+      toast(action === "push" ? "تم الرفع" : "تمت المزامنة");
     }
 
-    document.getElementById("resetFormBtn").addEventListener("click", () => {
-      document.getElementById("caseForm").reset();
-      document.getElementById("caseId").value = "";
-    });
+    document.getElementById("pushBtn").onclick = () => syncWorker("push").catch(() => toast("تعذر الرفع"));
+    document.getElementById("pullBtn").onclick = () => syncWorker("pull").catch(() => toast("تعذر المزامنة"));
+    document.getElementById("saveSyncCfgBtn").onclick = () => {
+      setCfg({
+        officeCode: (document.getElementById("officeCodeInput").value || DEFAULT_OFFICE_CODE).trim().toUpperCase(),
+        bearer: document.getElementById("bearerInput").value.trim()
+      });
+      toast("تم حفظ بيانات الاتصال");
+    };
 
-    function editCase(id) {
-      const c = currentCases.find((x) => x.id === id);
-      if (!c) return;
-      document.getElementById("caseId").value = c.id;
-      document.getElementById("courtName").value = c.courtName || "";
-      document.getElementById("sessionNumber").value = c.sessionNumber || "";
-      document.getElementById("sessionDate").value = c.sessionDate || "";
-      document.getElementById("plaintiff").value = c.plaintiff || "";
-      document.getElementById("defendant").value = c.defendant || "";
-      document.getElementById("clientName").value = c.clientName || "";
-      document.getElementById("caseUpdate").value = c.caseUpdate || "";
-      document.getElementById("assignedStaffCode").value = c.assignedStaffCode || "";
-      switchPage("cases");
-    }
-
-    async function deleteCase(id) {
-      if (currentSession?.role !== "principal") return;
-      const officeSnap = await loadSnapshotFromDevice("principal_1");
-      const next = officeSnap.cases.filter((c) => c.id !== id);
-      await saveSnapshotToDevice("principal_1", next, { dirty: true });
-      currentCases = filterCasesForSession(next, currentSession);
-      await saveSnapshotToDevice(currentSession.accountId, currentCases, { dirty: true });
-      renderCases();
-      showToast("تم حذف الجلسة محلياً");
-    }
-
-    function renderCases() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const filtered = currentCases.filter((c) =>
-        [c.courtName, c.sessionNumber, c.plaintiff, c.defendant, c.clientName, c.caseUpdate]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase()
-          .includes(q)
-      );
-
-      document.getElementById("casesCount").textContent = filtered.length;
-      const list = document.getElementById("casesList");
-
-      if (!filtered.length) {
-        list.innerHTML = `<p style="color:var(--muted);">لا توجد جلسات مطابقة لصفتك الحالية.</p>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map((c) => `
-        <div class="case-item">
-          <div class="case-top">
-            <strong>${escapeHtml(c.courtName || "محكمة")} — جلسة ${escapeHtml(c.sessionNumber || "-")}</strong>
-            <span class="badge">${escapeHtml(c.sessionDate || "بدون تاريخ")}</span>
-          </div>
-          <div style="margin-top:6px; font-size:13px; color:var(--muted);">
-            المدعي: ${escapeHtml(c.plaintiff || "-")} | المدعى عليه: ${escapeHtml(c.defendant || "-")} | الموكل: ${escapeHtml(c.clientName || "-")}
-          </div>
-          <div style="margin-top:6px; font-size:13px;">${escapeHtml(c.caseUpdate || "")}</div>
-          <div class="row" style="margin-top:10px; justify-content:space-between;">
-            <span class="code-chip">كود الإسناد: ${escapeHtml(c.assignedStaffCode || "الأساسي فقط")}</span>
-            <div class="row">
-              <button type="button" onclick="editCase('${escapeHtml(c.id)}')">تعديل</button>
-              ${currentSession?.role === "principal" ? `<button type="button" class="danger" onclick="deleteCase('${escapeHtml(c.id)}')">حذف</button>` : ""}
-            </div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function renderSettingsInputs() {
-      const cfg = getOfficeConfig();
-      document.getElementById("settingsWorkerUrl").value = WORKER_SYNC_URL;
-      document.getElementById("settingsOfficeCode").value = currentSession?.officeCode || cfg.officeCode;
-      document.getElementById("settingsBearer").value = currentSession?.bearer || cfg.bearer || "";
-    }
-
-    function renderStaffCodesList() {
-      const list = getStaffCodes();
-      document.getElementById("staffCodesList").innerHTML = list.map((s) => `
-        <div class="row" style="justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border);">
-          <div>
-            <strong>${escapeHtml(s.name)}</strong>
-            <span class="code-chip" style="margin-right:8px;">${escapeHtml(s.code)}</span>
-          </div>
-          <button type="button" class="danger" onclick="removeStaffCode('${escapeHtml(s.code)}')">حذف</button>
-        </div>
-      `).join("");
-    }
-
-    document.getElementById("addStaffCodeBtn").addEventListener("click", async () => {
-      if (currentSession?.role !== "principal") return;
-      const name = document.getElementById("newStaffName").value.trim() || "محامٍ موظف";
-      const code = (document.getElementById("newStaffCode").value.trim() || generateStaffCode()).toUpperCase();
-      const list = getStaffCodes();
-      if (!list.some((x) => x.code === code)) {
-        list.push({ code, name, accountId: `staff_${code.toLowerCase()}` });
-        saveStaffCodes(list);
-      }
-      document.getElementById("newStaffName").value = "";
-      document.getElementById("newStaffCode").value = "";
-      renderStaffCodesList();
-      refreshStaffSelect();
-      if (navigator.onLine) await syncWithWorker("push").catch(() => {});
-      showToast(`تم حفظ الكود: ${code}`);
-    });
-
-    async function removeStaffCode(code) {
-      if (currentSession?.role !== "principal") return;
-      const next = getStaffCodes().filter((s) => s.code !== code);
-      saveStaffCodes(next);
-      renderStaffCodesList();
-      refreshStaffSelect();
-      if (navigator.onLine) await syncWithWorker("push").catch(() => {});
-    }
-
-    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
-      const officeCode = (document.getElementById("settingsOfficeCode").value || DEFAULT_OFFICE_CODE).trim().toUpperCase();
-      const bearer = document.getElementById("settingsBearer").value.trim();
-      saveOfficeConfig(officeCode, bearer);
-      if (currentSession) {
-        currentSession.officeCode = officeCode;
-        currentSession.bearer = bearer;
-        sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(currentSession));
-      }
-      if (navigator.onLine && currentSession?.role === "principal") {
-        await syncWithWorker("push").catch(() => {});
-      }
-      showToast("تم حفظ إعدادات الأمان");
-    });
-
-    document.getElementById("exportJsonBtn").addEventListener("click", async () => {
-      const acc = currentSession?.accountId || "principal_1";
-      const snap = await loadSnapshotFromDevice(acc);
+    document.getElementById("exportBtn").onclick = async () => {
+      const snap = await loadSnap(session.accountId);
       const blob = new Blob([JSON.stringify(snap, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `court-backup-${acc}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.href = URL.createObjectURL(blob);
+      a.download = `court-backup-${session.accountId}.json`;
       a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("importJsonInput").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file || !currentSession) return;
-      const parsed = JSON.parse(await file.text());
-      const cases = Array.isArray(parsed.cases) ? parsed.cases : [];
-      if (currentSession.role === "principal") {
-        await saveSnapshotToDevice("principal_1", cases, { dirty: true });
-      }
-      currentCases = filterCasesForSession(cases, currentSession);
-      await saveSnapshotToDevice(currentSession.accountId, currentCases, { dirty: true });
+    };
+    document.getElementById("importInput").onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const parsed = JSON.parse(await f.text());
+      const list = Array.isArray(parsed.cases) ? parsed.cases : [];
+      await saveSnap("principal_1", list);
+      cases = filterBySession(list);
+      await saveSnap(session.accountId, cases);
       renderCases();
-      showToast("تم استيراد النسخة المحلية");
-    });
+      toast("تم الاستيراد");
+    };
 
-    function switchPage(page) {
-      document.getElementById("pageCases").classList.toggle("active", page === "cases");
-      document.getElementById("pageSettings").classList.toggle("active", page === "settings");
-      document.getElementById("tabCases").classList.toggle("primary", page === "cases");
-      document.getElementById("tabSettings").classList.toggle("primary", page === "settings");
+    async function refreshSessionUI() {
+      const cfg = getCfg();
+      document.getElementById("workerUrlView").value = WORKER_SYNC_URL;
+      document.getElementById("officeCodeInput").value = cfg.officeCode;
+      document.getElementById("bearerInput").value = cfg.bearer || "";
+      document.getElementById("roleLabel").textContent =
+        session.role === "principal" ? "محامٍ أساسي (principal_1)" : `محامٍ موظف (${session.staffCode})`;
+      document.getElementById("staffAdminCard").style.display = session.role === "principal" ? "block" : "none";
+      document.getElementById("assignedStaffCode").disabled = session.role !== "principal";
+      renderStaffSelectAndList();
+      const snap = await loadSnap(session.role === "principal" ? "principal_1" : session.accountId);
+      cases = filterBySession(snap.cases || []);
+      renderCases();
     }
-
-    document.getElementById("tabCases").addEventListener("click", () => switchPage("cases"));
-    document.getElementById("tabSettings").addEventListener("click", () => switchPage("settings"));
-    document.getElementById("searchInput").addEventListener("input", renderCases);
-    document.getElementById("syncNowBtn").addEventListener("click", () => syncWithWorker("pull").catch(() => showToast("تعذر المزامنة — العمل مستمر محلياً")));
-    document.getElementById("pushNowBtn").addEventListener("click", () => syncWithWorker("push").catch(() => showToast("تعذر الرفع — محفوظ محلياً")));
-
-    window.addEventListener("online", () => {
-      setSyncPill(true, "أونلاين");
-      if (currentSession) syncWithWorker("pull").catch(() => {});
-    });
-    window.addEventListener("offline", () => setSyncPill(false, "وضع محلي"));
 
     (async function init() {
-      if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-      renderSettingsInputs();
       try {
-        const saved = JSON.parse(sessionStorage.getItem(AUTH_STORAGE_KEY) || "null");
-        if (saved && saved.accountId) {
-          await activateSession(saved);
-          return;
-        }
+        const savedS = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+        if (savedS?.accountId) session = savedS;
       } catch (_) {}
-      openAuthGate();
+      try {
+        const s = JSON.parse(localStorage.getItem(SOUND_KEY) || "{}");
+        if (s.enabled) document.getElementById("soundEnabled").value = s.enabled;
+        if (s.dataUrl) customRingtoneDataUrl = s.dataUrl;
+        if (s.name) document.getElementById("ringtoneName").textContent = s.name;
+      } catch (_) {}
+
+      const pill = document.getElementById("netPill");
+      pill.textContent = navigator.onLine ? "أونلاين" : "وضع محلي";
+      pill.classList.toggle("offline", !navigator.onLine);
+
+      await refreshSessionUI();
+      if (navigator.onLine) syncWorker("pull").catch(() => {});
     })();
   </script>
 </body>
