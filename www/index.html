@@ -3,17 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مفكرة الجلسات القضائية</title>
+  <title>مُذكّر جلسات المحكمة</title>
   <style>
     :root {
-      --bg: #f4f6f8;
+      --navy: #1e3a5f;
+      --navy-dark: #152a45;
+      --teal: #0f766e;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --ink: #0f172a;
       --muted: #64748b;
-      --primary: #0f766e;
-      --primary-dark: #115e59;
       --border: #e2e8f0;
       --soft: #f8fafc;
+      --amber: #fef3c7;
+      --amber-ink: #92400e;
+      --mint: #dcfce7;
+      --mint-ink: #166534;
       --danger: #b91c1c;
     }
     * { box-sizing: border-box; }
@@ -22,226 +27,440 @@
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
+      min-height: 100vh;
     }
-    .topbar {
+    .app-header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-dark));
+      color: #fff;
+      padding: 14px 16px;
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
     }
-    .topbar-left { display: flex; align-items: center; gap: 10px; }
-    .icon-btn {
-      width: 40px; height: 40px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--soft);
-      font-size: 20px; line-height: 1; cursor: pointer;
+    .header-row { display: flex; align-items: center; gap: 12px; }
+    .hamburger {
+      width: 42px; height: 42px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12);
+      color: #fff; font-size: 21px; cursor: pointer; flex-shrink: 0;
     }
-    .title-wrap h1 { margin: 0; font-size: 16px; }
-    .title-wrap small { color: var(--muted); font-size: 12px; }
-    .pill {
-      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
-    }
-    .pill.offline { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .header-title h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .header-title small { display: block; color: rgba(255,255,255,0.85); font-size: 12px; margin-top: 2px; }
 
-    .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
-      z-index: 80; display: none;
-    }
-    .drawer-backdrop.open { display: block; }
+    .backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 90; display: none; }
+    .backdrop.open { display: block; }
     .drawer {
-      position: fixed; top: 0; right: -300px; width: 290px; max-width: 85vw; height: 100%;
-      background: var(--card); z-index: 90; padding: 18px;
-      display: flex; flex-direction: column; gap: 8px;
-      border-left: 1px solid var(--border); transition: right 0.2s ease;
+      position: fixed; top: 0; right: -310px; width: 300px; max-width: 86vw; height: 100%;
+      background: var(--card); z-index: 100; padding: 18px; overflow-y: auto;
+      border-left: 1px solid var(--border); transition: right 0.22s ease;
     }
     .drawer.open { right: 0; }
-    .drawer h3 { margin: 0 0 8px; font-size: 15px; }
-    .drawer button {
+    .drawer h3 { margin: 0 0 10px; font-size: 15px; color: var(--navy); }
+    .drawer-nav { display: grid; gap: 8px; }
+    .drawer-nav button {
       text-align: right; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--soft); cursor: pointer; font-weight: 600;
+      border: 1px solid var(--border); background: var(--soft); font-weight: 700; cursor: pointer;
     }
-    .drawer button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .drawer-nav button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, select, textarea, button { font-family: inherit; font-size: 14px; border-radius: 10px; }
-    input, select, textarea { width: 100%; border: 1px solid var(--border); padding: 10px; background: #fff; }
-    button.btn { border: 1px solid var(--border); background: #fff; padding: 10px 14px; cursor: pointer; font-weight: 600; }
-    button.btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.btn.danger { color: var(--danger); border-color: #fecaca; }
+    .alert-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    .alert-lines { font-size: 13px; line-height: 1.65; }
+    .tabs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink); font-weight: 700; cursor: pointer; font-size: 14px;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: inherit; font-size: 14px; background: #fff;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      border-radius: 10px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .btn.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.dark { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .btn.sky { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .btn.danger { color: var(--danger); border-color: #fecaca; background: #fff; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .view { display: none; }
-    .view.active { display: block; }
-    .subtabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .case-card { border: 1px solid var(--border); background: var(--soft); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .session-card {
+      border: 1px solid var(--border); border-right: 4px solid var(--navy);
+      border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fff;
+    }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+    .chip { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .chip.amber { background: var(--amber); color: var(--amber-ink); }
+    .chip.mint { background: var(--mint); color: var(--mint-ink); }
+    .update-box {
+      background: #fefce8; border: 1px solid #fde68a; border-radius: 10px;
+      padding: 9px 12px; font-size: 13px; margin: 8px 0;
+    }
+    .court-card {
+      border: 1px solid var(--border); border-right: 4px solid var(--teal);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--soft);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 200;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 480px; background: #fff; border-radius: 14px;
+      padding: 18px; border: 1px solid var(--border);
+    }
     .toast {
-      position: fixed; bottom: 16px; left: 16px; z-index: 120;
-      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; display: none; font-size: 13px;
+      position: fixed; bottom: 16px; left: 16px; z-index: 300;
+      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px;
+      font-size: 13px; display: none;
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-left">
-      <button id="menuBtn" class="icon-btn" type="button" aria-label="القائمة">☰</button>
-      <div class="title-wrap">
-        <h1>مفكرة الجلسات القضائية</h1>
-        <small id="roleLabel">محامٍ أساسي (principal_1)</small>
+  <header class="app-header">
+    <div class="header-row">
+      <button id="menuBtn" class="hamburger" type="button" aria-label="القائمة">☰</button>
+      <div class="header-title">
+        <h1 id="headerTitle">⚖️ مُذكّر جلسات المحكمة</h1>
+        <small id="headerSub">الحساب النشط: المحامي الأساسي (وضع أوفلاين)</small>
       </div>
     </div>
-    <span id="netPill" class="pill offline">وضع محلي</span>
   </header>
 
-  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <div id="drawerBackdrop" class="backdrop"></div>
   <aside id="drawer" class="drawer">
-    <h3>القائمة الرئيسية</h3>
-    <button data-view="cases" class="active" type="button">الجلسات</button>
-    <button data-view="settings" type="button">الإعدادات</button>
-    <button data-view="sync" type="button">الاتصال والمزامنة</button>
-    <hr style="width:100%; border:0; border-top:1px solid var(--border); margin:8px 0;" />
-    <label for="roleSwitch">تبديل الصفة (اختياري)</label>
-    <select id="roleSwitch">
-      <option value="principal">محامٍ أساسي (principal_1)</option>
-      <option value="staff">محامٍ موظف (بكود)</option>
-    </select>
-    <div id="drawerStaffWrap" style="display:none; margin-top:6px;">
-      <input id="drawerStaffCode" placeholder="مثال: STF-101-A9K2" />
+    <h3>القائمة الجانبية</h3>
+    <div class="drawer-nav">
+      <button data-sec="cases" class="active" type="button">📋 الجلسات</button>
+      <button data-sec="settings" type="button">⚙️ الإعدادات (الأصوات والمبرمج)</button>
+      <button data-sec="sync" type="button">☁️ الاتصال والمزامنة</button>
     </div>
-    <button id="applyRoleBtn" type="button" style="margin-top:6px;">تطبيق الصفة</button>
+
+    <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+    <label for="roleSelect">تبديل الصفة (اختياري)</label>
+    <select id="roleSelect">
+      <option value="principal">محامٍ أساسي (principal_1)</option>
+      <option value="staff">محامٍ موظف (بكود وصول)</option>
+    </select>
+    <div id="staffCodeBox" style="display:none; margin-top:8px;">
+      <label for="staffLoginInput">كود الموظف</label>
+      <input id="staffLoginInput" placeholder="مثال: STF-101-A9K2" />
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button id="applyRoleBtn" class="btn navy" type="button">تطبيق</button>
+      <button id="resetToPrincipalBtn" class="btn" type="button">عودة للأساسي</button>
+    </div>
   </aside>
 
-  <main class="container">
-    <!-- الصفحة الرئيسية: الجلسات -->
-    <section id="view-cases" class="view active">
-      <div class="card">
-        <h3 style="margin-top:0;">إضافة / تحديث جلسة</h3>
-        <form id="caseForm">
-          <input type="hidden" id="caseId" />
-          <div class="grid">
-            <div><label>اسم المحكمة</label><input id="courtName" required placeholder="الحسينية" /></div>
-            <div><label>رقم الجلسة / القضية</label><input id="sessionNumber" required placeholder="2027/5648" /></div>
-            <div><label>تاريخ الجلسة</label><input id="sessionDate" type="date" required /></div>
-            <div><label>المدعي</label><input id="plaintiff" placeholder="اسم المدعي" /></div>
-            <div><label>المدعى عليه</label><input id="defendant" placeholder="اسم المدعى عليه" /></div>
-            <div><label>الموكل</label><input id="clientName" placeholder="اسم الموكل" /></div>
-            <div><label>إسناد إلى كود موظف</label><select id="assignedStaffCode"></select></div>
-            <div><label>تحديثات / قرار الجلسة</label><input id="caseUpdate" placeholder="تأجيل للإعلان / تقديم مذكرة" /></div>
-          </div>
-          <div class="row" style="margin-top:12px;">
-            <button class="btn primary" type="submit">حفظ الجلسة</button>
-            <button class="btn" type="button" id="clearFormBtn">تفريغ</button>
-          </div>
-        </form>
+  <main class="wrap">
+    <div class="alert-bar">
+      <div class="alert-lines">
+        <div>🔔 <strong>اضغط لتفعيل إشعارات أندرويد</strong></div>
+        <div id="netLine">💾 متصل (التخزين المحلي يعمل أيضاً بدون إنترنت)</div>
       </div>
+      <button id="enableNotifBtn" class="btn" type="button">تفعيل الإشعارات</button>
+    </div>
 
+    <div class="tabs-grid">
+      <button class="tab-btn active" data-tab="cases" type="button">📋 الجلسات</button>
+      <button class="tab-btn" data-tab="notes" type="button">📝 الملاحظات</button>
+      <button class="tab-btn" data-tab="lawyers" type="button">👨‍⚖️ المحامون</button>
+      <button class="tab-btn" data-tab="add" type="button">➕ إضافة</button>
+      <button class="tab-btn" data-tab="courts" type="button">🏛️ المحاكم</button>
+      <button class="tab-btn" data-tab="sync" type="button">☁️ الاتصال والمزامنة</button>
+    </div>
+
+    <!-- الجلسات -->
+    <section id="sec-cases" class="section active">
       <div class="card">
-        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <h3 style="margin:0;">الجلسات (<span id="casesCount">0</span>)</h3>
-          <input id="searchBox" placeholder="بحث..." style="max-width:240px;" />
+        <h3 style="margin-top:0;">الجلسات القادمة والمسجلة</h3>
+        <div class="grid-2">
+          <div>
+            <label for="filterLawyer">تصفية حسب المحامي المسند إليه</label>
+            <select id="filterLawyer"><option value="">كل المحامين</option></select>
+          </div>
+          <div>
+            <label for="searchCases">بحث سريع (رقم جلسة / موكل / محكمة)</label>
+            <input id="searchCases" placeholder="ابحث هنا..." />
+          </div>
         </div>
-        <div id="casesList"></div>
+      </div>
+      <div id="casesContainer"></div>
+    </section>
+
+    <!-- الملاحظات -->
+    <section id="sec-notes" class="section">
+      <div class="card">
+        <h3 style="margin-top:0;">ملاحظات المكتب</h3>
+        <div class="row" style="margin-bottom:10px;">
+          <input id="noteInput" placeholder="اكتب ملاحظة أو تنبيهاً..." style="flex:1; min-width:220px;" />
+          <button id="addNoteBtn" class="btn navy" type="button">حفظ ملاحظة</button>
+        </div>
+        <div id="notesContainer"></div>
       </div>
     </section>
 
-    <!-- صفحة الإعدادات (بداخلها: أصوات الإشعارات + تعريف المبرمج) -->
-    <section id="view-settings" class="view">
-      <div class="subtabs">
-        <button class="btn primary" id="subtabSettingsMain" type="button">الإعدادات</button>
-        <button class="btn" id="subtabSyncFromSettings" type="button">الاتصال والمزامنة</button>
+    <!-- المحامون -->
+    <section id="sec-lawyers" class="section">
+      <div class="card">
+        <h3 style="margin-top:0;">فريق المحامين وأكواد الوصول</h3>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div><label>اسم المحامي</label><input id="lawyerNameInput" placeholder="مثال: محمد راجح العجوز" /></div>
+          <div><label>كود الوصول (اختياري للتوليد)</label><input id="lawyerCodeInput" placeholder="STF-101-A9K2" /></div>
+        </div>
+        <button id="addLawyerBtn" class="btn teal" type="button">إضافة محامٍ / كود</button>
+        <div id="lawyersContainer" style="margin-top:12px;"></div>
       </div>
+    </section>
 
-      <div class="card" id="soundSection">
-        <h3 style="margin-top:0;">أصوات الإشعارات</h3>
-        <div class="grid">
+    <!-- إضافة / تعديل جلسة -->
+    <section id="sec-add" class="section">
+      <div class="card">
+        <h3 id="formHeading" style="margin-top:0;">إضافة / تحديث جلسة</h3>
+        <form id="caseForm">
+          <input type="hidden" id="editCaseId" />
+          <div class="grid-2">
+            <div><label>اسم المحكمة</label><input id="courtName" required placeholder="محكمة الحسينية الجزئية" /></div>
+            <div><label>رقم الجلسة / القضية</label><input id="sessionNumber" required placeholder="2027/5628" /></div>
+            <div><label>تاريخ وموعد الجلسة</label><input id="sessionDate" type="datetime-local" required /></div>
+            <div><label>تذكير مسبق</label><input id="reminderDate" type="datetime-local" /></div>
+            <div><label>الموكل</label><input id="clientName" placeholder="محمد راجح" /></div>
+            <div><label>المدعون</label><input id="plaintiffs" placeholder="حسن محمد" /></div>
+            <div><label>المدعى عليهم</label><input id="defendants" placeholder="حسن" /></div>
+            <div><label>إسناد إلى محامٍ</label><select id="assignedLawyer"></select></div>
+            <div><label>رابط / إحداثي الموقع (اختياري)</label><input id="courtLocationUrl" placeholder="https://maps.google.com/?q=..." /></div>
+            <div><label>آخر المستجدات</label><input id="caseUpdate" placeholder="اكتب قرار الجلسة أو المستجدات..." /></div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <button class="btn navy" type="submit">حفظ الجلسة</button>
+            <button class="btn" type="button" id="cancelEditBtn">تفريغ الحقول</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- دليل مواقع المحاكم -->
+    <section id="sec-courts" class="section">
+      <div class="card">
+        <h3 style="margin-top:0;">🗺️ دليل مواقع المحاكم على مستوى الجمهورية</h3>
+        <p style="color:var(--muted); font-size:13px; margin-top:0;">ابحث باسم المحكمة أو المحافظة وافتح الموقع مباشرة عبر خرائط Google أو اختره للجلسة.</p>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div><label>بحث باسم المحكمة</label><input id="courtSearch" placeholder="مثال: ههيا، أولاد صقر، السنبلوين، الزقازيق..." /></div>
           <div>
-            <label>تفعيل الإشعارات الصوتية</label>
+            <label>تصفية حسب المحافظة</label>
+            <select id="govFilter">
+              <option value="">كل المحافظات</option>
+              <option value="القاهرة">القاهرة</option>
+              <option value="الجيزة">الجيزة</option>
+              <option value="الشرقية">الشرقية</option>
+              <option value="الدقهلية">الدقهلية</option>
+            </select>
+          </div>
+        </div>
+        <div id="courtsContainer"></div>
+      </div>
+    </section>
+
+    <!-- الإعدادات (أصوات الإشعارات + تعريف المبرمج) -->
+    <section id="sec-settings" class="section">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0;">⚙️ الإعدادات</h3>
+          <button class="btn" type="button" onclick="switchSection('sync')">☁️ الاتصال والمزامنة</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>أصوات الإشعارات</label>
             <select id="soundEnabled">
               <option value="on">مفعّل</option>
               <option value="off">متوقف</option>
             </select>
           </div>
           <div>
-            <label>نغمة مخصصة من الهاتف</label>
-            <input id="customRingtoneInput" type="file" accept="audio/*" />
+            <label>رفع نغمة مخصصة من الهاتف</label>
+            <input id="ringtoneFile" type="file" accept="audio/*" />
           </div>
         </div>
         <div class="row" style="margin-top:10px;">
-          <button class="btn" id="testSoundBtn" type="button">اختبار الصوت</button>
-          <button class="btn primary" id="saveSoundBtn" type="button">حفظ إعدادات الصوت</button>
-          <small id="ringtoneName" style="color:var(--muted);"></small>
+          <button id="testToneBtn" class="btn" type="button">اختبار الصوت</button>
+          <button id="saveToneBtn" class="btn navy" type="button">حفظ إعدادات الصوت</button>
+          <small id="toneLabel" style="color:var(--muted);"></small>
         </div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">عن المبرمج</h3>
-        <p style="margin:0; line-height:1.8;">
+        <h3 style="margin-top:0;">👨‍💻 عن المبرمج</h3>
+        <p style="margin:0; line-height:1.9; font-size:14px;">
           <strong>الاسم:</strong> عبد العزيز حسني محمد<br />
           <strong>المؤهل:</strong> حاصل على ليسانس الشريعة والقانون
         </p>
       </div>
     </section>
 
-    <!-- صفحة الاتصال والمزامنة -->
-    <section id="view-sync" class="view">
-      <div class="subtabs">
-        <button class="btn" id="subtabBackSettings" type="button">الإعدادات</button>
-        <button class="btn primary" type="button">الاتصال والمزامنة</button>
-      </div>
-
+    <!-- الاتصال والمزامنة (بجوار الإعدادات) -->
+    <section id="sec-sync" class="section">
       <div class="card">
-        <h3 style="margin-top:0;">الاتصال والمزامنة السحابية</h3>
-        <div class="grid">
-          <div><label>رابط المزامنة المدمج</label><input id="workerUrlView" readonly /></div>
-          <div><label>رمز المكتب (Office Code)</label><input id="officeCodeInput" type="password" /></div>
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0;">☁️ الاتصال والمزامنة</h3>
+          <button class="btn" type="button" onclick="switchSection('settings')">⚙️ الإعدادات</button>
+        </div>
+        <div class="grid-2">
+          <div><label>رابط المزامنة المدمج (ثابت)</label><input id="workerUrlInput" readonly /></div>
+          <div><label>رمز المكتب السري (Office Code)</label><input id="officeCodeInput" type="password" /></div>
           <div><label>Bearer (اختياري)</label><input id="bearerInput" type="password" /></div>
         </div>
         <div class="row" style="margin-top:12px;">
-          <button class="btn primary" id="pushBtn" type="button">رفع الجلسات</button>
-          <button class="btn" id="pullBtn" type="button">مزامنة الآن</button>
-          <button class="btn" id="saveSyncCfgBtn" type="button">حفظ بيانات الاتصال</button>
-          <button class="btn" id="exportBtn" type="button">تصدير JSON</button>
+          <button id="pushSyncBtn" class="btn teal" type="button">رفع الجلسات</button>
+          <button id="pullSyncBtn" class="btn navy" type="button">مزامنة الآن</button>
+          <button id="saveSyncBtn" class="btn" type="button">حفظ بيانات الاتصال</button>
+          <button id="exportBtn" class="btn" type="button">تصدير JSON</button>
           <label class="btn" style="margin:0;">استيراد JSON <input id="importInput" type="file" accept="application/json" style="display:none;" /></label>
         </div>
       </div>
-
-      <div class="card" id="staffAdminCard">
-        <h3 style="margin-top:0;">أكواد الموظفين</h3>
-        <div class="grid">
-          <div><label>اسم الموظف</label><input id="staffNameInput" placeholder="أ. محمد علي" /></div>
-          <div><label>الكود</label><input id="staffCodeInput" placeholder="STF-201-X7M4" /></div>
-          <div style="display:flex; align-items:flex-end;"><button class="btn primary" id="addStaffBtn" type="button" style="width:100%;">إضافة كود</button></div>
-        </div>
-        <div id="staffList" style="margin-top:12px;"></div>
-      </div>
     </section>
   </main>
+
+  <!-- نافذة تحديث المستجدات والمستندات وحزمة الموظف -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modalTitle" style="margin-top:0;"></h3>
+      <div id="modalBody"></div>
+      <div class="row" style="margin-top:12px; justify-content:flex-end;">
+        <button id="modalCloseBtn" class="btn" type="button">إغلاق</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
     const WORKER_SYNC_URL = "https://court-reminder-sync.abdelazizhosny1.workers.dev/";
     const DEFAULT_OFFICE_CODE = "CR-7K4M-9P2X-84";
-    const CFG_KEY = "court_cfg_v4";
-    const SESSION_KEY = "court_session_v4";
-    const STAFF_KEY = "court_staff_v4";
-    const SOUND_KEY = "court_sound_v4";
-    const DB_NAME = "CourtReminderDB_v4";
+    const CFG_KEY = "court_cfg_v5";
+    const SESSION_KEY = "court_session_v5";
+    const SOUND_KEY = "court_sound_v5";
+    const NOTES_KEY = "court_notes_v5";
+    const LAWYERS_KEY = "court_lawyers_v5";
+    const DB_NAME = "CourtReminderDB_v5";
     const STORE = "snapshots";
+
+    
+    const EGYPT_COURTS = [
+      // محاكم عليا
+      { name: "محكمة النقض (دار القضاء العالي)", gov: "القاهرة", type: "محكمة عليا" },
+      { name: "المحكمة الدستورية العليا", gov: "القاهرة", type: "محكمة عليا" },
+      { name: "مجلس الدولة - الدقي", gov: "الجيزة", type: "قضاء إداري" },
+      { name: "المحكمة الإدارية العليا", gov: "الجيزة", type: "قضاء إداري" },
+
+      // محافظة الشرقية (الأسماء الفعلية المعتمدة)
+      { name: "مأمورية استئناف الزقازيق", gov: "الشرقية", type: "استئناف" },
+      { name: "محكمة الزقازيق الابتدائية", gov: "الشرقية", type: "ابتدائية" },
+      { name: "محكمة شمال الزقازيق الابتدائية", gov: "الشرقية", type: "ابتدائية" },
+      { name: "محكمة جنوب الزقازيق الابتدائية", gov: "الشرقية", type: "ابتدائية" },
+      { name: "مجمع محاكم الزقازيق", gov: "الشرقية", type: "مجمع محاكم" },
+      { name: "محكمة الأسرة بالزقازيق", gov: "الشرقية", type: "أسرة" },
+      { name: "محكمة ههيا الجزئية", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة أولاد صقر الجزئية", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة كفر صقر الجزئية", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة أبو كبير الجزئية", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة الحسينية الجزئية", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة فاقوس الجزئية", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة بلبيس الجزئية", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة ديرب نجم الجزئية", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة منيا القمح الجزئية", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة أبو حماد الجزئية", gov: "الشرقية", type: "جزئية" },
+      { name: "محكمة العاشر من رمضان", gov: "الشرقية", type: "ابتدائية / جزئية" },
+
+      // القاهرة
+      { name: "محكمة استئناف القاهرة", gov: "القاهرة", type: "استئناف" },
+      { name: "محكمة شمال القاهرة الابتدائية", gov: "القاهرة", type: "ابتدائية" },
+      { name: "محكمة جنوب القاهرة الابتدائية", gov: "القاهرة", type: "ابتدائية" },
+      { name: "محكمة القاهرة الجديدة", gov: "القاهرة", type: "ابتدائية" },
+      { name: "محكمة القاهرة الاقتصادية", gov: "القاهرة", type: "اقتصادية" },
+      // الجيزة
+      { name: "محكمة شمال الجيزة الابتدائية", gov: "الجيزة", type: "ابتدائية" },
+      { name: "محكمة جنوب الجيزة الابتدائية", gov: "الجيزة", type: "ابتدائية" },
+      { name: "محكمة 6 أكتوبر الابتدائية", gov: "الجيزة", type: "ابتدائية" },
+      // الإسكندرية
+      { name: "محكمة استئناف الإسكندرية", gov: "الإسكندرية", type: "استئناف" },
+      { name: "محكمة شرق الإسكندرية الابتدائية", gov: "الإسكندرية", type: "ابتدائية" },
+      { name: "محكمة غرب الإسكندرية الابتدائية", gov: "الإسكندرية", type: "ابتدائية" },
+      { name: "محكمة الإسكندرية الاقتصادية", gov: "الإسكندرية", type: "اقتصادية" },
+      // الغربية
+      { name: "محكمة استئناف طنطا", gov: "الغربية", type: "استئناف" },
+      { name: "محكمة غرب طنطا الابتدائية", gov: "الغربية", type: "ابتدائية" },
+      { name: "محكمة شرق طنطا الابتدائية", gov: "الغربية", type: "ابتدائية" },
+      { name: "محكمة المحلة الكبرى الابتدائية", gov: "الغربية", type: "ابتدائية" },
+      { name: "محكمة طنطا الاقتصادية", gov: "الغربية", type: "اقتصادية" },
+      // الدقهلية
+      { name: "محكمة استئناف المنصورة", gov: "الدقهلية", type: "استئناف" },
+      { name: "محكمة جنوب المنصورة الابتدائية", gov: "الدقهلية", type: "ابتدائية" },
+      { name: "محكمة شمال المنصورة الابتدائية", gov: "الدقهلية", type: "ابتدائية" },
+      { name: "محكمة السنبلاوين الجزئية", gov: "الدقهلية", type: "جزئية" },
+      { name: "محكمة الأسرة بالسنبلاوين", gov: "الدقهلية", type: "أسرة" },
+      { name: "محكمة المنصورة الاقتصادية", gov: "الدقهلية", type: "اقتصادية" },
+      // القليوبية
+      { name: "محكمة شمال بنها الابتدائية", gov: "القليوبية", type: "ابتدائية" },
+      { name: "محكمة جنوب بنها الابتدائية", gov: "القليوبية", type: "ابتدائية" },
+      { name: "محكمة شبرا الخيمة", gov: "القليوبية", type: "جزئية" },
+      // المنوفية
+      { name: "محكمة شبين الكوم الابتدائية", gov: "المنوفية", type: "ابتدائية" },
+      { name: "محكمة منوف", gov: "المنوفية", type: "جزئية" },
+      // البحيرة
+      { name: "محكمة شمال دمنهور الابتدائية", gov: "البحيرة", type: "ابتدائية" },
+      { name: "محكمة جنوب دمنهور الابتدائية", gov: "البحيرة", type: "ابتدائية" },
+      // كفر الشيخ
+      { name: "محكمة كفر الشيخ الابتدائية", gov: "كفر الشيخ", type: "ابتدائية" },
+      // دمياط
+      { name: "محكمة دمياط الابتدائية", gov: "دمياط", type: "ابتدائية" },
+      // مدن القناة
+      { name: "محكمة الإسماعيلية الابتدائية", gov: "الإسماعيلية", type: "ابتدائية" },
+      { name: "محكمة استئناف الإسماعيلية", gov: "الإسماعيلية", type: "استئناف" },
+      { name: "محكمة الإسماعيلية الاقتصادية", gov: "الإسماعيلية", type: "اقتصادية" },
+      { name: "محكمة بورسعيد الابتدائية", gov: "بورسعيد", type: "ابتدائية" },
+      { name: "محكمة السويس الابتدائية", gov: "السويس", type: "ابتدائية" },
+      // سيناء والبحر الأحمر ومطروح والوادي الجديد
+      { name: "محكمة شمال سيناء الابتدائية (العريش)", gov: "شمال سيناء", type: "ابتدائية" },
+      { name: "محكمة جنوب سيناء الابتدائية (طور سيناء)", gov: "جنوب سيناء", type: "ابتدائية" },
+      { name: "محكمة البحر الأحمر الابتدائية (الغردقة)", gov: "البحر الأحمر", type: "ابتدائية" },
+      { name: "محكمة مرسى مطروح الابتدائية", gov: "مطروح", type: "ابتدائية" },
+      { name: "محكمة الوادي الجديد الابتدائية (الخارجة)", gov: "الوادي الجديد", type: "ابتدائية" },
+      // الصعيد
+      { name: "محكمة الفيوم الابتدائية", gov: "الفيوم", type: "ابتدائية" },
+      { name: "محكمة بني سويف الابتدائية", gov: "بني سويف", type: "ابتدائية" },
+      { name: "محكمة استئناف بني سويف", gov: "بني سويف", type: "استئناف" },
+      { name: "محكمة المنيا الابتدائية", gov: "المنيا", type: "ابتدائية" },
+      { name: "محكمة أسيوط الابتدائية", gov: "أسيوط", type: "ابتدائية" },
+      { name: "محكمة استئناف أسيوط", gov: "أسيوط", type: "استئناف" },
+      { name: "محكمة أسيوط الاقتصادية", gov: "أسيوط", type: "اقتصادية" },
+      { name: "محكمة سوهاج الابتدائية", gov: "سوهاج", type: "ابتدائية" },
+      { name: "محكمة قنا الابتدائية", gov: "قنا", type: "ابتدائية" },
+      { name: "محكمة استئناف قنا", gov: "قنا", type: "استئناف" },
+      { name: "محكمة الأقصر الابتدائية", gov: "الأقصر", type: "ابتدائية" },
+      { name: "محكمة أسوان الابتدائية", gov: "أسوان", type: "ابتدائية" }
+    ];
 
     let session = { role: "principal", accountId: "principal_1", staffCode: "" };
     let cases = [];
-    let customRingtoneDataUrl = "";
+    let customToneDataUrl = "";
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const toast = (msg) => {
@@ -254,17 +473,22 @@
       try { return { officeCode: DEFAULT_OFFICE_CODE, bearer: "", ...JSON.parse(localStorage.getItem(CFG_KEY) || "{}") }; }
       catch { return { officeCode: DEFAULT_OFFICE_CODE, bearer: "" }; }
     };
-    const setCfg = (cfg) => localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    const setCfg = (v) => localStorage.setItem(CFG_KEY, JSON.stringify(v));
 
-    const getStaff = () => {
+    const getLawyers = () => {
       try {
-        const arr = JSON.parse(localStorage.getItem(STAFF_KEY) || "null");
+        const arr = JSON.parse(localStorage.getItem(LAWYERS_KEY) || "null");
         return Array.isArray(arr) && arr.length ? arr : [
-          { code: "STF-101-A9K2", name: "محامٍ موظف 1", accountId: "staff_101" }
+          { name: "محمد راجح العجوز", code: "STF-101-A9K2", accountId: "staff_101" }
         ];
       } catch { return []; }
     };
-    const setStaff = (arr) => localStorage.setItem(STAFF_KEY, JSON.stringify(arr));
+    const setLawyers = (arr) => localStorage.setItem(LAWYERS_KEY, JSON.stringify(arr));
+
+    const getNotes = () => {
+      try { return JSON.parse(localStorage.getItem(NOTES_KEY) || "[]"); } catch { return []; }
+    };
+    const setNotes = (arr) => localStorage.setItem(NOTES_KEY, JSON.stringify(arr));
 
     function openDB() {
       return new Promise((res, rej) => {
@@ -315,176 +539,317 @@
       return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
     }
 
-    function setView(name) {
-      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
-      document.querySelectorAll(".drawer button[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === name));
+    function switchSection(sec) {
+      document.querySelectorAll(".section").forEach((s) => s.classList.toggle("active", s.id === "sec-" + sec));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === sec));
+      document.querySelectorAll(".drawer-nav button").forEach((b) => b.classList.toggle("active", b.dataset.sec === sec));
       closeDrawer();
     }
-    function openDrawer() {
-      document.getElementById("drawer").classList.add("open");
-      document.getElementById("drawerBackdrop").classList.add("open");
-    }
-    function closeDrawer() {
-      document.getElementById("drawer").classList.remove("open");
-      document.getElementById("drawerBackdrop").classList.remove("open");
-    }
+    function openDrawer() { document.getElementById("drawer").classList.add("open"); document.getElementById("drawerBackdrop").classList.add("open"); }
+    function closeDrawer() { document.getElementById("drawer").classList.remove("open"); document.getElementById("drawerBackdrop").classList.remove("open"); }
 
     document.getElementById("menuBtn").onclick = openDrawer;
     document.getElementById("drawerBackdrop").onclick = closeDrawer;
-    document.querySelectorAll(".drawer button[data-view]").forEach((b) => b.onclick = () => setView(b.dataset.view));
-    document.getElementById("subtabSyncFromSettings").onclick = () => setView("sync");
-    document.getElementById("subtabBackSettings").onclick = () => setView("settings");
+    document.querySelectorAll(".tab-btn").forEach((b) => b.onclick = () => switchSection(b.dataset.tab));
+    document.querySelectorAll(".drawer-nav button").forEach((b) => b.onclick = () => switchSection(b.dataset.sec));
 
-    document.getElementById("roleSwitch").onchange = (e) => {
-      document.getElementById("drawerStaffWrap").style.display = e.target.value === "staff" ? "block" : "none";
+    document.getElementById("roleSelect").onchange = (e) => {
+      document.getElementById("staffCodeBox").style.display = e.target.value === "staff" ? "block" : "none";
     };
-
     document.getElementById("applyRoleBtn").onclick = async () => {
-      const role = document.getElementById("roleSwitch").value;
-      if (role === "staff") {
-        const code = document.getElementById("drawerStaffCode").value.trim().toUpperCase();
+      if (document.getElementById("roleSelect").value === "staff") {
+        const code = document.getElementById("staffLoginInput").value.trim().toUpperCase();
         if (!code) return toast("أدخل كود الموظف");
         session = { role: "staff", accountId: "staff_" + code.toLowerCase(), staffCode: code };
       } else {
         session = { role: "principal", accountId: "principal_1", staffCode: "" };
       }
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      await refreshSessionUI();
+      await refreshUI();
       closeDrawer();
       toast("تم تبديل الصفة");
     };
+    document.getElementById("resetToPrincipalBtn").onclick = async () => {
+      session = { role: "principal", accountId: "principal_1", staffCode: "" };
+      sessionStorage.removeItem(SESSION_KEY);
+      await refreshUI();
+      closeDrawer();
+    };
 
     function playTone() {
-      const enabled = document.getElementById("soundEnabled").value === "on";
-      if (!enabled) return;
-      if (customRingtoneDataUrl) {
-        const audio = new Audio(customRingtoneDataUrl);
-        audio.play().catch(() => {});
-        return;
-      }
+      if (document.getElementById("soundEnabled").value === "off") return;
+      if (customToneDataUrl) { new Audio(customToneDataUrl).play().catch(() => {}); return; }
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
-        osc.type = "sine"; osc.frequency.value = 740;
-        osc.connect(ctx.destination); osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 260);
+        osc.frequency.value = 740; osc.connect(ctx.destination); osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 250);
       } catch (_) {}
     }
-
-    document.getElementById("customRingtoneInput").onchange = (e) => {
+    document.getElementById("ringtoneFile").onchange = (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
       const r = new FileReader();
-      r.onload = () => {
-        customRingtoneDataUrl = String(r.result || "");
-        document.getElementById("ringtoneName").textContent = "النغمة المختارة: " + f.name;
-      };
+      r.onload = () => { customToneDataUrl = String(r.result || ""); document.getElementById("toneLabel").textContent = "النغمة: " + f.name; };
       r.readAsDataURL(f);
     };
-    document.getElementById("testSoundBtn").onclick = playTone;
-    document.getElementById("saveSoundBtn").onclick = () => {
+    document.getElementById("testToneBtn").onclick = playTone;
+    document.getElementById("saveToneBtn").onclick = () => {
       localStorage.setItem(SOUND_KEY, JSON.stringify({
         enabled: document.getElementById("soundEnabled").value,
-        dataUrl: customRingtoneDataUrl,
-        name: document.getElementById("ringtoneName").textContent
+        dataUrl: customToneDataUrl,
+        label: document.getElementById("toneLabel").textContent
       }));
       toast("تم حفظ إعدادات الصوت");
     };
+    document.getElementById("enableNotifBtn").onclick = async () => {
+      if ("Notification" in window) {
+        const p = await Notification.requestPermission();
+        toast(p === "granted" ? "تم تفعيل الإشعارات" : "لم يتم منح إذن الإشعارات");
+      }
+      playTone();
+    };
 
-    function renderStaffSelectAndList() {
-      const staff = getStaff();
-      document.getElementById("assignedStaffCode").innerHTML =
-        `<option value="">غير مسند لموظف (للمحامي الأساسي فقط)</option>` +
-        staff.map((s) => `<option value="${esc(s.code)}">${esc(s.name)} — ${esc(s.code)}</option>`).join("");
-      document.getElementById("staffList").innerHTML = staff.map((s) =>
-        `<div class="row" style="justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);">
-          <span><strong>${esc(s.name)}</strong> — <code>${esc(s.code)}</code></span>
-          <button class="btn danger" type="button" onclick="delStaff('${esc(s.code)}')">حذف</button>
-        </div>`
-      ).join("");
+    function renderLawyers() {
+      const lawyers = getLawyers();
+      document.getElementById("filterLawyer").innerHTML = `<option value="">كل المحامين</option>` +
+        lawyers.map((l) => `<option value="${esc(l.code)}">${esc(l.name)}</option>`).join("");
+      document.getElementById("assignedLawyer").innerHTML = `<option value="">المحامي الأساسي فقط</option>` +
+        lawyers.map((l) => `<option value="${esc(l.code)}">${esc(l.name)} (${esc(l.code)})</option>`).join("");
+      document.getElementById("lawyersContainer").innerHTML = lawyers.map((l) => `
+        <div class="row" style="justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border);">
+          <div><strong>${esc(l.name)}</strong> — <code>${esc(l.code)}</code></div>
+          <button class="btn danger" type="button" onclick="removeLawyer('${esc(l.code)}')">حذف</button>
+        </div>
+      `).join("");
     }
-    window.delStaff = (code) => {
-      setStaff(getStaff().filter((s) => s.code !== code));
-      renderStaffSelectAndList();
+    window.removeLawyer = (code) => { setLawyers(getLawyers().filter((l) => l.code !== code)); renderLawyers(); };
+    document.getElementById("addLawyerBtn").onclick = () => {
+      const name = document.getElementById("lawyerNameInput").value.trim() || "محامٍ موظف";
+      const code = (document.getElementById("lawyerCodeInput").value.trim() || "STF-" + Math.floor(100 + Math.random()*899)).toUpperCase();
+      const arr = getLawyers();
+      if (!arr.some((x) => x.code === code)) arr.push({ name, code, accountId: "staff_" + code.toLowerCase() });
+      setLawyers(arr);
+      document.getElementById("lawyerNameInput").value = "";
+      document.getElementById("lawyerCodeInput").value = "";
+      renderLawyers();
+      toast("تم حفظ المحامي والكود");
     };
-    document.getElementById("addStaffBtn").onclick = () => {
-      const name = document.getElementById("staffNameInput").value.trim() || "محامٍ موظف";
-      const code = (document.getElementById("staffCodeInput").value.trim() || "STF-" + Math.floor(100 + Math.random()*899)).toUpperCase();
-      const arr = getStaff();
-      if (!arr.some((x) => x.code === code)) arr.push({ code, name, accountId: "staff_" + code.toLowerCase() });
-      setStaff(arr);
-      document.getElementById("staffNameInput").value = "";
-      document.getElementById("staffCodeInput").value = "";
-      renderStaffSelectAndList();
-      toast("تمت إضافة الكود");
+
+    function renderNotes() {
+      const notes = getNotes();
+      document.getElementById("notesContainer").innerHTML = notes.length ? notes.map((n, i) => `
+        <div class="row" style="justify-content:space-between; padding:8px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px;">
+          <span>${esc(n)}</span>
+          <button class="btn danger" type="button" onclick="delNote(${i})">حذف</button>
+        </div>
+      `).join("") : `<p style="color:var(--muted);">لا توجد ملاحظات.</p>`;
+    }
+    window.delNote = (i) => { const arr = getNotes(); arr.splice(i, 1); setNotes(arr); renderNotes(); };
+    document.getElementById("addNoteBtn").onclick = () => {
+      const v = document.getElementById("noteInput").value.trim();
+      if (!v) return;
+      setNotes([v, ...getNotes()]);
+      document.getElementById("noteInput").value = "";
+      renderNotes();
     };
+
+    function renderCourts() {
+      const q = (document.getElementById("courtSearch").value || "").trim().toLowerCase();
+      const gov = document.getElementById("govFilter").value;
+      const list = COURTS_DIRECTORY.filter((c) => (!gov || c.gov === gov) && (!q || `${c.name} ${c.gov} ${c.type}`.toLowerCase().includes(q)));
+      document.getElementById("courtsContainer").innerHTML = list.map((c) => `
+        <div class="court-card">
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <strong>🏛️ ${esc(c.name)}</strong>
+            <span class="chip" style="background:#e0e7ff; color:#1e3a8a;">${esc(c.gov)} • ${esc(c.type)}</span>
+          </div>
+          <div class="row">
+            <a class="btn teal" style="text-decoration:none;" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.query)}">🗺️ فتح على خرائط Google</a>
+            <button class="btn" type="button" onclick="pickCourtForCase('${esc(c.name)}','${esc(c.query)}')">اختيار للجلسة</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    window.pickCourtForCase = (name, query) => {
+      document.getElementById("courtName").value = name;
+      document.getElementById("courtLocationUrl").value = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+      switchSection("add");
+      toast("تم اختيار المحكمة للنموذج");
+    };
+    document.getElementById("courtSearch").oninput = renderCourts;
+    document.getElementById("govFilter").onchange = renderCourts;
+
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    document.getElementById("modalCloseBtn").onclick = () => document.getElementById("modalBackdrop").classList.remove("open");
 
     function renderCases() {
-      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
-      const list = cases.filter((c) => [c.courtName, c.sessionNumber, c.clientName, c.caseUpdate].join(" ").toLowerCase().includes(q));
-      document.getElementById("casesCount").textContent = list.length;
-      document.getElementById("casesList").innerHTML = list.length ? list.map((c) => `
-        <div class="case-card">
-          <div class="row" style="justify-content:space-between;">
-            <strong>${esc(c.courtName)} — ${esc(c.sessionNumber)}</strong>
-            <small>${esc(c.sessionDate || "")}</small>
+      const lawyerFilter = document.getElementById("filterLawyer").value;
+      const q = (document.getElementById("searchCases").value || "").trim().toLowerCase();
+      const lawyersMap = Object.fromEntries(getLawyers().map((l) => [l.code, l.name]));
+      const filtered = cases.filter((c) => {
+        if (lawyerFilter && (c.assignedStaffCode || "") !== lawyerFilter) return false;
+        return !q || [c.courtName, c.sessionNumber, c.clientName, c.plaintiffs, c.defendants, c.caseUpdate].join(" ").toLowerCase().includes(q);
+      });
+      document.getElementById("casesContainer").innerHTML = filtered.length ? filtered.map((c) => {
+        const docsCount = (c.docs || []).length;
+        const mapLink = c.courtLocationUrl || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.courtName || ""));
+        return `
+          <div class="session-card">
+            <h4 style="margin:0;">🏛️ ${esc(c.courtName)}</h4>
+            <div class="chips">
+              <span class="chip amber">جلسة رقم: ${esc(c.sessionNumber)}</span>
+              <span class="chip amber">👨‍⚖️ ${esc(lawyersMap[c.assignedStaffCode] || "المحامي الأساسي")}</span>
+              ${c.reminderDate ? `<span class="chip mint">⏰ تذكير مسبق: ${esc(c.reminderDate.replace("T"," "))}</span>` : ""}
+            </div>
+            <div style="font-size:13px; line-height:1.75;">
+              <div>📅 موعد الجلسة: ${esc((c.sessionDate || "").replace("T"," "))}</div>
+              <div>👤 الموكل: ${esc(c.clientName || "-")}</div>
+              <div>المدعون: ${esc(c.plaintiffs || "-")}</div>
+              <div>المدعى عليهم: ${esc(c.defendants || "-")}</div>
+            </div>
+            <div class="update-box">📝 آخر المستجدات: ${esc(c.caseUpdate || "لا توجد مستجدات")}</div>
+            <div class="row">
+              <button class="btn dark" type="button" onclick="openDocs('${esc(c.id)}')">📎 المستندات (${docsCount})</button>
+              <a class="btn teal" style="text-decoration:none;" target="_blank" rel="noopener" href="${esc(mapLink)}">🏛️ الموقع</a>
+              <button class="btn" type="button" onclick="openUpdateModal('${esc(c.id)}')">تحديث المستجدات</button>
+              <button class="btn sky" type="button" onclick="shareCase('${esc(c.id)}')">📤 مشاركة الجلسة</button>
+              <button class="btn amber" style="background:var(--amber); color:var(--amber-ink);" type="button" onclick="staffBundle('${esc(c.id)}')">📦 حزمة موظف</button>
+              <button class="btn" type="button" onclick="editCase('${esc(c.id)}')">تعديل</button>
+            </div>
           </div>
-          <div style="margin-top:6px; font-size:13px; color:var(--muted);">الموكل: ${esc(c.clientName || "-")} | الكود: ${esc(c.assignedStaffCode || "الأساسي")}</div>
-          <div style="margin-top:6px; font-size:13px;">${esc(c.caseUpdate || "")}</div>
-        </div>
-      `).join("") : `<p style="color:var(--muted);">لا توجد جلسات.</p>`;
+        `;
+      }).join("") : `<div class="card"><p style="color:var(--muted); margin:0;">لا توجد جلسات مطابقة.</p></div>`;
+    }
+
+    window.openDocs = (id) => {
+      const c = cases.find((x) => x.id === id);
+      if (!c) return;
+      const docs = c.docs || [];
+      openModal("مستندات الجلسة " + c.sessionNumber, `
+        <input id="docNameInput" placeholder="اسم المستند أو المذكرة..." style="margin-bottom:8px;" />
+        <button class="btn navy" type="button" onclick="addDoc('${esc(id)}')">إضافة مستند</button>
+        <ul style="margin-top:10px;">${docs.map((d) => `<li>${esc(d)}</li>`).join("") || "<li>لا توجد مستندات</li>"}</ul>
+      `);
+    };
+    window.addDoc = async (id) => {
+      const name = document.getElementById("docNameInput").value.trim();
+      if (!name) return;
+      await mutateCase(id, (c) => ({ ...c, docs: [...(c.docs || []), name], updatedAt: Date.now() }));
+      openDocs(id);
+    };
+    window.openUpdateModal = (id) => {
+      const c = cases.find((x) => x.id === id);
+      if (!c) return;
+      openModal("تحديث المستجدات", `
+        <textarea id="updArea" rows="4">${esc(c.caseUpdate || "")}</textarea>
+        <button class="btn navy" style="margin-top:8px;" type="button" onclick="saveUpdate('${esc(id)}')">حفظ</button>
+      `);
+    };
+    window.saveUpdate = async (id) => {
+      const val = document.getElementById("updArea").value.trim();
+      await mutateCase(id, (c) => ({ ...c, caseUpdate: val, updatedAt: Date.now() }));
+      document.getElementById("modalBackdrop").classList.remove("open");
+      toast("تم تحديث المستجدات");
+    };
+    window.shareCase = (id) => {
+      const c = cases.find((x) => x.id === id);
+      if (!c) return;
+      const text = `محكمة: ${c.courtName}\nجلسة: ${c.sessionNumber}\nالموكل: ${c.clientName || "-"}\nالمستجدات: ${c.caseUpdate || "-"}`;
+      if (navigator.share) navigator.share({ title: "جلسة محكمة", text }).catch(() => {});
+      else { navigator.clipboard?.writeText(text); toast("تم نسخ تفاصيل الجلسة"); }
+    };
+    window.staffBundle = (id) => {
+      const c = cases.find((x) => x.id === id);
+      if (!c) return;
+      openModal("حزمة موظف", `<pre style="white-space:pre-wrap; font-size:12px; background:var(--soft); padding:10px; border-radius:10px;">${esc(JSON.stringify(c, null, 2))}</pre>`);
+    };
+    window.editCase = (id) => {
+      const c = cases.find((x) => x.id === id);
+      if (!c) return;
+      document.getElementById("editCaseId").value = c.id;
+      document.getElementById("courtName").value = c.courtName || "";
+      document.getElementById("sessionNumber").value = c.sessionNumber || "";
+      document.getElementById("sessionDate").value = c.sessionDate || "";
+      document.getElementById("reminderDate").value = c.reminderDate || "";
+      document.getElementById("clientName").value = c.clientName || "";
+      document.getElementById("plaintiffs").value = c.plaintiffs || "";
+      document.getElementById("defendants").value = c.defendants || "";
+      document.getElementById("assignedLawyer").value = c.assignedStaffCode || "";
+      document.getElementById("courtLocationUrl").value = c.courtLocationUrl || "";
+      document.getElementById("caseUpdate").value = c.caseUpdate || "";
+      switchSection("add");
+    };
+
+    async function mutateCase(id, fn) {
+      const snap = await loadSnap("principal_1");
+      const next = (snap.cases || []).map((c) => (c.id === id ? fn(c) : c));
+      await saveSnap("principal_1", next);
+      cases = filterBySession(next);
+      await saveSnap(session.accountId, cases);
+      renderCases();
     }
 
     document.getElementById("caseForm").onsubmit = async (e) => {
       e.preventDefault();
+      const id = document.getElementById("editCaseId").value || "case_" + Date.now();
+      const snap = await loadSnap("principal_1");
+      const prev = (snap.cases || []).find((x) => x.id === id) || {};
       const rec = {
-        id: document.getElementById("caseId").value || "case_" + Date.now(),
+        ...prev,
+        id,
         courtName: document.getElementById("courtName").value.trim(),
         sessionNumber: document.getElementById("sessionNumber").value.trim(),
         sessionDate: document.getElementById("sessionDate").value,
-        plaintiff: document.getElementById("plaintiff").value.trim(),
-        defendant: document.getElementById("defendant").value.trim(),
+        reminderDate: document.getElementById("reminderDate").value,
         clientName: document.getElementById("clientName").value.trim(),
-        assignedStaffCode: session.role === "principal" ? document.getElementById("assignedStaffCode").value.trim().toUpperCase() : session.staffCode,
+        plaintiffs: document.getElementById("plaintiffs").value.trim(),
+        defendants: document.getElementById("defendants").value.trim(),
+        assignedStaffCode: session.role === "principal" ? document.getElementById("assignedLawyer").value.trim().toUpperCase() : session.staffCode,
+        courtLocationUrl: document.getElementById("courtLocationUrl").value.trim(),
         caseUpdate: document.getElementById("caseUpdate").value.trim(),
         updatedAt: Date.now()
       };
-      const allSnap = await loadSnap("principal_1");
-      const merged = [rec, ...(allSnap.cases || []).filter((x) => x.id !== rec.id)];
-      await saveSnap("principal_1", merged);
-      cases = filterBySession(merged);
+      const next = [rec, ...(snap.cases || []).filter((x) => x.id !== id)];
+      await saveSnap("principal_1", next);
+      cases = filterBySession(next);
       await saveSnap(session.accountId, cases);
       renderCases();
       playTone();
       e.target.reset();
-      document.getElementById("caseId").value = "";
+      document.getElementById("editCaseId").value = "";
+      switchSection("cases");
       toast("تم حفظ الجلسة");
       if (navigator.onLine) syncWorker("push").catch(() => {});
     };
-
-    document.getElementById("clearFormBtn").onclick = () => {
+    document.getElementById("cancelEditBtn").onclick = () => {
       document.getElementById("caseForm").reset();
-      document.getElementById("caseId").value = "";
+      document.getElementById("editCaseId").value = "";
     };
-    document.getElementById("searchBox").oninput = renderCases;
+    document.getElementById("filterLawyer").onchange = renderCases;
+    document.getElementById("searchCases").oninput = renderCases;
 
     async function syncWorker(action) {
       const cfg = getCfg();
       const officeCode = (document.getElementById("officeCodeInput").value || cfg.officeCode).trim().toUpperCase();
       const bearer = (document.getElementById("bearerInput").value || cfg.bearer || "").trim();
       const officeHash = await sha256(officeCode);
-      const staffHash = session.role === "staff" ? await sha256(`${officeHash}:${session.staffCode}`) : "";
+      const staffCodeHash = session.role === "staff" ? await sha256(`${officeHash}:${session.staffCode}`) : "";
+      const snap = await loadSnap("principal_1");
 
       const headers = {
         "Content-Type": "application/json",
         "X-Office-Code": officeCode,
         "X-Account-Role": session.role,
         "X-Account-Id": session.accountId,
-        "X-Staff-Code-Hash": staffHash
+        "X-Staff-Code-Hash": staffCodeHash
       };
       if (bearer) headers.Authorization = "Bearer " + bearer;
 
-      const principalSnap = await loadSnap("principal_1");
       const res = await fetch(WORKER_SYNC_URL, {
         method: "POST",
         headers,
@@ -494,9 +859,9 @@
           role: session.role,
           accountId: session.accountId,
           staffCode: session.role === "staff" ? session.staffCode : "",
-          staffCodeHash: staffHash,
-          staffRegistry: session.role === "principal" ? getStaff() : undefined,
-          cases: action === "push" ? (session.role === "principal" ? principalSnap.cases : cases) : []
+          staffCodeHash,
+          staffRegistry: session.role === "principal" ? getLawyers() : undefined,
+          cases: action === "push" ? (session.role === "principal" ? snap.cases : cases) : []
         })
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -507,22 +872,19 @@
         await saveSnap(session.accountId, cases);
         renderCases();
       }
-      const pill = document.getElementById("netPill");
-      pill.textContent = "محدّث أونلاين";
-      pill.classList.remove("offline");
-      toast(action === "push" ? "تم الرفع" : "تمت المزامنة");
+      document.getElementById("netLine").textContent = "☁️ متصل ومحدّث مع السحابة";
+      toast(action === "push" ? "تم الرفع إلى السحابة" : "تمت المزامنة");
     }
 
-    document.getElementById("pushBtn").onclick = () => syncWorker("push").catch(() => toast("تعذر الرفع"));
-    document.getElementById("pullBtn").onclick = () => syncWorker("pull").catch(() => toast("تعذر المزامنة"));
-    document.getElementById("saveSyncCfgBtn").onclick = () => {
+    document.getElementById("pushSyncBtn").onclick = () => syncWorker("push").catch(() => toast("تعذر الرفع — محفوظ محلياً"));
+    document.getElementById("pullSyncBtn").onclick = () => syncWorker("pull").catch(() => toast("تعذر المزامنة — وضع أوفلاين"));
+    document.getElementById("saveSyncBtn").onclick = () => {
       setCfg({
         officeCode: (document.getElementById("officeCodeInput").value || DEFAULT_OFFICE_CODE).trim().toUpperCase(),
         bearer: document.getElementById("bearerInput").value.trim()
       });
-      toast("تم حفظ بيانات الاتصال");
+      toast("تم حفظ إعدادات الاتصال");
     };
-
     document.getElementById("exportBtn").onclick = async () => {
       const snap = await loadSnap(session.accountId);
       const blob = new Blob([JSON.stringify(snap, null, 2)], { type: "application/json" });
@@ -543,38 +905,38 @@
       toast("تم الاستيراد");
     };
 
-    async function refreshSessionUI() {
+    async function refreshUI() {
       const cfg = getCfg();
-      document.getElementById("workerUrlView").value = WORKER_SYNC_URL;
+      document.getElementById("workerUrlInput").value = WORKER_SYNC_URL;
       document.getElementById("officeCodeInput").value = cfg.officeCode;
       document.getElementById("bearerInput").value = cfg.bearer || "";
-      document.getElementById("roleLabel").textContent =
-        session.role === "principal" ? "محامٍ أساسي (principal_1)" : `محامٍ موظف (${session.staffCode})`;
-      document.getElementById("staffAdminCard").style.display = session.role === "principal" ? "block" : "none";
-      document.getElementById("assignedStaffCode").disabled = session.role !== "principal";
-      renderStaffSelectAndList();
-      const snap = await loadSnap(session.role === "principal" ? "principal_1" : session.accountId);
+      document.getElementById("headerSub").textContent =
+        session.role === "principal"
+          ? `الحساب النشط: المحامي الأساسي (${navigator.onLine ? "متصل" : "وضع أوفلاين"})`
+          : `الحساب النشط: محامٍ موظف (${session.staffCode})`;
+      document.getElementById("assignedLawyer").disabled = session.role !== "principal";
+      renderLawyers();
+      renderNotes();
+      renderCourts();
+      const snap = await loadSnap("principal_1");
       cases = filterBySession(snap.cases || []);
       renderCases();
     }
 
     (async function init() {
       try {
-        const savedS = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-        if (savedS?.accountId) session = savedS;
+        const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+        if (s?.accountId) session = s;
       } catch (_) {}
       try {
-        const s = JSON.parse(localStorage.getItem(SOUND_KEY) || "{}");
-        if (s.enabled) document.getElementById("soundEnabled").value = s.enabled;
-        if (s.dataUrl) customRingtoneDataUrl = s.dataUrl;
-        if (s.name) document.getElementById("ringtoneName").textContent = s.name;
+        const tone = JSON.parse(localStorage.getItem(SOUND_KEY) || "{}");
+        if (tone.enabled) document.getElementById("soundEnabled").value = tone.enabled;
+        if (tone.dataUrl) customToneDataUrl = tone.dataUrl;
+        if (tone.label) document.getElementById("toneLabel").textContent = tone.label;
       } catch (_) {}
-
-      const pill = document.getElementById("netPill");
-      pill.textContent = navigator.onLine ? "أونلاين" : "وضع محلي";
-      pill.classList.toggle("offline", !navigator.onLine);
-
-      await refreshSessionUI();
+      document.getElementById("netLine").textContent = navigator.onLine
+        ? "☁️ متصل (التخزين المحلي يعمل أيضاً بدون إنترنت)"
+      await refreshUI();
       if (navigator.onLine) syncWorker("pull").catch(() => {});
     })();
   </script>
