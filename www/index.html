@@ -17,9 +17,11 @@
       --soft: #f8fafc;
       --amber: #fef3c7;
       --amber-ink: #92400e;
+      --gold: #a16207;
       --mint: #dcfce7;
       --mint-ink: #166534;
       --danger: #b91c1c;
+      --ring: rgba(30, 58, 95, 0.16);
     }
     * { box-sizing: border-box; }
     body {
@@ -28,6 +30,7 @@
       background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* بوابة تسجيل الدخول المفتوحة والاختيارية */
@@ -49,7 +52,7 @@
       background: var(--card);
       border-radius: 18px;
       padding: 22px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.38);
     }
     .auth-card h2 { margin: 0 0 6px; font-size: 20px; color: var(--navy); }
     .auth-card p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.65; }
@@ -67,6 +70,7 @@
     .auth-actions { display: grid; gap: 8px; margin-top: 14px; }
     .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
+    /* الترويسة الاحترافية */
     .app-header {
       background: linear-gradient(135deg, var(--navy), var(--navy-dark));
       color: #fff;
@@ -74,54 +78,71 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
     }
     .header-row { display: flex; align-items: center; gap: 12px; }
     .hamburger {
-      width: 42px; height: 42px; border-radius: 10px;
+      width: 44px; height: 44px; border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.28);
       background: rgba(255,255,255,0.12);
       color: #fff; font-size: 21px; cursor: pointer; flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.15s ease;
     }
-    .header-title h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .header-title small { display: block; color: rgba(255,255,255,0.85); font-size: 12px; margin-top: 2px; }
+    .hamburger:active { transform: scale(0.97); background: rgba(255,255,255,0.22); }
+    .header-title h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .header-title .brand-sub { display: block; color: rgba(255,255,255,0.84); font-size: 11.5px; margin-top: 2px; }
+    .header-title small { display: block; color: rgba(255,255,255,0.92); font-size: 12px; margin-top: 3px; }
 
     .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }
     .alert-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.03);
     }
-    .alert-lines { font-size: 13px; line-height: 1.65; }
+    .alert-lines { font-size: 13px; line-height: 1.7; }
+
+    /* شبكة التبويبات الرئيسية (3×2) محفوظة كما هي */
     .tabs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .tab-btn {
-      padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--ink); font-weight: 700; cursor: pointer; font-size: 14px;
+      padding: 11px 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink); font-weight: 700; cursor: pointer; font-size: 13.5px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.03);
+      transition: all 0.15s ease;
     }
-    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 4px 12px var(--ring); }
 
-    label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+    label { display: block; font-size: 12.5px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
     input, select, textarea {
       width: 100%; border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 12px; font-family: inherit; font-size: 14px; background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px var(--ring);
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       border: 1px solid var(--border); background: #fff; color: var(--ink);
-      border-radius: 10px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none;
+      border-radius: 10px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 12.5px;
+      text-decoration: none; transition: transform 0.12s ease, opacity 0.15s ease;
     }
+    .btn:active { transform: scale(0.98); }
     .btn.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
     .btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
     .btn.dark { background: #1e293b; color: #fff; border-color: #1e293b; }
     .btn.sky { background: #0284c7; color: #fff; border-color: #0284c7; }
     .btn.indigo { background: #4338ca; color: #fff; border-color: #4338ca; }
+    .btn.gold { background: var(--gold); color: #fff; border-color: var(--gold); }
     .btn.amber { background: var(--amber); color: var(--amber-ink); border-color: #fde68a; }
-    .btn.danger { color: var(--danger); border-color: #fecaca; background: #fff; }
+    .btn.danger { color: #fff; border-color: var(--danger); background: var(--danger); }
+    .btn.danger-outline { color: var(--danger); border-color: #fecaca; background: #fff; }
     .btn.sm { padding: 6px 10px; font-size: 12px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
@@ -138,7 +159,7 @@
       background: #fff;
       border: 1px solid var(--navy);
       border-radius: 12px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
       max-height: 250px;
       overflow-y: auto;
       z-index: 80;
@@ -167,7 +188,7 @@
       border: 1px solid var(--border);
       background: var(--soft);
       border-radius: 12px;
-      padding: 10px;
+      padding: 11px;
       margin-top: 10px;
     }
     .party-header {
@@ -183,7 +204,8 @@
 
     .session-card {
       border: 1px solid var(--border); border-right: 4px solid var(--navy);
-      border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fff;
+      border-radius: 14px; padding: 15px; margin-bottom: 12px; background: #fff;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
     .chip { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
@@ -192,7 +214,7 @@
     .chip.gov { background: #e0e7ff; color: #1e3a8a; }
     .update-box {
       background: #fefce8; border: 1px solid #fde68a; border-radius: 10px;
-      padding: 9px 12px; font-size: 13px; margin: 8px 0;
+      padding: 9px 12px; font-size: 13px; margin: 10px 0;
     }
     .court-card {
       border: 1px solid var(--border); border-right: 4px solid var(--teal);
@@ -213,19 +235,27 @@
       display: block;
       border: 1px solid var(--border);
     }
+    .backup-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.75;
+      margin: 0 0 12px;
+    }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 200;
+      position: fixed; inset: 0; background: rgba(15,23,42,0.62); z-index: 200;
       display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      width: 100%; max-width: 560px; background: #fff; border-radius: 14px;
+      width: 100%; max-width: 580px; background: #fff; border-radius: 16px;
       padding: 18px; border: 1px solid var(--border); max-height: 88vh; overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(15,23,42,0.28);
     }
     .toast {
       position: fixed; bottom: 16px; left: 16px; z-index: 300;
-      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px;
+      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 12px;
       font-size: 13px; display: none; max-width: 90vw;
+      box-shadow: 0 10px 25px rgba(15,23,42,0.25);
     }
   </style>
 </head>
@@ -270,6 +300,7 @@
       <button id="menuBtn" class="hamburger" type="button" aria-label="القائمة">☰</button>
       <div class="header-title">
         <h1>⚖️ مُذكّر جلسات المحكمة</h1>
+        <span class="brand-sub">متابعة القضايا، أرقام الجلسات، مواقع المحاكم، وفريق المحامين</span>
         <small id="headerSub">الحساب النشط: المحامي الأساسي (وضع أوفلاين)</small>
       </div>
     </div>
@@ -308,7 +339,21 @@
           </div>
         </div>
       </div>
+
       <div id="casesContainer"></div>
+
+      <!-- قسم التصدير والمشاركة والنسخ الاحتياطي المدمج -->
+      <div class="card">
+        <h3 style="margin-top:0;">التصدير والمشاركة والنسخ الاحتياطي</h3>
+        <p class="backup-note">
+          «تصدير ملف للمشاركة (HTML)» يفتح في المتصفح وتطبيقات العرض العادية دون اشتراط البرنامج. و«نسخة JSON» للدمج والاستيراد داخل البرنامج، بينما تُحفظ ملفات المستندات محلياً على الجهاز في قاعدة البيانات.
+        </p>
+        <div class="row">
+          <button id="exportHtmlBtn" class="btn teal" type="button">📤 تصدير ملف للمشاركة (HTML)</button>
+          <button id="exportCasesJsonBtn" class="btn gold" type="button">تصدير نسخة احتياطية (JSON)</button>
+          <label class="btn" style="margin:0;">استيراد ودمج JSON <input id="mergeImportInput" type="file" accept="application/json" style="display:none;" /></label>
+        </div>
+      </div>
     </section>
 
     <!-- الملاحظات -->
@@ -339,7 +384,7 @@
     <!-- إضافة / تعديل جلسة -->
     <section id="sec-add" class="section">
       <div class="card">
-        <h3 id="formHeading" style="margin-top:0;">إضافة / تحديث جلسة</h3>
+        <h3 id="formHeading" style="margin-top:0;">إضافة قضية / جلسة جديدة</h3>
         <form id="caseForm">
           <input type="hidden" id="editCaseId" />
           <div class="grid-2">
@@ -363,7 +408,7 @@
           <div class="party-box">
             <div class="party-header">
               <label style="margin:0;">المدعون</label>
-              <button type="button" class="btn sm teal" onclick="addPartyRow('plaintiffsList')">+ إضافة مدعٍ</button>
+              <button type="button" class="btn sm teal" onclick="addPartyRow('plaintiffsList')">+ إضافة مدعٍ آخر</button>
             </div>
             <div id="plaintiffsList" class="party-list"></div>
           </div>
@@ -372,7 +417,7 @@
           <div class="party-box">
             <div class="party-header">
               <label style="margin:0;">المدعى عليهم</label>
-              <button type="button" class="btn sm teal" onclick="addPartyRow('defendantsList')">+ إضافة مدعى عليه</button>
+              <button type="button" class="btn sm teal" onclick="addPartyRow('defendantsList')">+ إضافة مدعى عليه آخر</button>
             </div>
             <div id="defendantsList" class="party-list"></div>
           </div>
@@ -381,7 +426,7 @@
           <div class="party-box">
             <div class="party-header">
               <label style="margin:0;">الوكلاء</label>
-              <button type="button" class="btn sm teal" onclick="addPartyRow('agentsList')">+ إضافة وكيل</button>
+              <button type="button" class="btn sm teal" onclick="addPartyRow('agentsList')">+ إضافة وكيل آخر</button>
             </div>
             <div id="agentsList" class="party-list"></div>
           </div>
@@ -644,7 +689,7 @@
       row.className = "party-row";
       row.innerHTML = `
         <input value="${esc(value)}" />
-        <button type="button" class="btn sm danger" onclick="removePartyRow(this, '${containerId}')">حذف</button>
+        <button type="button" class="btn sm danger-outline" onclick="removePartyRow(this, '${containerId}')">حذف</button>
       `;
       list.appendChild(row);
     }
@@ -917,7 +962,7 @@
       document.getElementById("lawyersContainer").innerHTML = lawyers.length ? lawyers.map((l) => `
         <div class="row" style="justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border);">
           <div><strong>${esc(l.name)}</strong> — <code>${esc(l.code || "بدون كود")}</code></div>
-          <button class="btn danger" type="button" onclick="removeLawyer('${esc(l.code)}')">حذف</button>
+          <button class="btn danger-outline" type="button" onclick="removeLawyer('${esc(l.code)}')">حذف</button>
         </div>
       `).join("") : `<p style="color:var(--muted);">لم تتم إضافة محامين بعد.</p>`;
     }
@@ -941,7 +986,7 @@
       document.getElementById("notesContainer").innerHTML = notes.length ? notes.map((n, i) => `
         <div class="row" style="justify-content:space-between; padding:8px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px;">
           <span>${esc(n)}</span>
-          <button class="btn danger" type="button" onclick="delNote(${i})">حذف</button>
+          <button class="btn danger-outline" type="button" onclick="delNote(${i})">حذف</button>
         </div>
       `).join("") : `<p style="color:var(--muted);">لا توجد ملاحظات.</p>`;
     }
@@ -1055,11 +1100,39 @@
               <button class="btn" type="button" onclick="openUpdateModal('${esc(c.id)}')">تحديث المستجدات</button>
               <button class="btn amber" type="button" onclick="staffBundle('${esc(c.id)}')">📦 حزمة موظف</button>
               <button class="btn" type="button" onclick="editCase('${esc(c.id)}')">تعديل</button>
+              <button class="btn" type="button" onclick="testCaseNotification('${esc(c.id)}')">🔔 تجربة الإشعار</button>
+              <button class="btn danger" type="button" onclick="deleteCase('${esc(c.id)}')">حذف</button>
             </div>
           </div>
         `;
       }).join("") : `<div class="card"><p style="color:var(--muted); margin:0;">لا توجد جلسات مطابقة.</p></div>`;
     }
+
+    window.testCaseNotification = (id) => {
+      const c = cases.find((x) => x.id === id);
+      if (!c) return;
+      playTone();
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(`جلسة ${c.sessionNumber} — ${c.courtName}`, {
+          body: c.caseUpdate || `موعد الجلسة: ${(c.sessionDate || "").replace("T", " ")}`
+        });
+      }
+      toast(`تجربة إشعار الجلسة ${c.sessionNumber}`);
+    };
+
+    window.deleteCase = async (id) => {
+      const c = cases.find((x) => x.id === id);
+      if (!c) return;
+      if (!confirm(`هل تريد حذف الجلسة رقم ${c.sessionNumber || ""} نهائياً؟`)) return;
+      const scope = getEffectiveOffice(getCfg().officeCode);
+      const snap = await loadSnap(scope);
+      const next = (snap.cases || []).filter((x) => x.id !== id);
+      await saveSnap(scope, next);
+      cases = filterBySession(next);
+      renderCases();
+      toast("تم حذف الجلسة");
+      if (navigator.onLine) syncWorker("push").catch(() => {});
+    };
 
     /* اختصارات الكاميرا والرفع المباشر من أي بطاقة جلسة */
     window.triggerQuickCamera = (caseId) => {
@@ -1113,7 +1186,6 @@
       toast("تمت إضافة المستندات إلى الجلسة");
     }
 
-    /* إنشاء ملف PDF حقيقي لبيانات الجلسة (باستخدام لوحة رسم تدعم العربية + تضمين PDF صالح) */
     function buildCaseSummaryText(c) {
       const lawyersMap = Object.fromEntries(getLawyers().map((l) => [l.code, l.name]));
       return [
@@ -1176,7 +1248,6 @@
       const jpgDataUrl = canvas.toDataURL("image/jpeg", 0.92);
       const jpgBytes = Uint8Array.from(atob(jpgDataUrl.split(",")[1]), (ch) => ch.charCodeAt(0));
 
-      // تغليف الصورة داخل ملف PDF قياسي بصفحة واحدة A4
       const enc = new TextEncoder();
       const parts = [];
       const offsets = [];
@@ -1264,7 +1335,6 @@
         } catch (_) {}
       }
 
-      // بديل تلقائي في المتصفحات التي لا تدعم مشاركة الملفات مباشرة
       for (const f of files) {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(f);
@@ -1285,7 +1355,7 @@
       openModal("مستندات الجلسة " + c.sessionNumber, `
         <div class="grid-2" style="margin-bottom:10px;">
           <div>
-            <label for="docCategory">نوع الورقة القانونية</label>
+            <label for="docCategory">نوع المستند</label>
             <select id="docCategory">
               <option value="توكيل">توكيل</option>
               <option value="محضر">محضر</option>
@@ -1304,7 +1374,7 @@
           <label class="btn teal" style="margin:0;">📷 تصوير بالكاميرا
             <input id="docCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleDocFiles(this.files)" />
           </label>
-          <label class="btn navy" style="margin:0;">📄 رفع صور أو PDF
+          <label class="btn navy" style="margin:0;">📄 رفع مستند جديد
             <input id="docUploadInput" type="file" accept="image/*,application/pdf" multiple style="display:none;" onchange="handleDocFiles(this.files)" />
           </label>
           <button class="btn indigo" type="button" onclick="shareCaseWithFiles('${esc(id)}')">📤 مشاركة الجلسة + المرفقات</button>
@@ -1317,7 +1387,7 @@
                   <span class="chip amber">${esc(f.category || "مستند")}</span>
                   <strong>${esc(f.title || f.name)}</strong>
                 </div>
-                <button class="btn danger" type="button" onclick="removeCaseDoc('${esc(f.id)}')">حذف</button>
+                <button class="btn danger-outline" type="button" onclick="removeCaseDoc('${esc(f.id)}')">حذف</button>
               </div>
               ${(f.mime || "").startsWith("image/") && f.dataUrl
                 ? `<img class="doc-preview-img" src="${f.dataUrl}" alt="${esc(f.name)}" />`
@@ -1443,6 +1513,58 @@
     document.getElementById("filterLawyer").onchange = renderCases;
     document.getElementById("searchCases").oninput = renderCases;
 
+    /* تصدير HTML للمشاركة + استيراد ودمج JSON */
+    document.getElementById("exportHtmlBtn").onclick = () => {
+      const cardsHtml = cases.map((c) => `<div style="border:1px solid #cbd5e1;border-right:4px solid #1e3a5f;border-radius:10px;padding:12px;margin-bottom:12px;">
+        <h3 style="margin:0 0 6px;">${esc(c.courtName)} — جلسة ${esc(c.sessionNumber)}</h3>
+        <pre style="white-space:pre-wrap;font-family:inherit;margin:0;font-size:13px;">${esc(buildCaseSummaryText(c))}</pre>
+      </div>`).join("");
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>بيان الجلسات</title></head><body style="font-family:Tahoma,Arial,sans-serif;max-width:860px;margin:20px auto;padding:16px;"><h2>مُذكّر جلسات المحكمة</h2>${cardsHtml || "<p>لا توجد جلسات.</p>"}</body></html>`;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "court-sessions-share.html";
+      a.click();
+      toast("تم تصدير ملف HTML للمشاركة");
+    };
+
+    async function exportJsonBackup() {
+      const scope = getEffectiveOffice(getCfg().officeCode);
+      const snap = await loadSnap(scope);
+      const payload = { ...snap, lawyers: getLawyers(), notes: getNotes() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `court-backup-${scope}.json`;
+      a.click();
+      toast("تم تصدير النسخة الاحتياطية JSON");
+    }
+
+    async function importAndMergeJson(file) {
+      if (!file) return;
+      const scope = getEffectiveOffice(getCfg().officeCode);
+      const parsed = JSON.parse(await file.text());
+      const incoming = Array.isArray(parsed.cases) ? parsed.cases : [];
+      const snap = await loadSnap(scope);
+      const existing = Array.isArray(snap.cases) ? snap.cases : [];
+      const map = new Map(existing.map((c) => [c.id, c]));
+      for (const item of incoming) {
+        if (!item?.id) continue;
+        const prev = map.get(item.id);
+        if (!prev || (item.updatedAt || 0) >= (prev.updatedAt || 0)) map.set(item.id, item);
+      }
+      const merged = [...map.values()];
+      await saveSnap(scope, merged);
+      cases = filterBySession(merged);
+      renderCases();
+      toast("تم استيراد ودمج النسخة الاحتياطية");
+    }
+
+    document.getElementById("exportCasesJsonBtn").onclick = exportJsonBackup;
+    document.getElementById("exportBtn").onclick = exportJsonBackup;
+    document.getElementById("mergeImportInput").onchange = (e) => importAndMergeJson(e.target.files?.[0]);
+    document.getElementById("importInput").onchange = (e) => importAndMergeJson(e.target.files?.[0]);
+
     async function syncWorker(action) {
       const endpoint = getWorkerFetchUrl();
       const cfg = getCfg();
@@ -1497,26 +1619,6 @@
         bearer: document.getElementById("bearerInput").value.trim()
       });
       toast("تم حفظ إعدادات الاتصال");
-    };
-    document.getElementById("exportBtn").onclick = async () => {
-      const scope = getEffectiveOffice(getCfg().officeCode);
-      const snap = await loadSnap(scope);
-      const blob = new Blob([JSON.stringify(snap, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `court-backup-${scope}.json`;
-      a.click();
-    };
-    document.getElementById("importInput").onchange = async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const scope = getEffectiveOffice(getCfg().officeCode);
-      const parsed = JSON.parse(await f.text());
-      const list = Array.isArray(parsed.cases) ? parsed.cases : [];
-      await saveSnap(scope, list);
-      cases = filterBySession(list);
-      renderCases();
-      toast("تم الاستيراد");
     };
 
     async function refreshUI() {
