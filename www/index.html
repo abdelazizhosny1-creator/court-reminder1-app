@@ -29,6 +29,44 @@
       color: var(--ink);
       min-height: 100vh;
     }
+
+    /* بوابة تسجيل الدخول المفتوحة والاختيارية */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: linear-gradient(155deg, var(--navy-dark), var(--navy));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .auth-gate.hidden { display: none; }
+    .auth-card {
+      width: 100%;
+      max-width: 470px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    }
+    .auth-card h2 { margin: 0 0 6px; font-size: 20px; color: var(--navy); }
+    .auth-card p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.65; }
+    .auth-modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .auth-mode-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .auth-mode-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .auth-actions { display: grid; gap: 8px; margin-top: 14px; }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
     .app-header {
       background: linear-gradient(135deg, var(--navy), var(--navy-dark));
       color: #fff;
@@ -138,6 +176,41 @@
   </style>
 </head>
 <body>
+  <!-- بوابة تسجيل الدخول المفتوحة (رمز المكتب ورمز الموظف اختياريان) -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <h2>⚖️ مُذكّر جلسات المحكمة</h2>
+      <p>يمكن لأي مستخدم التسجيل بحرية: رمز المكتب ورمز المحامي الموظف اختياريان، أو يمكنك الدخول المباشر فوراً.</p>
+
+      <div class="auth-modes">
+        <button id="modePrincipalBtn" class="auth-mode-btn active" type="button">👨‍⚖️ محامٍ أساسي</button>
+        <button id="modeStaffBtn" class="auth-mode-btn" type="button">👤 محامٍ موظف</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label for="gateUserName">الاسم / المعرّف (اختياري)</label>
+        <input id="gateUserName" placeholder="مثال: أ. عبد العزيز أو مكتب النور" />
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label for="gateOfficeCode">رمز المكتب (اختياري)</label>
+        <input id="gateOfficeCode" placeholder="اتركه فارغاً للوضع العام أو اكتب أي رمز (مثلاً CR-7K4M-9P2X-84)" />
+        <div class="hint">تخصيص الرمز يعزل بيانات مكتبك؛ تركه فارغاً يفتح مساحة عامة تلقائية.</div>
+      </div>
+
+      <div id="gateStaffWrap" style="display:none; margin-bottom:10px;">
+        <label for="gateStaffCode">رمز المحامي الموظف (اختياري)</label>
+        <input id="gateStaffCode" placeholder="مثال: STF-101-A9K2 أو أي كود تختاره" />
+        <div class="hint">إذا تُرك فارغاً سيُفتح حساب موظف عام غير مقيّد بكود محدد.</div>
+      </div>
+
+      <div class="auth-actions">
+        <button id="gateSubmitBtn" class="btn navy" type="button">تسجيل الدخول كمحامٍ أساسي</button>
+        <button id="gateDirectBtn" class="btn teal" type="button">⚡ الدخول المباشر إلى البرنامج</button>
+      </div>
+    </div>
+  </div>
+
   <header class="app-header">
     <div class="header-row">
       <button id="menuBtn" class="hamburger" type="button" aria-label="القائمة">☰</button>
@@ -159,18 +232,19 @@
     </div>
 
     <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
-    <label for="roleSelect">تبديل الصفة (اختياري)</label>
+    <label for="roleSelect">تبديل الصفة السريع</label>
     <select id="roleSelect">
-      <option value="principal">محامٍ أساسي (principal_1)</option>
-      <option value="staff">محامٍ موظف (بكود وصول)</option>
+      <option value="principal">محامٍ أساسي</option>
+      <option value="staff">محامٍ موظف (اختياري بكود)</option>
     </select>
     <div id="staffCodeBox" style="display:none; margin-top:8px;">
-      <label for="staffLoginInput">كود الموظف</label>
-      <input id="staffLoginInput" placeholder="مثال: STF-101-A9K2" />
+      <label for="staffLoginInput">رمز الموظف (اختياري)</label>
+      <input id="staffLoginInput" placeholder="اتركه فارغاً أو اكتب أي كود" />
     </div>
     <div class="row" style="margin-top:10px;">
       <button id="applyRoleBtn" class="btn navy" type="button">تطبيق</button>
       <button id="resetToPrincipalBtn" class="btn" type="button">عودة للأساسي</button>
+      <button id="openGateBtn" class="btn amber" type="button" style="width:100%;">🔐 شاشة الدخول / التسجيل</button>
     </div>
   </aside>
 
@@ -228,7 +302,7 @@
         <h3 style="margin-top:0;">فريق المحامين وأكواد الوصول</h3>
         <div class="grid-2" style="margin-bottom:10px;">
           <div><label>اسم المحامي</label><input id="lawyerNameInput" placeholder="مثال: محمد راجح العجوز" /></div>
-          <div><label>كود الوصول (اختياري للتوليد)</label><input id="lawyerCodeInput" placeholder="STF-101-A9K2" /></div>
+          <div><label>كود الوصول (اختياري للتوليد)</label><input id="lawyerCodeInput" placeholder="STF-101-A9K2 أو اتركه فارغاً" /></div>
         </div>
         <button id="addLawyerBtn" class="btn teal" type="button">إضافة محامٍ / كود</button>
         <div id="lawyersContainer" style="margin-top:12px;"></div>
@@ -334,7 +408,7 @@
         </div>
         <div class="grid-2">
           <div><label>رابط المزامنة المدمج (ثابت)</label><input id="workerUrlInput" readonly /></div>
-          <div><label>رمز المكتب السري (Office Code)</label><input id="officeCodeInput" type="password" /></div>
+          <div><label>رمز المكتب (اختياري)</label><input id="officeCodeInput" type="text" placeholder="اتركه فارغاً للوضع العام" /></div>
           <div><label>Bearer (اختياري)</label><input id="bearerInput" type="password" /></div>
         </div>
         <div class="row" style="margin-top:12px;">
@@ -362,14 +436,14 @@
 
   <script>
     const WORKER_SYNC_URL = "https://court-reminder-sync.abdelazizhosny1.workers.dev/";
-    const DEFAULT_OFFICE_CODE = "CR-7K4M-9P2X-84";
-    const CFG_KEY = "court_cfg_v6";
-    const SESSION_KEY = "court_session_v6";
-    const SOUND_KEY = "court_sound_v6";
-    const NOTES_KEY = "court_notes_v6";
-    const LAWYERS_KEY = "court_lawyers_v6";
-    const CUSTOM_COURTS_KEY = "court_custom_directory_v6";
-    const DB_NAME = "CourtReminderDB_v6";
+    const PUBLIC_OFFICE_SCOPE = "PUBLIC_OFFICE";
+    const CFG_KEY = "court_cfg_v8";
+    const SESSION_KEY = "court_session_v8";
+    const SOUND_KEY = "court_sound_v8";
+    const NOTES_KEY = "court_notes_v8";
+    const LAWYERS_KEY = "court_lawyers_v8";
+    const CUSTOM_COURTS_KEY = "court_custom_directory_v8";
+    const DB_NAME = "CourtReminderDB_v8";
     const STORE = "snapshots";
 
     const EGYPT_COURTS = [
@@ -479,7 +553,8 @@
       { name: "محكمة أسوان الابتدائية", gov: "أسوان", type: "ابتدائية" }
     ];
 
-    let session = { role: "principal", accountId: "principal_1", staffCode: "" };
+    let session = { role: "principal", accountId: "principal_1", staffCode: "", displayName: "المحامي الأساسي" };
+    let authMode = "principal";
     let cases = [];
     let customToneDataUrl = "";
 
@@ -491,10 +566,15 @@
     };
 
     const getCfg = () => {
-      try { return { officeCode: DEFAULT_OFFICE_CODE, bearer: "", ...JSON.parse(localStorage.getItem(CFG_KEY) || "{}") }; }
-      catch { return { officeCode: DEFAULT_OFFICE_CODE, bearer: "" }; }
+      try { return { officeCode: "", bearer: "", ...JSON.parse(localStorage.getItem(CFG_KEY) || "{}") }; }
+      catch { return { officeCode: "", bearer: "" }; }
     };
     const setCfg = (v) => localStorage.setItem(CFG_KEY, JSON.stringify(v));
+
+    const getEffectiveOffice = (rawCode) => {
+      const clean = String(rawCode || "").trim().toUpperCase();
+      return clean || PUBLIC_OFFICE_SCOPE;
+    };
 
     const getLawyers = () => {
       try {
@@ -523,16 +603,16 @@
         if (!("indexedDB" in window)) return rej(new Error("no idb"));
         const r = indexedDB.open(DB_NAME, 1);
         r.onupgradeneeded = (e) => {
-          if (!e.target.result.objectStoreNames.contains(STORE)) e.target.result.createObjectStore(STORE, { keyPath: "accountId" });
+          if (!e.target.result.objectStoreNames.contains(STORE)) e.target.result.createObjectStore(STORE, { keyPath: "scopeKey" });
         };
         r.onsuccess = () => res(r.result);
         r.onerror = () => rej(r.error);
       });
     }
 
-    async function saveSnap(accountId, list) {
-      const snap = { accountId, cases: list, updatedAt: Date.now() };
-      try { localStorage.setItem("snap_" + accountId, JSON.stringify(snap)); } catch (_) {}
+    async function saveSnap(scopeKey, list) {
+      const snap = { scopeKey, cases: list, updatedAt: Date.now() };
+      try { localStorage.setItem("snap_" + scopeKey, JSON.stringify(snap)); } catch (_) {}
       try {
         const db = await openDB();
         await new Promise((res, rej) => {
@@ -543,30 +623,100 @@
       } catch (_) {}
     }
 
-    async function loadSnap(accountId) {
+    async function loadSnap(scopeKey) {
       try {
         const db = await openDB();
         const rec = await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readonly");
-          const q = tx.objectStore(STORE).get(accountId);
+          const q = tx.objectStore(STORE).get(scopeKey);
           q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error);
         });
         if (rec) return rec;
       } catch (_) {}
-      try { return JSON.parse(localStorage.getItem("snap_" + accountId) || "null") || { cases: [] }; }
+      try { return JSON.parse(localStorage.getItem("snap_" + scopeKey) || "null") || { cases: [] }; }
       catch { return { cases: [] }; }
     }
 
     function filterBySession(list) {
-      if (session.role === "principal") return list;
-      const code = (session.staffCode || "").toUpperCase();
-      return list.filter((c) => (c.assignedStaffCode || "").toUpperCase() === code);
+      if (session.role === "principal" || !session.staffCode) return list;
+      const code = session.staffCode.toUpperCase();
+      return list.filter((c) => !c.assignedStaffCode || c.assignedStaffCode.toUpperCase() === code);
     }
 
     async function sha256(str) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str || "").trim().toUpperCase()));
       return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
     }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("modePrincipalBtn").classList.toggle("active", mode === "principal");
+      document.getElementById("modeStaffBtn").classList.toggle("active", mode === "staff");
+      document.getElementById("gateStaffWrap").style.display = mode === "staff" ? "block" : "none";
+      document.getElementById("gateSubmitBtn").textContent =
+        mode === "principal" ? "تسجيل الدخول كمحامٍ أساسي" : "تسجيل الدخول كموظف";
+    }
+    function hideAuthGate() { document.getElementById("authGate").classList.add("hidden"); }
+    function showAuthGate() {
+      const cfg = getCfg();
+      document.getElementById("gateOfficeCode").value = cfg.officeCode || "";
+      document.getElementById("gateStaffCode").value = session.staffCode || "";
+      document.getElementById("gateUserName").value = session.displayName || "";
+      setAuthMode(session.role || "principal");
+      document.getElementById("authGate").classList.remove("hidden");
+    }
+
+    document.getElementById("modePrincipalBtn").onclick = () => setAuthMode("principal");
+    document.getElementById("modeStaffBtn").onclick = () => setAuthMode("staff");
+
+    document.getElementById("gateSubmitBtn").onclick = async () => {
+      const rawOffice = document.getElementById("gateOfficeCode").value.trim().toUpperCase();
+      const displayName = document.getElementById("gateUserName").value.trim();
+      const cfg = getCfg();
+      setCfg({ ...cfg, officeCode: rawOffice });
+
+      if (authMode === "staff") {
+        const code = document.getElementById("gateStaffCode").value.trim().toUpperCase();
+        session = {
+          role: "staff",
+          accountId: code ? "staff_" + code.toLowerCase() : "staff_open",
+          staffCode: code,
+          displayName: displayName || (code ? `موظف (${code})` : "محامٍ موظف")
+        };
+      } else {
+        session = {
+          role: "principal",
+          accountId: "principal_1",
+          staffCode: "",
+          displayName: displayName || "المحامي الأساسي"
+        };
+      }
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      hideAuthGate();
+      await refreshUI();
+      toast("تم تسجيل الدخول بنجاح");
+      if (navigator.onLine) syncWorker("pull").catch(() => {});
+    };
+
+    document.getElementById("gateDirectBtn").onclick = async () => {
+      const cfg = getCfg();
+      session = {
+        role: "principal",
+        accountId: "principal_1",
+        staffCode: "",
+        displayName: document.getElementById("gateUserName").value.trim() || "المحامي الأساسي"
+      };
+      if (document.getElementById("gateOfficeCode").value.trim()) {
+        setCfg({ ...cfg, officeCode: document.getElementById("gateOfficeCode").value.trim().toUpperCase() });
+      }
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      hideAuthGate();
+      await refreshUI();
+      toast("تم الدخول المباشر إلى البرنامج");
+      if (navigator.onLine) syncWorker("pull").catch(() => {});
+    };
+
+    document.getElementById("openGateBtn").onclick = () => { closeDrawer(); showAuthGate(); };
 
     function switchSection(sec) {
       if (!sec) return;
@@ -594,10 +744,14 @@
     document.getElementById("applyRoleBtn").onclick = async () => {
       if (document.getElementById("roleSelect").value === "staff") {
         const code = document.getElementById("staffLoginInput").value.trim().toUpperCase();
-        if (!code) return toast("أدخل كود الموظف");
-        session = { role: "staff", accountId: "staff_" + code.toLowerCase(), staffCode: code };
+        session = {
+          role: "staff",
+          accountId: code ? "staff_" + code.toLowerCase() : "staff_open",
+          staffCode: code,
+          displayName: code ? `موظف (${code})` : "محامٍ موظف"
+        };
       } else {
-        session = { role: "principal", accountId: "principal_1", staffCode: "" };
+        session = { role: "principal", accountId: "principal_1", staffCode: "", displayName: "المحامي الأساسي" };
       }
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
       await refreshUI();
@@ -605,8 +759,8 @@
       toast("تم تبديل الصفة");
     };
     document.getElementById("resetToPrincipalBtn").onclick = async () => {
-      session = { role: "principal", accountId: "principal_1", staffCode: "" };
-      sessionStorage.removeItem(SESSION_KEY);
+      session = { role: "principal", accountId: "principal_1", staffCode: "", displayName: "المحامي الأساسي" };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
       await refreshUI();
       closeDrawer();
     };
@@ -649,11 +803,11 @@
       const lawyers = getLawyers();
       document.getElementById("filterLawyer").innerHTML = `<option value="">كل المحامين</option>` +
         lawyers.map((l) => `<option value="${esc(l.code)}">${esc(l.name)}</option>`).join("");
-      document.getElementById("assignedLawyer").innerHTML = `<option value="">المحامي الأساسي فقط</option>` +
+      document.getElementById("assignedLawyer").innerHTML = `<option value="">المحامي الأساسي / غير مقيّد</option>` +
         lawyers.map((l) => `<option value="${esc(l.code)}">${esc(l.name)} (${esc(l.code)})</option>`).join("");
       document.getElementById("lawyersContainer").innerHTML = lawyers.map((l) => `
         <div class="row" style="justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border);">
-          <div><strong>${esc(l.name)}</strong> — <code>${esc(l.code)}</code></div>
+          <div><strong>${esc(l.name)}</strong> — <code>${esc(l.code || "بدون كود")}</code></div>
           <button class="btn danger" type="button" onclick="removeLawyer('${esc(l.code)}')">حذف</button>
         </div>
       `).join("");
@@ -661,14 +815,15 @@
     window.removeLawyer = (code) => { setLawyers(getLawyers().filter((l) => l.code !== code)); renderLawyers(); };
     document.getElementById("addLawyerBtn").onclick = () => {
       const name = document.getElementById("lawyerNameInput").value.trim() || "محامٍ موظف";
-      const code = (document.getElementById("lawyerCodeInput").value.trim() || "STF-" + Math.floor(100 + Math.random()*899)).toUpperCase();
+      const code = document.getElementById("lawyerCodeInput").value.trim().toUpperCase();
       const arr = getLawyers();
-      if (!arr.some((x) => x.code === code)) arr.push({ name, code, accountId: "staff_" + code.toLowerCase() });
+      const entry = { name, code, accountId: code ? "staff_" + code.toLowerCase() : "staff_open" };
+      if (!code || !arr.some((x) => x.code === code)) arr.push(entry);
       setLawyers(arr);
       document.getElementById("lawyerNameInput").value = "";
       document.getElementById("lawyerCodeInput").value = "";
       renderLawyers();
-      toast("تم حفظ المحامي والكود");
+      toast("تم حفظ المحامي");
     };
 
     function renderNotes() {
@@ -847,18 +1002,19 @@
     };
 
     async function mutateCase(id, fn) {
-      const snap = await loadSnap("principal_1");
+      const scope = getEffectiveOffice(getCfg().officeCode);
+      const snap = await loadSnap(scope);
       const next = (snap.cases || []).map((c) => (c.id === id ? fn(c) : c));
-      await saveSnap("principal_1", next);
+      await saveSnap(scope, next);
       cases = filterBySession(next);
-      await saveSnap(session.accountId, cases);
       renderCases();
     }
 
     document.getElementById("caseForm").onsubmit = async (e) => {
       e.preventDefault();
+      const scope = getEffectiveOffice(getCfg().officeCode);
       const id = document.getElementById("editCaseId").value || "case_" + Date.now();
-      const snap = await loadSnap("principal_1");
+      const snap = await loadSnap(scope);
       const prev = (snap.cases || []).find((x) => x.id === id) || {};
       const rec = {
         ...prev,
@@ -876,9 +1032,8 @@
         updatedAt: Date.now()
       };
       const next = [rec, ...(snap.cases || []).filter((x) => x.id !== id)];
-      await saveSnap("principal_1", next);
+      await saveSnap(scope, next);
       cases = filterBySession(next);
-      await saveSnap(session.accountId, cases);
       renderCases();
       playTone();
       e.target.reset();
@@ -896,15 +1051,18 @@
 
     async function syncWorker(action) {
       const cfg = getCfg();
-      const officeCode = (document.getElementById("officeCodeInput").value || cfg.officeCode).trim().toUpperCase();
+      const rawOffice = document.getElementById("officeCodeInput").value.trim().toUpperCase() || cfg.officeCode || "";
+      const officeScope = getEffectiveOffice(rawOffice);
       const bearer = (document.getElementById("bearerInput").value || cfg.bearer || "").trim();
-      const officeHash = await sha256(officeCode);
-      const staffCodeHash = session.role === "staff" ? await sha256(`${officeHash}:${session.staffCode}`) : "";
-      const snap = await loadSnap("principal_1");
+      const officeHash = await sha256(officeScope);
+      const staffCodeHash = (session.role === "staff" && session.staffCode)
+        ? await sha256(`${officeHash}:${session.staffCode}`)
+        : "";
+      const snap = await loadSnap(officeScope);
 
       const headers = {
         "Content-Type": "application/json",
-        "X-Office-Code": officeCode,
+        "X-Office-Code": officeScope,
         "X-Account-Role": session.role,
         "X-Account-Id": session.accountId,
         "X-Staff-Code-Hash": staffCodeHash
@@ -916,21 +1074,20 @@
         headers,
         body: JSON.stringify({
           action,
-          officeCode,
+          officeCode: officeScope,
           role: session.role,
           accountId: session.accountId,
           staffCode: session.role === "staff" ? session.staffCode : "",
           staffCodeHash,
           staffRegistry: session.role === "principal" ? getLawyers() : undefined,
-          cases: action === "push" ? (session.role === "principal" ? snap.cases : cases) : []
+          cases: action === "push" ? (snap.cases || []) : []
         })
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       if (Array.isArray(data.cases)) {
-        if (session.role === "principal") await saveSnap("principal_1", data.cases);
+        await saveSnap(officeScope, data.cases);
         cases = filterBySession(data.cases);
-        await saveSnap(session.accountId, cases);
         renderCases();
       }
       document.getElementById("netLine").textContent = "☁️ متصل ومحدّث مع السحابة";
@@ -941,55 +1098,63 @@
     document.getElementById("pullSyncBtn").onclick = () => syncWorker("pull").catch(() => toast("تعذر المزامنة — وضع أوفلاين"));
     document.getElementById("saveSyncBtn").onclick = () => {
       setCfg({
-        officeCode: (document.getElementById("officeCodeInput").value || DEFAULT_OFFICE_CODE).trim().toUpperCase(),
+        officeCode: document.getElementById("officeCodeInput").value.trim().toUpperCase(),
         bearer: document.getElementById("bearerInput").value.trim()
       });
       toast("تم حفظ إعدادات الاتصال");
     };
     document.getElementById("exportBtn").onclick = async () => {
-      const snap = await loadSnap(session.accountId);
+      const scope = getEffectiveOffice(getCfg().officeCode);
+      const snap = await loadSnap(scope);
       const blob = new Blob([JSON.stringify(snap, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `court-backup-${session.accountId}.json`;
+      a.download = `court-backup-${scope}.json`;
       a.click();
     };
     document.getElementById("importInput").onchange = async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
+      const scope = getEffectiveOffice(getCfg().officeCode);
       const parsed = JSON.parse(await f.text());
       const list = Array.isArray(parsed.cases) ? parsed.cases : [];
-      await saveSnap("principal_1", list);
+      await saveSnap(scope, list);
       cases = filterBySession(list);
-      await saveSnap(session.accountId, cases);
       renderCases();
       toast("تم الاستيراد");
     };
 
     async function refreshUI() {
       const cfg = getCfg();
+      const scope = getEffectiveOffice(cfg.officeCode);
       document.getElementById("workerUrlInput").value = WORKER_SYNC_URL;
-      document.getElementById("officeCodeInput").value = cfg.officeCode;
+      document.getElementById("officeCodeInput").value = cfg.officeCode || "";
       document.getElementById("bearerInput").value = cfg.bearer || "";
+      document.getElementById("roleSelect").value = session.role;
+      document.getElementById("staffCodeBox").style.display = session.role === "staff" ? "block" : "none";
+      document.getElementById("staffLoginInput").value = session.staffCode || "";
+      const roleText = session.role === "principal"
+        ? (session.displayName || "المحامي الأساسي")
+        : (session.staffCode ? `محامٍ موظف (${session.staffCode})` : "محامٍ موظف (مفتوح)");
+      const officeLabel = scope === PUBLIC_OFFICE_SCOPE ? "مساحة عامة" : `مكتب: ${scope}`;
       document.getElementById("headerSub").textContent =
-        session.role === "principal"
-          ? `الحساب النشط: المحامي الأساسي (${navigator.onLine ? "متصل" : "وضع أوفلاين"})`
-          : `الحساب النشط: محامٍ موظف (${session.staffCode})`;
+        `الحساب النشط: ${roleText} • ${officeLabel} (${navigator.onLine ? "متصل" : "أوفلاين"})`;
       document.getElementById("assignedLawyer").disabled = session.role !== "principal";
       renderLawyers();
       renderNotes();
       populateGovFilter();
       renderCourts();
-      const snap = await loadSnap("principal_1");
+      const snap = await loadSnap(scope);
       cases = filterBySession(snap.cases || []);
       renderCases();
     }
 
     (async function init() {
       try {
+        let hasSavedSession = false;
         try {
           const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-          if (s?.accountId) session = s;
+          if (s?.accountId) { session = s; hasSavedSession = true; }
         } catch (_) {}
         try {
           const tone = JSON.parse(localStorage.getItem(SOUND_KEY) || "{}");
@@ -1001,7 +1166,12 @@
           ? "☁️ متصل (التخزين المحلي يعمل أيضاً بدون إنترنت)"
           : "💾 وضع أوفلاين (التخزين المحلي يعمل بدون إنترنت)";
         await refreshUI();
-        if (navigator.onLine) syncWorker("pull").catch(() => {});
+        if (hasSavedSession) {
+          hideAuthGate();
+          if (navigator.onLine) syncWorker("pull").catch(() => {});
+        } else {
+          showAuthGate();
+        }
       } catch (err) {
         console.error(err);
       }
